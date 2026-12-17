@@ -24,10 +24,10 @@ export function fitHands(root, joints) {
     const thumb = attach(joints['thumb'+s]);
     return {hand,s,digits,thumb};
   });
-  return (time,index,show) => {
+  return (time,index,show,hold=0) => {
     for(const {hand,s,digits,thumb} of rigs) {
       const phase = time*1.7 + index + s*.45;
-      const grip = show ? .5-.5*Math.cos(time*2.35) : .15+.035*Math.sin(phase);
+      const grip = s===1 && hold ? hold : show ? .5-.5*Math.cos(time*2.35) : .15+.035*Math.sin(phase);
       hand.rotation.z = s*(.08+.025*Math.sin(phase));
       digits.forEach((finger,n)=>{
         finger.rotation.x = -(.055+grip*1.25)*(.8+.09*n);
