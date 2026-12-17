@@ -12,6 +12,9 @@ with sync_playwright() as pw:
   p.tap('#menu')
   p.tap(f'nav [data-page="{nav}"]')
   p.wait_for_timeout(120)
+  if nav=='Documenti':
+   assert len(set(p.locator('section a').evaluate_all('(links)=>links.map(a=>a.href)')))==18
+   p.screenshot(path='documenti.png',full_page=True)
   assert p.evaluate('document.body.scrollWidth')<=390,nav
  for key in ['dam','cast','parker','consuelo','twins','clerks','test','pub']:
   p.tap(f'[data-app="{key}"]')
@@ -20,7 +23,7 @@ with sync_playwright() as pw:
   p.tap('#return');p.wait_for_selector('#viewer',state='hidden')
   assert not errors,(key,errors)
  p.fill('input','dialoghi')
- assert p.locator('section a').count()==1
+ assert p.locator('section a').count()==2
  p.set_viewport_size(dict(width=1260,height=850))
  p.click('.brand')
  p.wait_for_timeout(300)
