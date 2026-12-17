@@ -2,7 +2,7 @@
 Questa prima importazione raccoglie i modelli e gli studi disponibili nel workspace. Il gioco completo e la sincronizzazione con Space restano da integrare. La cronologia Git inizia qui. Gli archivi precedenti rimangono in Space.
 
 ## Avvio
-Con Node.js 22 o 24 eseguire `npm ci` e `npm run build` dalla radice. Aprire `studio/dam/CastDAM.html` in un browser con WebGL. I file HTML generati sono copie di distribuzione. Modificare i sorgenti.
+Con Node.js 22 o 24 eseguire `npm ci` e `npm run build` dalla radice. Aprire `studio/home/GameStudio.html` in un browser con WebGL. I file HTML generati sono copie di distribuzione. Modificare i sorgenti.
 
 ## Sorgenti
 - personaggi/parker · v14, Prove 03
@@ -18,3 +18,8 @@ Le miniature del DAM sono istantanee. Dopo modifiche ai modelli, compilare, eseg
 
 ## Recupero
 Da una copia del bundle eseguire `git clone TGB.bundle TGB`. Il [vecchio DAM pixel art](https://chatgpt.com/space/page_0c9ce445d31c8191ae1ae2dfcf320ed2) resta consultabile come archivio storico. Per i nuovi sviluppi usare solo il DAM low poly in `studio/dam`. Per le approvazioni consultare le schede dei personaggi nello Space TGB.
+
+## Game Studio 01
+La compilazione raccoglie le otto anteprime autonome in un solo HTML. Il menu apre DAM, LAB, Scene, Regia, Build, Documenti e Produzione. Le pagine Space e GitHub richiedono rete e accesso al progetto. Il file è un’istantanea e va ricompilato dopo le modifiche.
+
+Per verificare la navigazione, servire la sola cartella studio/home via HTTP sulla porta 3000 ed eseguire python check.py da quella cartella con Playwright e Chromium.

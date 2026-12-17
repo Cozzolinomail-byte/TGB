@@ -1,0 +1,99 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Great Bluff · Game Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1c3331;background:#f7f4eb;font:15px/1.45 system-ui,sans-serif;--dark:#142f30;--orange:#fa994d;--rule:#dcdcd0}button,a,input{font:inherit;color:inherit}button,a{cursor:pointer;border:none;background:none;text-decoration:none;padding:0;text-align:left}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ec903d;outline-offset:2px}svg{vertical-align:middle}aside{width:218px;background:var(--dark);color:#e8e7d8;position:fixed;inset:0 auto 0 0;padding:27px 15px;display:flex;flex-direction:column;z-index:2;overflow:auto}.brand{display:flex;align-items:center;gap:12px;padding:0 10px 32px}.logo{font:italic 1000 26px Arial;letter-spacing:-2px;color:var(--orange)}.brand span{border-left:1px solid #638080;padding-left:12px;line-height:1.05;font-weight:700}nav{display:grid;gap:4px}nav button,aside a{display:flex;align-items:center;gap:13px;border-radius:8px;padding:12px;font-weight:600;font-size:14px}nav button:hover,aside a:hover{background:#244241}nav .on{background:#ffb36c!important;color:#182f2f}aside footer{margin-top:auto;padding-top:22px;color:#c1d0c8}aside a{border-top:1px solid #345051;border-radius:0;font-size:13px}main{margin-left:218px;padding:0 4vw 50px}header{height:84px;display:flex;align-items:center;justify-content:space-between;gap:16px}header strong{font-size:18px;letter-spacing:-.6px}header span{color:#777f74}.search{display:flex;align-items:center;gap:8px;border:1px solid #cdd1c4;border-radius:30px;padding:9px 16px;background:#fffdf7}input{width:210px;border:0;background:transparent;outline:0;font-size:14px}#menu{display:none}article{max-width:1240px;margin:auto}.hero{position:relative;overflow:hidden;border-radius:16px;height:clamp(280px,25vw,365px);background:radial-gradient(circle at 67% 46%,#ffdf91 0 16%,transparent 16.2%),linear-gradient(#df6248,#ffce73);color:#fff4d6;isolation:isolate}.land{position:absolute;inset:0;width:100%;height:100%;z-index:-3}.hero:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#311d2dea,#411f2eab 29%,transparent 65%);z-index:-2}.cast{position:absolute;right:2%;bottom:-27%;height:124%;width:48%;z-index:-1}.cast img{position:absolute;height:100%;left:48%;transform:translateX(-20%);filter:drop-shadow(6px 6px 0 #461f292b)}.cast img+img{left:10%;height:98%;top:6%}.pitch{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;flex-direction:column;padding:4%}small,.tag{font:bold 11px/1.4 monospace;text-transform:uppercase;letter-spacing:1.5px}.pitch small{color:#ffd08c}.pitch h1{font:italic 1000 clamp(45px,5vw,81px)/.93 Arial,sans-serif;text-transform:uppercase;letter-spacing:-.065em;margin:13px 0 23px;text-shadow:3px 4px #813a32}.primary{background:#fff1cf;border-radius:99px;color:var(--dark);padding:11px 18px;font-size:14px;font-weight:750;display:flex;gap:12px;align-items:center}.primary:hover{background:#ffba76}h2{font-size:21px;letter-spacing:-.7px;margin:26px 0 13px}h1{font-size:clamp(28px,4vw,47px);letter-spacing:-1.6px;margin:0}p{margin:4px 0 22px;color:#52605a}.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.tile,.row{border:1px solid var(--rule);background:#fffdf7;border-radius:13px;transition:.16s}.tile:hover,.row:hover{border-color:#b99a72;transform:translateY(-2px);box-shadow:0 5px 16px #3929160d}.tile{display:grid;gap:5px;padding:17px}.tile div{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}.badge{display:grid;place-items:center;width:39px;height:39px;border-radius:11px;background:var(--bg);color:#233536}.tile b{font-size:17px}.tile span,.row span{color:#657069;font-size:13px}.rows{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}.row{display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:76px}.row strong,.row span{display:block}.row>svg{margin-left:auto;flex-shrink:0}.row em{color:#945039;font:700 13px monospace}.row img{width:52px;height:60px;object-fit:contain;background:#f1e7d8;border-radius:9px}.note{font-size:13px;color:#746147;margin-top:18px}.tag{color:#99462c}.spacer{display:flex;align-items:baseline;justify-content:space-between}.spacer button{font-weight:bold;font-size:13px;color:#99462c}#viewer{position:fixed;inset:0;background:var(--dark);color:#fff3dc;z-index:5;display:flex;flex-direction:column}#viewer[hidden]{display:none}#bar{display:flex;align-items:center;justify-content:space-between;height:46px;padding:0 16px;font-weight:bold;font-size:14px}#bar button{color:#ffb56f}iframe{width:100%;border:0;flex:1;background:#f7f4eb}#shade{display:none}
+@media(max-width:1050px){.tiles{grid-template-columns:repeat(2,1fr)}.cast{right:7%}.hero{height:270px}}
+@media(max-width:840px){aside{display:none}body.open aside{display:flex}body.open #shade{display:block;background:#10262580;position:fixed;inset:0;z-index:1}main{margin:0}#menu{display:block}header{height:68px;gap:10px}header strong{font-size:16px;margin-right:auto}header span{display:none}input{width:115px;font-size:16px}.search{padding:7px 10px}.rows{grid-template-columns:1fr}.cast{right:3%}}
+@media(max-width:570px){.hero{height:228px}.pitch{padding:16px}.pitch h1{font-size:clamp(30px,8.7vw,46px);margin:13px 0 24px}.pitch small{font-size:9px;letter-spacing:.8px}.cast{height:88%;bottom:-13%;right:5%;width:46%}.cast img+img{left:0;top:14%}.cast img{left:46%}.primary{font-size:12px;padding:10px 12px}.tiles{gap:9px}.tile{padding:12px}.tile b{font-size:15px}.tile span{font-size:12px}.badge{width:33px;height:33px}.row{padding:12px;font-size:14px}h2{margin-top:22px;font-size:19px}header strong{font-size:14px}.search input{width:95px}.row span{font-size:12px}}
+</style>
+<body><button aria-label="Chiudi menu" id="shade"></button><aside><button class="brand"><div class="logo">TGB</div><span>Game<br>Studio</span></button><nav></nav><footer></footer></aside>
+<main><article><header><button id="menu" aria-label="Menu"></button><strong>Game Studio <span> / The Great Bluff</span></strong><label class="search"><input type="search" placeholder="Cerca…" aria-label="Cerca nello Studio"></label></header><section></section></article></main>
+<div id="viewer" hidden><div id="bar"><button id="return">← Studio</button><b></b><button id="expand">Espandi</button></div></div>
+<template id="hero"><div class="hero"><svg class="land" viewBox="0 0 1000 340" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#df6248"/><stop offset="1" stop-color="#ffce73"/></linearGradient></defs>
+<path fill="#f3a45b" d="M360 100l220-7 130 7zM740 62l110-8 165 8z"/>
+<path fill="#d46846" d="M0 188L371 140 444 169 470 122 473 101 548 102 560 136 615 182 774 160 828 115 960 130 1000 95V300H0Z"/>
+<path fill="#a84039" d="M0 216L317 193 390 178 426 138 444 151 469 193 514 196 560 155 587 152 596 183 645 217 847 195 880 154 922 124 928 94 1000 85V300H0Z"/>
+<path fill="#83333a" d="M0 213L460 219 591 238 850 221 1000 159V340H0Z"/>
+<path fill="#532938" d="M0 340L556 235H586L890 340Z"/><path fill="#e59951" d="M553 250L570 237 559 250ZM471 331L536 267 549 267 498 331Z"/>
+<path stroke="#522535" stroke-width="10" fill="none" stroke-linecap="round" d="M523 261V179M523 229L503 214V196M524 211L538 199V188M948 257V144M948 208L972 183V161M948 226L929 211V193"/>
+<path fill="#512739" d="M0 293L229 258 437 302 534 340H0ZM600 340L940 235 1000 229V340Z"/></svg>
+<div class="cast"></div><div class="pitch"><small>Capitolo 01 · Nevada</small><h1>Back to<br>Vegas</h1><button class="primary" data-app="cast">Apri Cast Studio　▶</button></div></div></template>
+<script>
+const pics=/*MODELS*/, packed=/*PACK*/
+const $=q=>document.querySelector(q)
+const paths={Home:'M3 11 12 3 21 11V21H15V14H9V21H3Z',Documenti:'M5 2H15L20 7V22H5ZM14 2V8H20M8 12H17M8 16H15',DAM:'M12 2 22 7V17L12 22 2 17V7ZM2 7 12 12 22 7M12 12V22',LAB:'M8 3H16M10 3V10L3 21H21L14 10V3M7 15H17',Scene:'M2 5H22V20H2ZM2 17 9 10 14 15 18 11 22 16M16 8H16.1',Regia:'M2 6H16V18H2ZM16 10 22 7V17L16 14Z',Build:'M6 3 21 12 6 21Z',Produzione:'M4 5H20V21H4ZM9 3H15V7H9ZM8 14 11 17 16 11',Menu:'M2 6H22M2 12H22M2 18H22',Cerca:'M19 11A8 8 0 1 1 3 11A8 8 0 1 1 19 11M17 17 22 22',Out:'M6 18 18 6M6 6H18V18',Next:'M5 12H19M13 6 19 12 13 18'}
+function icon(k){return '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'}
+const sections=Object.keys(paths).slice(0,8),space='https://chatgpt.com/space/page_',git='https://github.com/Cozzolinomail-byte/TGB'
+const docs=[
+['00','Protocollo di lavoro','Regole e approvazioni','36ecc76c95088191a87c02162c900519'],
+['01','Game Bible','Universo, storia e personaggi','a0827a40b8308191bf2a26c1584b8b20'],
+['02','Game design e scene','Puzzle e meccaniche di gioco','6620ab295e948191b1be3c0813ba6c95'],
+['03','Sceneggiatura e dialoghi','Battute e note di regia','36051d964f3c81919cc1e45950b2b032'],
+['04','Specifiche artistiche','Riferimenti tecnici storici','1680b478c9ac8191aa4454a6b63d91a2'],
+['05','Piano di produzione','Production Master Sheet','ed2538f7c49c8191a9b7fb8fbb0de5be'],
+['06','Registro decisioni','Scelte e revisioni','4f1cd6d307b88191a780ba73f985eca8'],
+['07','Vecchio DAM · Pixel art','Archivio storico','0c9ce445d31c8191ae1ae2dfcf320ed2'],
+['08','Sviluppi futuri','Idee per i prossimi episodi','e4ef2ba78d048191b67ff3cc567f876e'],
+['09','Obiettivi e premi','Achievements e Rewards','c054d7a7f2d88191aa4d3c053e6303b4'],
+['10','Registro di produzione','Avanzamento e indicatori','396d41efd45881919c641ca8f7282262']]
+const apps={dam:['DAM low poly','9 personaggi · Modelli 3D',1],cast:['Cast Studio','Parker e Consuelo · Confronto',0],parker:['Parker','Prove 03 · Animazioni e interazioni',0],consuelo:['Consuelo','Passerella 04 · Movimento',1],twins:['Gemelli','Camionista, ufologo e sceriffo · 06',2],clerks:['Commessi','Fossil Fool, HELL, GASINO, EXXHAUST · 05',5],test:['Parker 15B','Prova separata · Seduta e raccolta',0],pub:['Fist & Fuel','Fighting Pub 01 · Scena animata',7]}
+const section=$('section'),viewer=$('#viewer'),input=$('input')
+function link(href,title,sub,id='↗'){return '<a rel="noopener" target="_blank" class="row" href="'+href+'"><em>'+id+'</em><div><strong>'+title+'</strong><span>'+sub+'</span></div>'+icon('Out')+'</a>'}
+const doc=i=>{const [id,title,sub,url]=docs[i];return link(space+url,title,sub,id)}
+const app=k=>{const [title,sub,id]=apps[k];return '<button class="row" data-app="'+k+'"><img alt="" src="'+pics[id]+'"><div><strong>'+title+'</strong><span>'+sub+'</span></div>'+icon('Next')+'</button>'}
+const rows=arr=>'<div class="rows">'+arr.join('')+'</div>'
+const head=(name,sub)=>'<small class="tag">The Great Bluff　/　01</small><h1>'+name+'</h1><p>'+sub+'</p>'
+const archive=[link(space+'2c1d56d325bc8191866803dfa59c9140','Gemelli 06','Approvati · Sorgenti e anteprima'),link(space+'16e87fae1e4881919bc4dd064b0ce282','Commessi 05','Personaggi approvati · Divise provvisorie'),link(space+'f003a5e479108191897ad298065bdf71','Cast Studio 01','Parker v14 e Consuelo Passerella 04'),link(space+'561d599c05448191a9eb09097aebaa73','Fist & Fuel','Archivio della prima prova')]
+const tiles=['DAM','LAB','Scene','Documenti'].map((k,i)=>'<button class="tile" data-page="'+k+'"><div><i class="badge" style="--bg:'+['#bde0d4','#ffcf9c','#efbdb4','#d4d0eb'][i]+'">'+icon(k)+'</i>'+icon('Next')+'</div><b>'+k+'</b><span>'+['9 personaggi 3D','6 prove interattive','Fist & Fuel','11 pagine nello Space'][i]+'</span></button>').join('')
+const pages={
+Home:()=>$('#hero').innerHTML+'<h2>Accesso rapido</h2><div class="tiles">'+tiles+'</div><div class="spacer"><h2>In lavorazione</h2><button data-page="Produzione">Produzione →</button></div>'+rows([doc(3),app('pub'),app('clerks'),doc(6)]),
+Documenti:()=>head('Documenti','Apri i testi originali nello Space per leggerli o modificarli.')+rows(docs.map((_,i)=>doc(i))),
+DAM:()=>head('DAM','Catalogo di produzione low poly. Le divise dei commessi sono in revisione.')+rows([app('dam'),doc(7)])+'<h2>Archivi nello Space</h2>'+rows(archive),
+LAB:()=>head('LAB','Prova i movimenti e confronta i modelli.')+rows(['cast','parker','consuelo','twins','clerks','test'].map(app)),
+Scene:()=>head('Scene','Capitolo 01 · Back to Vegas')+rows([app('pub'),doc(2),archive[3]])+'<p class="note">L’editor per assemblare le scene è ancora da costruire.</p>',
+Regia:()=>head('Regia','Consulta le note e guarda le prove di inquadratura.')+rows([doc(3),app('cast'),app('pub'),doc(6)])+'<p class="note">Il montaggio delle sequenze e dei dialoghi è ancora da implementare.</p>',
+Build:()=>head('Build','Il capitolo completo non è ancora giocabile. Sono disponibili queste anteprime autonome.')+rows(Object.keys(apps).map(app)),
+Produzione:()=>head('Produzione','Pianificazione, decisioni e sorgenti.')+rows([doc(5),doc(6),doc(10),doc(0),link(git,'GitHub · TGB','Repository privato'),link(space+'6b09ba8db6d08191bf23a2cca8b3bb65','Space TGB','Indice originale del progetto')])+'<h2>Versioni e approvazioni</h2>'+rows(archive)
+}
+$('nav').innerHTML=sections.map(k=>'<button data-page="'+k+'">'+icon(k)+k+'</button>').join('')
+$('footer').innerHTML='<a href="'+space+'6b09ba8db6d08191bf23a2cca8b3bb65" target="_blank" rel="noopener">'+icon('Out')+'Space TGB</a><a href="'+git+'" target="_blank" rel="noopener">'+icon('Out')+'GitHub</a>'
+$('.brand').dataset.page='Home';$('#menu').innerHTML=icon('Menu');$('.search').insertAdjacentHTML('afterbegin',icon('Cerca'))
+$('#menu').onclick=()=>document.body.classList.toggle('open')
+$('#shade').onclick=()=>document.body.classList.remove('open')
+let ticket=0
+async function show(k){
+ const id=++ticket
+ viewer.hidden=false;document.body.style.overflow='hidden';$('#bar b').textContent=apps[k][0]
+ try{
+ const bytes=Uint8Array.from(atob(packed[k]),c=>c.charCodeAt(0))
+ const html=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+ if(ticket!==id)return
+ const f=document.createElement('iframe');f.title=apps[k][0];f.allowFullscreen=true;f.srcdoc=html;viewer.append(f)
+ }catch(e){$('#bar b').textContent='Apri con un browser aggiornato'}
+}
+function route(){
+ const [name,k]=location.hash.slice(1).split('/')
+ const page=sections.includes(name)?name:'Home'
+ ticket++;viewer.querySelector('iframe')?.remove();viewer.hidden=true;document.body.style.overflow='';document.body.classList.remove('open')
+ if(Object.hasOwn(apps,k)){show(k);return}
+ input.value=''
+ section.innerHTML=pages[page]()
+ if(page==='Home')$('.cast').innerHTML=[1,0].map(i=>'<img alt="" src="'+pics[i]+'">').join('')
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.page===page))
+ window.scrollTo(0,0)
+}
+document.addEventListener('click',e=>{
+ const button=e.target.closest('button');if(!button)return
+ if(button.dataset.page){location.hash=button.dataset.page;route()}
+ if(button.dataset.app)location.hash=(location.hash.slice(1).split('/')[0]||'Home')+'/'+button.dataset.app
+})
+$('#return').onclick=()=>location.replace('#'+location.hash.slice(1).split('/')[0])
+$('#expand').onclick=()=>document.fullscreenElement?document.exitFullscreen():viewer.requestFullscreen?.()
+if(!viewer.requestFullscreen)$('#expand').hidden=true
+document.onkeydown=e=>{if(e.key==='Escape'){document.body.classList.remove('open');if(!viewer.hidden)$('#return').click()}}
+input.oninput=()=>{
+ const q=input.value.trim().toLowerCase();if(!q){route();return}
+ const results=[...Object.keys(apps).filter(k=>apps[k].join(' ').toLowerCase().includes(q)).map(app),...docs.flatMap((d,i)=>d.slice(0,3).join(' ').toLowerCase().includes(q)?[doc(i)]:[])]
+ section.innerHTML=head('Ricerca',results.length?'Risultati nello Studio':'Nessun risultato. Prova con Parker, dialoghi o scena.')+rows(results)
+}
+window.onhashchange=route;route()
+</script></body></html>

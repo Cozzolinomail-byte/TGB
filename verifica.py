@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--enable-unsafe-swiftshader'])
     failures=[]
-    docs=[f for f in Path('.').glob('*/*/*.html') if f.name not in ['page.html','Space.html','render.html'] and 'node_modules' not in f.parts]
+    docs=[f for f in Path('.').glob('*/*/*.html') if f.name not in ['page.html','Space.html','render.html','GameStudio.html'] and 'node_modules' not in f.parts]
     assert len(docs)==8
     for f in docs:
         page=browser.new_page(viewport=dict(width=390,height=740))
