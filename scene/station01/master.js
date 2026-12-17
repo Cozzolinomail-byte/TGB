@@ -175,40 +175,57 @@ export function master(
     return -0.15 * Math.min(5, Math.max(0, 1 + Math.floor((-z - 7.7) / 0.4)));
   }
   function canopy() {
-    roof("Pensilina", 0, lane - 5, 25, 19, canopyHeight);
-    for (let x of [-10, 10])
-      for (let z of [lane - 13, lane + 3]) {
-        box("Pilastro", x, z, 0.56, 0.56, canopyHeight);
-        box("Capitello", x, z, 1.4, 1.4, 0.32, canopyHeight - 0.32);
+    roof("Pensilina", 0, lane - 4.5, 13, 17, canopyHeight);
+    for (let x of [-5, 5])
+      for (let z of [lane - 6, lane + 2.9]) {
+        box("Pilastro", x, z, 0.46, 0.46, canopyHeight);
+        box("Capitello", x, z, 1.15, 1.15, 0.32, canopyHeight - 0.32, "trim");
       }
   }
-  function pump(name, z) {
-    box(name, 0, z, 2.7, 0.92, 0.16);
-    box(name, 0, z, 1.28, 0.6, 1.1, 0.16);
-    box(name, 0, z, 1.45, 0.7, 0.62, 1.26);
-    box(name, 0, z, 1.55, 0.77, 0.09, 1.88);
-    for (let s of [-1, 1]) {
-      box(name, 0, z + s * 0.362, 0.82, 0.035, 0.32, 1.43);
-      let hose = new T.Mesh(
+  function pump(
+    name,
+    z,
+    { width = 0.88, faces = [-1, 1], satellite = false } = {},
+  ) {
+    const top = satellite ? 1.27 : 1.72;
+    const edge = width / 2;
+    box(name, 0, z, width + 0.86, 0.76, 0.12);
+    box(name, 0, z, width - 0.08, 0.44, 0.88, 0.12);
+    box(name, 0, z, width, 0.51, top - 1.06, 1);
+    box(name, 0, z, width + 0.06, 0.55, 0.06, top - 0.06);
+    for (const s of faces) {
+      if (!satellite) {
+        box(name, 0, z + s * 0.264, width * 0.67, 0.025, 0.23, 1.235);
+        box(name, 0, z + s * 0.28, width * 0.52, 0.06, 0.035, 1.135);
+        for (let i = -1; i <= 1; i++)
+          box(name, i * 0.105, z + s * 0.265, 0.074, 0.03, 0.046, 1.055);
+      }
+      const high = top - 0.16;
+      const points = [
+        [edge, high],
+        [edge + 0.25, high - 0.19],
+        [edge + 0.3, 0.46],
+        [edge + 0.19, 0.28],
+        [edge + 0.08, 0.45],
+        [edge + 0.08, 0.94],
+      ];
+      const hose = new T.Mesh(
         new T.TubeGeometry(
           new T.CatmullRomCurve3(
-            [
-              [0.7, 1.7],
-              [1, 0.95],
-              [0.94, 0.39],
-              [0.76, 0.48],
-              [0.7, 1.16],
-            ].map(([x, y]) => new T.Vector3(s * x, y, z)),
+            points.map(([x, y]) => new T.Vector3(s * x, y, z + s * 0.1)),
           ),
-          16,
-          0.034,
+          22,
+          0.022,
           6,
         ),
         white,
       );
       hose.name = name;
+      hose.castShadow = true;
       scene.add(hose);
       parts.push(hose);
+      box(name, s * (edge + 0.066), z + s * 0.1, 0.074, 0.095, 0.23, 0.91);
+      box(name, s * edge, z + s * 0.1, 0.18, 0.1, 0.07, 1.11);
     }
   }
   function truck(z) {
@@ -247,8 +264,8 @@ export function master(
   truck(lane);
   for (let m of parts.slice(start)) m.position.x -= 2.95;
   for (let b of blocks) if (parts.indexOf(b.m) >= start) b.x -= 2.95;
-  pump("Diesel", lane - 2.6);
-  pump("Satellite", lane + 2.6);
+  pump("Diesel", lane - 2.6, { faces: [1], width: 0.76 });
+  pump("Satellite", lane + 2.6, { faces: [-1], width: 0.56, satellite: true });
   function animate(p, dt) {
     for (let { x, z, m, side, length, offset = 0, sign = 1 } of doors) {
       let k = side ? "z" : "x";

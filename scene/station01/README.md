@@ -12,8 +12,12 @@ In Revisione trascinare con due dita o tasto destro per traslare. In pianta bast
 
 ## Ipotesi
 
-Pianta esterna 15 × 12, divisorio a X −2, pareti 20 cm, vano alto 3,4 m. Rimessa 6 × 8 arretrata 3,5 m. Scala con cinque alzate da 15 cm. Lotto 120 × 94 m con accessi aperti. Pensilina 25 × 19 m con intradosso a 7 m. Gli usi delle quattro varianti sono definiti in master.js, senza arredi. I componenti condividono il costruttore master e i parametri di altezza, spessore, asse diesel e quota pensilina. Le aperture dipendono dalla pianta attuale.
+Pianta esterna 15 × 12, divisorio a X −2, pareti 20 cm, vano alto 3,4 m. Rimessa 6 × 8 arretrata 3,5 m. Scala con cinque alzate da 15 cm. Lotto 120 × 94 m con accessi aperti. Pensilina 13 × 17 m con intradosso a 7 m. Gli usi delle quattro varianti sono definiti in master.js, senza arredi. I componenti condividono il costruttore master e i parametri di altezza, spessore, asse diesel e quota pensilina. Le aperture dipendono dalla pianta attuale.
 
-TIR statico di circa 22 m con rimorchio da 53 piedi, larghezza 2,59 m, specchi fino a 3,16 m, altezza 4,2 m. Serbatoi sull'asse degli erogatori. In paths.mjs la traiettoria comprende ingresso dal bordo anteriore, curva, rettilineo di 66 m, curva e uscita. Passo trattore 6,15 m, ralla sul gruppo posteriore, 12 m al tandem. Raggio 20 m sull'asse posteriore, sterzo equivalente 17,1°. Campionamento ogni 2,5 cm e rettangoli orientati. Margine minimo 0,56 m rispetto agli ostacoli fissi. Verifica preliminare per questa traiettoria senza altri veicoli, da confermare sul mezzo effettivo.
+TIR statico di circa 22 m con rimorchio da 53 piedi, larghezza 2,59 m, specchi fino a 3,16 m, altezza 4,2 m. Serbatoi sull'asse degli erogatori. In paths.mjs la traiettoria comprende ingresso dal bordo anteriore, curva, rettilineo di 66 m, curva e uscita. Passo trattore 6,15 m, ralla sul gruppo posteriore, 12 m al tandem. Raggio 20 m sull'asse posteriore, sterzo equivalente 17,1°. Campionamento ogni 2,5 cm e rettangoli orientati. Margine minimo 0,64 m rispetto agli ostacoli fissi. Verifica preliminare per questa traiettoria senza altri veicoli, da confermare sul mezzo effettivo.
 
 Collisioni pedonali semplificate con raggio 32 cm. Camera con occultamento selettivo dei solidi, possibili stacchi agli angoli. Test touch emulato, prestazioni su hardware mobile da verificare.
+
+## Verifica delle proporzioni
+
+Aprire `/?vista=pompa` per confrontare Parker con la bifacciale, oppure `/` per partire dal negozio. Eseguire `node scale.mjs` per verificare le quote. Parker misura 1,79 m in idle con occhi a 1,55 m. Per questa revisione abbiamo scelto erogatori principali da 1,72 m, display centrato a 1,35 m, impugnatura a circa 1,05 m e satellite da 1,27 m. Le dimensioni sono ipotesi di progetto. La pensilina copre le postazioni di rifornimento e lascia scoperta parte del rimorchio.

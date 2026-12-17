@@ -71,6 +71,11 @@ function resize() {
 }
 onresize = resize;
 resize();
+if (new URLSearchParams(location.search).get("vista") === "pompa") {
+  p.set(1.35, 0, 15);
+  actor.root.rotation.y = -0.45;
+  yaw = 0.12;
+}
 function reset() {
   yaw = review ? -0.62 : -0.36;
   pitch = review ? 0.61 : 0.41;
