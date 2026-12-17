@@ -1,3 +1,4 @@
+import { planner } from "./navigation.js";
 import * as T from "three";
 import { createParker } from "../../personaggi/parker/actor.js";
 import { master } from "./master.js";
@@ -92,7 +93,7 @@ function ui() {
     ? "Trascina per " +
       (plan ? "spostare" : "orbitare") +
       "   ·   Due dita o tasto destro per spostare"
-    : "WASD o frecce   ·   Trascina per ruotare   ·   Rotella per zoom";
+    : "Tocca per camminare · Doppio tocco per correre · Trascina per ruotare";
 }
 function mode(v) {
   review = v;
@@ -188,6 +189,37 @@ $("#save").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
 };
 const ray = new T.Raycaster();
+const navigate = planner(world);
+const ring = new T.Mesh(
+  new T.RingGeometry(0.19, 0.235, 32),
+  new T.MeshBasicMaterial({ color: 0x444444 }),
+);
+ring.rotation.x = -Math.PI / 2;
+ring.visible = false;
+scene.add(ring);
+let path = [],
+  last,
+  fast = false,
+  blocked = 0,
+  warning = 0;
+function go(e, hit) {
+  if (!hit || hit.object.userData.kind !== "floor" || hit.face.normal.y < 0.9)
+    return;
+  const now = performance.now(),
+    x = e.clientX,
+    y = e.clientY;
+  fast = !!(
+    last &&
+    now - last.t < 355 &&
+    Math.hypot(last.x - x, last.y - y) < 34
+  );
+  last = { x, y, t: now };
+  path = navigate(p, hit.point);
+  blocked = 0;
+  warning = path.length ? 0 : now + 1200;
+  ring.visible = !!path.length;
+  ring.position.copy(hit.point).y += 0.02;
+}
 function pick(e) {
   ray.setFromCamera(
     {
@@ -197,9 +229,12 @@ function pick(e) {
     camera,
   );
   let hit = ray.intersectObjects(
-    world.parts.filter((m) => m.visible),
+    world.parts.filter(
+      (m) => m.visible && (review || m.userData.kind !== "glass"),
+    ),
     false,
   )[0];
+  if (!review) return go(e, hit);
   if (hit)
     edit({
       id: Math.max(0, ...notes.map((n) => n.id)) + 1,
@@ -273,7 +308,13 @@ canvas.onpointermove = (e) => {
   pointers.set(e.pointerId, e);
 };
 canvas.onpointerup = (e) => {
-  if (adding && drag < 6) pick(e);
+  if (
+    (adding || !review) &&
+    pointers.has(e.pointerId) &&
+    e.button === 0 &&
+    drag < 6
+  )
+    pick(e);
   pointers.delete(e.pointerId);
 };
 canvas.onpointercancel = (e) => pointers.delete(e.pointerId);
@@ -288,12 +329,35 @@ function walk(dt) {
   let dir = new V(x, 0, z).applyAxisAngle(new V(0, 1, 0), yaw);
   if (review || dir.length() < 0.1) dir.setScalar(0);
   let old = p.clone();
-  if (dir.lengthSq() || actor.getState().moving)
+  if (review || dir.lengthSq()) {
+    path = [];
+    last = null;
+    ring.visible = false;
+  }
+  if (path.length) {
+    const goal = path[0];
+    goal.y = p.y;
+    actor.moveTo(goal, fast, null, true);
+  } else if (dir.lengthSq() || actor.getState().moving)
     actor.moveTo(old.clone().add(dir.normalize()), !!keys.ShiftLeft);
   actor.update(dt);
   if (!world.free(p.x, old.z, old.y)) p.x = old.x;
   if (!world.free(p.x, p.z, old.y)) p.z = old.z;
   p.y = world.ground(p.x, p.z);
+  if (path.length) {
+    if (Math.hypot(p.x - path[0].x, p.z - path[0].z) < 0.012) {
+      path.shift();
+      blocked = 0;
+      ring.visible = !!path.length;
+    } else if (p.distanceTo(old) < 0.00001) {
+      blocked += dt;
+      if (blocked > 1.5) {
+        path = [];
+        ring.visible = false;
+        warning = performance.now() + 1200;
+      }
+    } else blocked = 0;
+  }
 }
 const clock = new T.Clock();
 function draw() {
@@ -372,11 +436,31 @@ function draw() {
     ? adding
       ? "Tocca un elemento"
       : notes.length + " note · " + (plan ? "Pianta" : "Orbita")
-    : zone;
+    : performance.now() < warning
+      ? "Qui non ci arrivo"
+      : path.length
+        ? fast
+          ? "Corsa"
+          : "In cammino"
+        : !last && innerWidth < 761
+          ? "Tocca a terra"
+          : zone;
   disc.position.copy(p);
   disc.position.y += 0.009;
   r.render(scene, camera);
 }
 r.setAnimationLoop(draw);
 if (location.search === "?test")
-  window.test = { world, actor, p, face: (a) => (yaw = a) };
+  window.test = {
+    walk,
+    get path() {
+      return path;
+    },
+    get fast() {
+      return fast;
+    },
+    world,
+    actor,
+    p,
+    face: (a) => (yaw = a),
+  };

@@ -6,7 +6,7 @@ Dalla radice eseguire npm ci, poi dalla cartella scene/station01 eseguire node b
 
 ## Prova
 
-WASD, frecce o joystick. Maiuscolo sinistro per correre. Trascinare per ruotare, pizzicare o usare la rotella per lo zoom. Il mirino ripristina la camera. Porte scorrevoli e ribalta automatiche. Portale rimessa aperto. Il dislivello posteriore si attraversa dalla scala.
+Tocca il pavimento per camminare, due volte entro 355 ms per correre. Il tragitto usa route di Prove 03. Un nuovo tocco cambia la meta. WASD, frecce o joystick interrompono il tragitto. Maiuscolo sinistro per correre. Trascinare per ruotare, pizzicare o usare la rotella per lo zoom. Il mirino ripristina la camera. Porte scorrevoli e ribalta automatiche. Portale rimessa aperto. Il dislivello posteriore si attraversa dalla scala.
 
 In Revisione trascinare con due dita o tasto destro per traslare. In pianta basta un dito. Selezionare + Nota e toccare la superficie. Toccare il numero per modificare o eliminare. Dati locali al browser, esportabili in JSON. Origine al centro del negozio, metri, X verso la rimessa, Y verticale, Z verso il piazzale. Le note sono ancorate al punto scelto anche sulle parti mobili.
 

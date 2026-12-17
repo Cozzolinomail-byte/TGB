@@ -66,7 +66,15 @@ export function master(
       for (let sign of [-1, 1]) {
         let m = piece(length / 2, (sign * length) / 4, 2.94, 0, "glass", 0.04);
         blocks.pop();
-        doors.push({ x, z, m, side, length: length / 2, sign });
+        doors.push({
+          x,
+          z,
+          m,
+          side,
+          length: length / 2,
+          offset: (sign * length) / 4,
+          sign,
+        });
       }
     } else piece(length, 0, 2.94 - base, base, "glass", 0.045);
     const n = type === "entry" ? 1 : Math.ceil(length / 1.85);
@@ -242,11 +250,12 @@ export function master(
   pump("Diesel", lane - 2.6);
   pump("Satellite", lane + 2.6);
   function animate(p, dt) {
-    for (let { x, z, m, side, length, sign = 1 } of doors) {
+    for (let { x, z, m, side, length, offset = 0, sign = 1 } of doors) {
       let k = side ? "z" : "x";
       m.position[k] = T.MathUtils.damp(
         m.position[k],
         (side ? z : x) +
+          offset +
           (Math.hypot(p.x - x, p.z - z) < 1.9 ? length * sign : 0),
         10,
         dt,

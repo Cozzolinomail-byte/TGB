@@ -118,3 +118,18 @@ console.log(
   "sterzo (°)",
   (Math.atan(6.15 / 20) * 180) / Math.PI,
 );
+import { planner } from "./navigation.js";
+const plan = planner(w);
+for (const [x, z] of [
+  [-3.5, -4],
+  [10, -4],
+  [2.5, -11],
+  [6, 25],
+  [5, -0.51],
+  [0, 30],
+]) {
+  const path = plan({ x: 1, z: 2.4 }, { x, z });
+  assert(path.length);
+  route([[1, 2.4], ...path.map((p) => [p.x, p.z])]);
+}
+console.log("Navigazione OK");
