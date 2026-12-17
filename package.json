@@ -1,0 +1,1 @@
+{"name":"tgb","private":true,"type":"module","dependencies":{"three":"0.170.0","legacy":"npm:three@0.128.0","esbuild":"0.28.2"},"scripts":{"build":"node build.mjs"}}

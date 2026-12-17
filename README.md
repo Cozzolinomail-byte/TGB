@@ -1,0 +1,20 @@
+# The Great Bluff · Archivio tecnico iniziale
+Questa prima importazione raccoglie i modelli e gli studi disponibili nel workspace. Il gioco completo e la sincronizzazione con Space restano da integrare. La cronologia Git inizia qui. Gli archivi precedenti rimangono in Space.
+
+## Avvio
+Con Node.js 22 o 24 eseguire `npm ci` e `npm run build` dalla radice. Aprire `studio/dam/CastDAM.html` in un browser con WebGL. I file HTML generati sono copie di distribuzione. Modificare i sorgenti.
+
+## Sorgenti
+- personaggi/parker · v14, Prove 03
+- personaggi/consuelo · Passerella 04
+- personaggi/gemelli · 06
+- personaggi/commessi · 05, divise provvisorie
+- prove/parker15b · esperimento separato su seduta e raccolta
+- studio/cast · Cast Studio 01
+- studio/dam · Galleria dei nove personaggi
+- scene/fist-fuel · Fighting Pub 01
+
+Le miniature del DAM sono istantanee. Dopo modifiche ai modelli, compilare, eseguire `python render.py` in studio/dam e ricompilare dalla radice. Per il controllo di avvio delle otto anteprime usare `python verifica.py` dalla radice. Gli script Python richiedono Playwright e Chromium in /usr/bin/chromium.
+
+## Recupero
+Da una copia del bundle eseguire `git clone TGB.bundle TGB`. Confrontare lo stato di approvazione con lo [Space TGB](https://chatgpt.com/space/page_0c9ce445d31c8191ae1ae2dfcf320ed2) prima di integrare nuove prove.
