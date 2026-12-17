@@ -71,9 +71,9 @@ export function clerk(i,scene) {
   const skin = [0xc98152, 0xefaa82, 0x965437, 0xc6814f][i],
     shade = [0xaa5937, 0xd47458, 0x723824, 0x975333][i],
     hair = [0x472529, 0xb04721, 0x30202a, 0x744126][i];
-  const shirt = [0x289991, 0xd53929, 0x195d45, 0xa0b482][i],
-    trim = [0xff714c, 0xffbc2c, 0xf4b334, 0xb395d2][i],
-    pants = [0x28394a, 0x563633, 0x26202e, 0x52667c][i];
+  const shirt = [0x91c8e3, 0xd53929, 0x195d45, 0xa0b482][i],
+    trim = [0xf47c32, 0xffbc2c, 0xf4b334, 0xb395d2][i],
+    pants = [0xb9a47c, 0x563633, 0x26202e, 0x52667c][i];
   const root = group(scene);
   root.scale.set(0.199, 0.329, 0.214);
   const torso = group(root, 0, 3.54, 0),
@@ -126,7 +126,7 @@ export function clerk(i,scene) {
     leg.rotation.z = s * [0.048, 0.026, 0.099, 0.086][i];
     const footZ = 0.146 + s * [0.087, 0.092, 0.257, 0.198][i],
       kneeZ = [0.23, 0.419, 0.294, 0.355][i] + s * 0.077;
-    const trouser = form(leg, pants, [
+    const trouser = form(leg, pants, f ? [[-1.42,.265,.29,kneeZ-.04],[-1.32,.27,.30,kneeZ-.04],[-.367,.277,.323,.039],[.012,.302,.347]] : [
       e ? [0.156, 0.515, 0.633, 0.047] : [-3.187, 0.348, 0.424, footZ + 0.033],
       e ? [0.405, 0.458, 0.536, 0.023] : [-3.019, 0.323, 0.363, footZ],
       [-1.824, 0.203, 0.212, kneeZ - 0.037, -s * 0.047],
@@ -134,7 +134,7 @@ export function clerk(i,scene) {
       [-0.367, 0.277, 0.323, 0.039],
       [0.012, 0.302, 0.347],
     ]);
-    const shoe = group(leg, 0, -3.39, footZ);
+    if(f){form(leg,skin,[[-2.65,.17,.19,footZ],[-1.85,.19,.20,kneeZ-.037],[-1.32,.21,.22,kneeZ]]);form(leg,0xf1e6ce,[[-3.29,.19,.22,footZ],[-2.65,.19,.21,footZ],[-2.57,.20,.22,footZ]]);form(leg,trim,[[-2.66,.196,.216,footZ],[-2.60,.20,.22,footZ]]);} const shoe = group(leg, 0, -3.39, footZ);
     root.userData[s].shoe = shoe;
     shoe.scale.set(1.142, 0.89, 1.297);
     shoe.rotation.z = -leg.rotation.z;
@@ -233,7 +233,7 @@ export function clerk(i,scene) {
     const side = (pts) => pts.map(([x, y, z]) => [x * s, y, z]);
     patch(
       torso,
-      f ? white : trim,
+      trim,
       side([
         [0, 1.914, 0.451],
         [0.263, 2.136, 0.273],
@@ -242,7 +242,7 @@ export function clerk(i,scene) {
       ]),
     );
   }
-  if (f || g) {
+  if (g) {
     patch(torso, f ? white : ink, [
       [-0.324, 2.024, 0.362],
       [0.324, 2.024, 0.362],
@@ -277,10 +277,21 @@ export function clerk(i,scene) {
     box(torso, gold, 0, 1.07, 0.49, 0.023, 0.278, 0.021);
     for (let s of [-1, 1])
       box(torso, gold, s * 0.051, 1.012, 0.49, 0.023, 0.141, 0.02, s * 0.76);
-  } else
+  } else if(!f)
     for (let n = 0; n < 3; n++)
       gem(torso, white, 0, 1.565 - n * 0.216, 0.449, 0.037, 0.037, 0.037);
-  const badge = group(torso, 0.405, 1.383, 0.387);
+  if(f){
+patch(torso,skin,[[-.19,2.105,.31],[.19,2.105,.31],[.14,1.94,.39],[0,1.68,.447],[-.14,1.94,.39]]);
+for(let n=0;n<2;n++)gem(torso,white,0,1.58-n*.14,.458,.026,.026,.026);
+const patchBadge=group(torso,-.38,1.35,.405);patchBadge.rotation.y=-.25;
+mesh(patchBadge,trim,new T.CircleGeometry(.17,16),0,0,.025);
+const skull=group(patchBadge,0,0,.032);
+patch(skull,white,[[-.125,.065,0],[-.075,.115,0],[.035,.10,0],[.065,.055,0],[.137,.032,0],[.13,-.018,0],[.02,-.025,0],[-.035,-.065,0],[-.11,-.035,0]]);
+patch(skull,white,[[-.11,-.055,0],[-.04,-.085,0],[.12,-.047,0],[.11,-.075,0],[-.035,-.115,0],[-.12,-.085,0]]);
+gem(skull,ink,-.052,.046,.006,.029,.026,.009);gem(skull,ink,.096,.018,.006,.016,.012,.008);
+for(let n=0;n<4;n++){let x=.025+n*.027;patch(skull,white,[[x,-.018,.006],[x+.017,-.018,.006],[x+.009,-.047,.006]]);}
+for(const [x,y,w,l,d] of [[-.40,1.87,.095,1.12,.32],[-.13,1.73,.065,.86,.27],[.15,1.61,.045,.58,.17]]){const z=(xx,yy)=>-(.447-.035*Math.abs(yy-1.44)-.16*Math.abs(xx))-.018;const pt=(a,b)=>[x+a,y-b,z(x+a,y-b)];patch(torso,0x793b2d,[pt(0,0),pt(w,.10),pt(d*.46,l*.40),pt(d,l),pt(d*.65,l*.78),pt(d*.19,l*.36)]);patch(torso,0xb96a45,[pt(w*.25,.06),pt(w*.75,.14),pt(d*.46,l*.40),pt(d*.78,l*.85),pt(d*.48,l*.60)]);patch(torso,0x542a27,[pt(w*.25,.12),pt(w*.67,.17),pt(d*.40,l*.38),pt(d*.30,l*.34)]);if(l>.8){patch(torso,0x63302b,[pt(d*.48,l*.56),pt(d*.62,l*.59),pt(d*.73,l*.77),pt(d*.55,l*.70)]);}}
+form(head,0xb9a47c,[[.68,.92,.79,.06],[.75,.95,.82,.06],[.80,.69,.65],[1.08,.57,.53],[1.22,.37,.35]],12);form(head,trim,[[.79,.70,.66],[.88,.67,.63]],12);} const badge = group(torso, 0.405, 1.383, 0.387);
   badge.rotation.y = 0.324;
   badge.rotation.z = h ? -0.23 : g ? 0.19 : 0;
   box(badge, ink, 0, 0, 0, 0.432, 0.217, 0.045);
