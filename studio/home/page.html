@@ -4,6 +4,7 @@
 @media(max-width:1050px){.tiles{grid-template-columns:repeat(2,1fr)}.cast{right:7%}.hero{height:270px}}
 @media(max-width:840px){aside{display:none}body.open aside{display:flex}body.open #shade{display:block;background:#10262580;position:fixed;inset:0;z-index:1}main{margin:0}#menu{display:block}header{height:68px;gap:10px}header strong{font-size:16px;margin-right:auto}header span{display:none}input{width:115px;font-size:16px}.search{padding:7px 10px}.rows{grid-template-columns:1fr}.cast{right:3%}}
 @media(max-width:570px){.hero{height:228px}.pitch{padding:16px}.pitch h1{font-size:clamp(30px,8.7vw,46px);margin:13px 0 24px}.pitch small{font-size:9px;letter-spacing:.8px}.cast{height:88%;bottom:-13%;right:5%;width:46%}.cast img+img{left:0;top:14%}.cast img{left:46%}.primary{font-size:12px;padding:10px 12px}.tiles{gap:9px}.tile{padding:12px}.tile b{font-size:15px}.tile span{font-size:12px}.badge{width:33px;height:33px}.row{padding:12px;font-size:14px}h2{margin-top:22px;font-size:19px}header strong{font-size:14px}.search input{width:95px}.row span{font-size:12px}}
+#reader{border:0;border-radius:16px;background:#fffdf7;color:inherit;width:min(94vw,740px);padding:0}#reader::backdrop{background:#142f3099}#reader header{display:flex;justify-content:space-between;align-items:center;padding:12px;background:#142f30;color:white}#reader button{background:transparent}#reader article{padding:18px;max-height:68dvh;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.55}
 </style>
 <body><button aria-label="Chiudi menu" id="shade"></button><aside><button class="brand"><div class="logo">TGB</div><span>Game<br>Studio</span></button><nav></nav><footer></footer></aside>
 <main><article><header><button id="menu" aria-label="Menu"></button><strong>Game Studio <span> / The Great Bluff</span></strong><label class="search"><input type="search" placeholder="Cerca…" aria-label="Cerca nello Studio"></label></header><section></section></article></main>
@@ -38,8 +39,8 @@ const docs=[
 const apps={dam:['DAM low poly','9 personaggi · Modelli 3D',1],cast:['Cast Studio','Parker e Consuelo · Confronto',0],parker:['Parker','Prove 03 · Animazioni e interazioni',0],consuelo:['Consuelo','Passerella 04 · Movimento',1],twins:['Gemelli','Camionista, ufologo e sceriffo · 06',2],clerks:['Commessi','Fossil Fool, HELL, GASINO, EXXHAUST · 05',5],test:['Parker 15B','Prova separata · Seduta e raccolta',0],pub:['Fist & Fuel','Fighting Pub 01 · Scena animata',7]}
 const section=$('section'),viewer=$('#viewer'),input=$('input')
 function link(href,title,sub,id='↗'){return '<a rel="noopener" target="_blank" class="row" href="'+href+'"><em>'+id+'</em><div><strong>'+title+'</strong><span>'+sub+'</span></div>'+icon('Out')+'</a>'}
-docs.push(...[["R0","Guida del capitolo","Back to Vegas · Inizia qui","page_38f444b07f248191a615848f33249777"],["R1","Schede di scena","S01–S18 · Obiettivi e raccordi","page_d5d5506a06188191adb7281add6c92a6"],["R2","Indice dei dialoghi","Battute approvate e proposte","page_57b83a58c7cc8191b73fa8b97cae3309"],["R3","Personaggi e recitazione","Cast e versioni 3D","page_e10aab3712bc81918510862c8548e4a0"],["R4","Enigmi e inventario","Percorsi, indizi e oggetti","page_cc72e30e35a081919c09bda22a316f0f"],["R5","Incubatore delle idee","Gag ed episodi futuri","page_d046888a69bc8191a8eb36ac362b195d"],["R6","Revisione e priorità","Decisioni e punti aperti","page_7bab0c28c85c819196193a5059995a99"]])
-const doc=i=>{const [id,title,sub,url]=docs[i];return link(space+url,title,sub,id)}
+docs.push(...[["R0","Guida del capitolo","Back to Vegas · Inizia qui","38f444b07f248191a615848f33249777"],["R1","Schede di scena","S01–S18 · Obiettivi e raccordi","d5d5506a06188191adb7281add6c92a6"],["R2","Indice dei dialoghi","Battute approvate e proposte","57b83a58c7cc8191b73fa8b97cae3309"],["R3","Personaggi e recitazione","Cast e versioni 3D","e10aab3712bc81918510862c8548e4a0"],["R4","Enigmi e inventario","Percorsi, indizi e oggetti","cc72e30e35a081919c09bda22a316f0f"],["R5","Incubatore delle idee","Gag ed episodi futuri","d046888a69bc8191a8eb36ac362b195d"],["R6","Revisione e priorità","Decisioni e punti aperti","7bab0c28c85c819196193a5059995a99"]])
+const doc=i=>{const [id,title,sub,url]=docs[i];return link(space+url.replace(/^page_/,''),title,sub,id)}
 const app=k=>{const [title,sub,id]=apps[k];return '<button class="row" data-app="'+k+'"><img alt="" src="'+pics[id]+'"><div><strong>'+title+'</strong><span>'+sub+'</span></div>'+icon('Next')+'</button>'}
 const rows=arr=>'<div class="rows">'+arr.join('')+'</div>'
 const head=(name,sub)=>'<small class="tag">The Great Bluff　/　01</small><h1>'+name+'</h1><p>'+sub+'</p>'
@@ -98,4 +99,22 @@ input.oninput=()=>{
  section.innerHTML=head('Ricerca',results.length?'Risultati nello Studio':'Nessun risultato. Prova con Parker, dialoghi o scena.')+rows(results)
 }
 window.onhashchange=route;route()
+const readings=/*READINGS*/{}
+if(Object.keys(readings).length){
+ document.body.insertAdjacentHTML('beforeend','<dialog id="reader"><header><a>Apri nello Space ↗</a><button>Chiudi ×</button></header><article></article></dialog>')
+ const reader=$('#reader')
+ reader.querySelector('button').onclick=()=>reader.close()
+ document.addEventListener('click',e=>{
+  const a=e.target.closest('section a')
+  if(!a||!a.href.startsWith(space)||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+  const body=readings[a.href.slice(space.length)]
+  if(!body)return
+  e.preventDefault()
+  reader.querySelector('a').href=a.href
+  const article=reader.querySelector('article')
+  article.textContent='Copia di lettura · Per gli aggiornamenti e gli allegati apri lo Space.\n\n'+body
+  reader.showModal()
+  article.scrollTop=0
+ })
+}
 </script></body></html>
