@@ -161,13 +161,15 @@ const t=.16,angry=0,angle=0;
   });
 import {clerks} from '../../personaggi/commessi/model.js'
 const team=clerks(scene);team.forEach(p=>p.move(.15))
+import {fitTeam} from "../turno/hands.js";
+fitTeam(team,parker.joints).forEach((move,i)=>move(.15,i,false));
 const models=[...pivots,...actors.map(o=>o.root),...team.map(o=>o.root)]
 renderer.setPixelRatio(1)
 window.draw=(id,turn=.36,face=false)=>{
  models.forEach((m,i)=>{m.visible=i===id})
  const model=models[id];model.rotation.y=turn
- let height=[2.19,2.4,2.23,2.23,2.23,2.7,2.7,2.7,2.7][id],y=height*.454
- if(face){y=[1.618,1.79,1.64,1.64,1.64,2.045,2.045,2.045,2.045][id];height=id<5?1.28:1.04}
+ let height=[2.19,2.4,2.23,2.23,2.23,2.19,2.19,2.19,2.19][id],y=height*.454
+ if(face){y=[1.618,1.79,1.64,1.64,1.64,1.62,1.54,1.64,1.60][id];height=id<5?1.28:1.04}
  const w=height*.75;ground.visible=!face
  renderer.setSize(480,640,false)
  camera.position.set(0,y+.34,6);camera.lookAt(0,y,0)

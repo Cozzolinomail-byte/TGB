@@ -95,8 +95,8 @@ function clerk(i,scene) {
     torso,
     shirt,
     [
-      [h ? -0.39 : 0.045, h ? 0.803 : 0.638, h ? 0.548 : 0.44],
-      [0.32, 0.589 * size, 0.41],
+      e ? [-0.43, 0.756, 0.53, 0.065] : [h ? -0.39 : 0.045, h ? 0.803 : 0.638, h ? 0.548 : 0.44],
+      e ? [0.32, 0.67, 0.47] : [0.32, 0.589 * size, 0.41],
       [1.44, 0.74 * size, 0.447],
       [1.747, 0.746 * size, 0.43],
       [2.104, 0.356, 0.303],
@@ -108,7 +108,7 @@ function clerk(i,scene) {
     [3.5, 0.638, 0.432],
     [3.77, 0.57, 0.379],
   ]);
-  if (!h) {
+  if (!h && !e) {
     form(
       torso,
       ink,
@@ -126,10 +126,9 @@ function clerk(i,scene) {
     leg.rotation.z = s * [0.048, 0.026, 0.099, 0.086][i];
     const footZ = 0.146 + s * [0.087, 0.092, 0.257, 0.198][i],
       kneeZ = [0.23, 0.419, 0.294, 0.355][i] + s * 0.077;
-    const flare = e ? 0.422 : 0.348;
-    form(leg, pants, [
-      [-3.187, flare, 0.424, footZ + 0.033],
-      [-3.019, flare - 0.025, 0.363, footZ],
+    const trouser = form(leg, pants, [
+      e ? [0.156, 0.515, 0.633, 0.047] : [-3.187, 0.348, 0.424, footZ + 0.033],
+      e ? [0.405, 0.458, 0.536, 0.023] : [-3.019, 0.323, 0.363, footZ],
       [-1.824, 0.203, 0.212, kneeZ - 0.037, -s * 0.047],
       [-1.535, 0.218, 0.221, kneeZ, -s * 0.054],
       [-0.367, 0.277, 0.323, 0.039],
@@ -140,6 +139,19 @@ function clerk(i,scene) {
     shoe.scale.set(1.142, 0.89, 1.297);
     shoe.rotation.z = -leg.rotation.z;
     shoe.rotation.y = s * (h ? -0.056 : 0.299);
+    if (e) {
+      // Orient the bell with the shoe, lifting the hem over the instep.
+      const geometry = trouser.geometry;
+      const pos = geometry.attributes.position;
+      const v = new T.Vector3();
+      for (let k = 0; k < 16; k++) {
+        v.fromBufferAttribute(pos, k);
+        if (k < 8) v.y += 0.16 * Math.max(0, v.z - 0.08);
+        v.applyQuaternion(shoe.quaternion).add(shoe.position);
+        pos.setXYZ(k, v.x, v.y, v.z);
+      }
+      geometry.computeVertexNormals();
+    }
     form(shoe, g ? white : ink, [
       [-0.008, 0.315, 0.505, 0.147],
       [0.11, 0.328, 0.522, 0.145],
@@ -501,12 +513,12 @@ function clerk(i,scene) {
         head,
         trim,
         [
-          [0.371, 0.677, 0.603],
-          [0.53, 0.678, 0.62],
+          [0.435, 0.792, 0.646, -0.024],
+          [0.619, 0.767, 0.619, -0.014],
         ],
         12,
       );
-      gem(head, gold, 0, 0.45, 0.626, 0.088, 0.091, 0.032);
+      gem(head, gold, 0, 0.527, 0.628, 0.088, 0.091, 0.032);
     }
   } else {
     form(head, hair, [
