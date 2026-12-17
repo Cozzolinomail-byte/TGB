@@ -1,3 +1,4 @@
+import { followCamera } from "./camera.js";
 import { planner } from "./navigation.js";
 import * as T from "three";
 import { createParker } from "../../personaggi/parker/actor.js";
@@ -364,16 +365,19 @@ function walk(dt) {
     } else blocked = 0;
   }
 }
+const follow = followCamera(world.parts);
 const clock = new T.Clock();
 function draw() {
   let dt = Math.min(0.09, clock.getDelta());
+  const elapsed = dt;
   while (dt > 0) {
     walk(Math.min(dt, 0.02));
     dt -= 0.02;
   }
   if (!review) center.copy(p).y += 0.99;
   camera = plan ? ortho : perspective;
-  if (plan) {
+  if (!review) follow(camera, center, yaw, pitch, distance, elapsed);
+  else if (plan) {
     let size = distance * 0.4;
     Object.assign(ortho, {
       left: -size * perspective.aspect,
@@ -383,35 +387,17 @@ function draw() {
     });
     ortho.updateProjectionMatrix();
     camera.position.copy(center).add(new V(0, 110, 0.0001));
-  } else
+  } else {
+    camera.fov = 43;
+    camera.updateProjectionMatrix();
     camera.position
       .setFromSphericalCoords(distance, Math.PI / 2 - pitch, yaw)
       .add(center);
+  }
   camera.lookAt(center);
   camera.updateMatrixWorld();
-  for (let m of world.parts) m.visible = true;
-  for (let m of world.roofs) m.visible = review ? roofs : true;
-  if (!review) {
-    if (
-      p.z < 5.85 &&
-      p.z > -2 &&
-      Math.abs(p.x) < 7.4 &&
-      camera.position.z > 5.85
-    ) {
-      for (let m of world.parts) if (m.position.z === 5.9) m.visible = false;
-    }
-    for (let y of [0.15, 0.95, 1.75]) {
-      let target = p.clone();
-      target.y += y;
-      ray.set(camera.position, target.clone().sub(camera.position).normalize());
-      ray.far = camera.position.distanceTo(target) - 0.03;
-      for (let hit of ray.intersectObjects(world.parts, false))
-        hit.object.visible = false;
-    }
-    ray.far = Infinity;
-    if (p.z < 6 && p.z >= -6 && p.x >= -7.5 && p.x <= 13.5)
-      for (let m of world.roofs.slice(0, 2)) m.visible = false;
-  } else
+  for (let m of world.roofs) m.visible = !review || roofs;
+  if (review)
     notes.forEach((n, i) => {
       let v = new V(...n.xyz).project(camera),
         m = markers[i];

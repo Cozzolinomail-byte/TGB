@@ -16,7 +16,7 @@ Pianta esterna 15 × 12, divisorio a X −2, pareti 20 cm, vano alto 3,4 m. Rime
 
 TIR statico di circa 22 m con rimorchio da 53 piedi, larghezza 2,59 m, specchi fino a 3,16 m, altezza 4,2 m. Serbatoi sull'asse degli erogatori. In paths.mjs la traiettoria comprende ingresso dal bordo anteriore, curva, rettilineo di 66 m, curva e uscita. Passo trattore 6,15 m, ralla sul gruppo posteriore, 12 m al tandem. Raggio 20 m sull'asse posteriore, sterzo equivalente 17,1°. Campionamento ogni 2,5 cm e rettangoli orientati. Margine minimo 0,64 m rispetto agli ostacoli fissi. Verifica preliminare per questa traiettoria senza altri veicoli, da confermare sul mezzo effettivo.
 
-Collisioni pedonali semplificate con raggio 32 cm. Camera con occultamento selettivo dei solidi, possibili stacchi agli angoli. Test touch emulato, prestazioni su hardware mobile da verificare.
+Collisioni pedonali semplificate con raggio 32 cm. In Esplora la camera varia distanza, inclinazione e campo visivo senza nascondere la geometria. Negli spazi stretti può arrivare a una vista quasi verticale e correggersi rapidamente sotto le porte. Il comando Tetti vale solo in Revisione. Eseguire `node camera.mjs` per controllare le inquadrature. Test touch emulato, prestazioni su hardware mobile da verificare.
 
 ## Verifica delle proporzioni
 
