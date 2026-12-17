@@ -159,7 +159,7 @@ const t=.16,angry=0,angle=0;
     }
     body.rotation.y = angle;
   });
-import {clerks} from '../../personaggi/commessi/model.js'
+import {clerks} from '../turno/cast.js'
 const team=clerks(scene);team.forEach(p=>p.move(.15))
 import {fitTeam} from "../turno/hands.js";
 fitTeam(team,parker.joints).forEach((move,i)=>move(.15,i,false));

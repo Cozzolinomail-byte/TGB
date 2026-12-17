@@ -63,7 +63,7 @@ function patch(p, c, pts) {
 function ring(p, c, x, y, z, r, w, n = 10) {
   return mesh(p, c, new T.TorusGeometry(r, w, 4, n), x, y, z);
 }
-function clerk(i,scene) {
+export function clerk(i,scene) {
   const f = i === 0,
     h = i === 1,
     g = i === 2,

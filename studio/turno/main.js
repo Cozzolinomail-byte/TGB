@@ -23,7 +23,7 @@ const ground = new T.Mesh(
 ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;
 scene.add(ground);
-import {clerks,ink,white,gold,red,add,group,mesh,box,gem,form,patch,ring} from "../../personaggi/commessi/model.js";
+import {clerks} from "./cast.js";
 import {createParker} from "../../personaggi/parker/actor.js";
 import {pose} from "../../personaggi/parker/poses.js";
 const parker=createParker({auto:false});
@@ -39,7 +39,7 @@ const people = clerks(scene),
 import {fitTeam} from "./hands.js";
 const hands = fitTeam(people, parker.joints);
 let detail = location.hash === "#mani";
-let active = detail ? 0 : location.hash === "#exx" ? 3 : -1,
+let active = detail ? 0 : location.hash === "#gasino" ? 2 : location.hash === "#exx" ? 3 : -1,
   zoom = location.hash === "#volti",
   angle = 0,
   paused = false,
