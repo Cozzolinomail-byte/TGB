@@ -17,4 +17,4 @@ Con Node.js 22 o 24 eseguire `npm ci` e `npm run build` dalla radice. Aprire `st
 Le miniature del DAM sono istantanee. Dopo modifiche ai modelli, compilare, eseguire `python render.py` in studio/dam e ricompilare dalla radice. Per il controllo di avvio delle otto anteprime usare `python verifica.py` dalla radice. Gli script Python richiedono Playwright e Chromium in /usr/bin/chromium.
 
 ## Recupero
-Da una copia del bundle eseguire `git clone TGB.bundle TGB`. Confrontare lo stato di approvazione con lo [Space TGB](https://chatgpt.com/space/page_0c9ce445d31c8191ae1ae2dfcf320ed2) prima di integrare nuove prove.
+Da una copia del bundle eseguire `git clone TGB.bundle TGB`. Il [vecchio DAM pixel art](https://chatgpt.com/space/page_0c9ce445d31c8191ae1ae2dfcf320ed2) resta consultabile come archivio storico. Per i nuovi sviluppi usare solo il DAM low poly in `studio/dam`. Per le approvazioni consultare le schede dei personaggi nello Space TGB.
