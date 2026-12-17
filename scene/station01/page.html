@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="it">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"
+  /><title>The Great Bluff · Station Master 01</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      touch-action: none;
+      user-select: none;
+    }
+    body {
+      margin: 0;
+      color: #212122;
+      font:
+        14px Arial,
+        sans-serif;
+      overflow: hidden;
+      background: #eee;
+    }
+    canvas {
+      display: block;
+    }
+    header,
+    nav,
+    footer,
+    #tools,
+    #zoom,
+    #pad,
+    #area,
+    #marks button {
+      position: absolute;
+      z-index: 2;
+    }
+    header {
+      left: 24px;
+      top: 24px;
+    }
+    b {
+      font: 1000 italic 23px/1 Arial;
+      letter-spacing: -1.3px;
+    }
+    small,
+    #area,
+    footer {
+      font: bold 10px monospace;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+    small {
+      display: block;
+      margin-top: 6px;
+    }
+    nav,
+    #tools,
+    #zoom,
+    dialog {
+      background: #fffffff5;
+      padding: 5px;
+      border-radius: 14px;
+      box-shadow:
+        0 3px 20px #0001,
+        0 0 0 1px #0001;
+    }
+    nav,
+    #tools {
+      display: flex;
+      top: 22px;
+      right: 24px;
+    }
+    button {
+      border: none;
+      background: none;
+      cursor: pointer;
+      color: inherit;
+      font: 600 13px Arial;
+      padding: 12px 16px;
+      border-radius: 10px;
+    }
+    button:hover {
+      background: #eee;
+    }
+    button.on,
+    #marks button {
+      background: #212122;
+      color: white;
+    }
+    #tools {
+      top: 84px;
+    }
+    #zoom {
+      bottom: 42px;
+      right: 24px;
+      display: grid;
+    }
+    #zoom button {
+      font: 22px Arial;
+      width: 44px;
+      padding: 9px;
+    }
+    #pad {
+      bottom: 42px;
+      left: 24px;
+      border: 1px solid #2224;
+      background: #fff6;
+      width: 116px;
+      height: 116px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      cursor: move;
+    }
+    i {
+      border-radius: 50%;
+      width: 46px;
+      height: 46px;
+      background: #222;
+      box-shadow: 0 4px 10px #0003;
+    }
+    footer,
+    #area {
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+    }
+    footer {
+      bottom: 24px;
+      letter-spacing: 0.6px;
+    }
+    #area {
+      bottom: 56px;
+      background: white;
+      padding: 11px 16px;
+      border-radius: 30px;
+      box-shadow: 0 2px 12px #0001;
+    }
+    #marks button {
+      transform: translate(-50%, -50%);
+      padding: 0;
+      width: 32px;
+      height: 32px;
+      border: 2px solid white;
+      z-index: 1;
+    }
+    dialog {
+      border: none;
+      width: min(90vw, 360px);
+      padding: 18px;
+    }
+    textarea {
+      width: 100%;
+      margin: 16px 0;
+      padding: 12px;
+      font: 16px Arial;
+      user-select: text;
+      touch-action: auto;
+    }
+    dialog::backdrop {
+      background: #0003;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 760px), (max-height: 510px) {
+      header {
+        left: 12px;
+        top: 18px;
+      }
+      b {
+        font-size: 16px;
+      }
+      small {
+        font-size: 8px;
+        letter-spacing: 0.6px;
+      }
+      nav,
+      #tools {
+        right: 10px;
+        top: 10px;
+      }
+      #tools {
+        top: 64px;
+      }
+      button {
+        padding: 10px;
+        font-size: 12px;
+      }
+      #zoom {
+        right: 10px;
+        bottom: 18px;
+      }
+      #pad {
+        left: 12px;
+        bottom: 18px;
+        width: 98px;
+        height: 98px;
+      }
+      footer {
+        display: none;
+      }
+      #area {
+        bottom: 24px;
+        font-size: 9px;
+        padding: 9px;
+        left: 55%;
+      }
+    }
+  </style>
+  <header><b>THE GREAT BLUFF</b><small>Station Master / 01</small></header>
+  <nav>
+    <button id="play" class="on">Esplora</button
+    ><button id="review">Revisione</button>
+  </nav>
+  <section id="tools" hidden>
+    <button id="plan">Pianta</button><button id="roof">Tetti</button
+    ><button id="note">＋ Nota</button><button id="save">Esporta</button>
+  </section>
+  <div id="marks"></div>
+  <div id="pad"><i></i></div>
+  <div id="zoom">
+    <button id="home" aria-label="Ricentra">⌖</button
+    ><button id="plus">+</button><button id="minus">−</button>
+  </div>
+  <div id="area"></div>
+  <footer></footer>
+  <dialog>
+    <strong></strong>
+    <form>
+      <textarea
+        required
+        maxlength="2000"
+        rows="4"
+        placeholder="Scrivi un’annotazione"
+      ></textarea
+      ><button type="button" id="del">Elimina</button
+      ><button type="button" id="cancel">Annulla</button
+      ><button class="on">Salva</button>
+    </form>
+  </dialog>
+  <script src="game.js"></script>
+</html>

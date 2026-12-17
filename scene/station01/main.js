@@ -1,0 +1,382 @@
+import * as T from "three";
+import { createParker } from "../../personaggi/parker/actor.js";
+import { master } from "./master.js";
+const $ = (s) => document.querySelector(s),
+  V = T.Vector3,
+  scene = new T.Scene(),
+  r = new T.WebGLRenderer({ antialias: true }),
+  canvas = r.domElement;
+document.body.prepend(canvas);
+scene.background = new T.Color(0xe4e4e4);
+r.shadowMap.enabled = true;
+r.shadowMap.type = T.PCFSoftShadowMap;
+const sun = new T.DirectionalLight(0xffffff, 1.52);
+sun.position.set(-14, 28, 21);
+sun.target.position.z = 8;
+scene.add(sun, sun.target, new T.HemisphereLight(0xffffff, 0xdddddd, 1.64));
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, {
+  left: -26,
+  right: 26,
+  bottom: -26,
+  top: 26,
+  far: 90,
+});
+sun.shadow.camera.updateProjectionMatrix();
+sun.shadow.normalBias = 0.018;
+sun.shadow.bias = -0.0002;
+const world = master(scene),
+  actor = createParker({ auto: false }),
+  p = actor.root.position;
+scene.add(actor.root);
+p.set(1, 0, 2.4);
+actor.root.rotation.y = -0.7;
+actor.root.traverse((m) => {
+  if (m.isMesh) m.castShadow = true;
+});
+// Contact under the shoes, independent of the shadow-map resolution.
+const disc = new T.Mesh(
+  new T.PlaneGeometry(1.05, 0.72),
+  new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    vertexShader:
+      "varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+    fragmentShader:
+      "varying vec2 v;void main(){gl_FragColor=vec4(0.,0.,0.,.26*(1.-smoothstep(0.,.5,length(v-.5))));}",
+  }),
+);
+disc.rotation.x = -Math.PI / 2;
+scene.add(disc);
+const perspective = new T.PerspectiveCamera(43, 1, 0.04, 320),
+  ortho = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 320);
+let camera = perspective,
+  review = false,
+  plan = false,
+  roofs = false,
+  adding = false,
+  yaw = -0.36,
+  pitch = 0.41,
+  distance = 6.4,
+  center = new V(),
+  keys = {},
+  joy = [0, 0];
+function resize() {
+  r.setPixelRatio(Math.min(1.65, devicePixelRatio));
+  r.setSize(innerWidth, innerHeight);
+  perspective.aspect = innerWidth / innerHeight;
+  perspective.updateProjectionMatrix();
+}
+onresize = resize;
+resize();
+function reset() {
+  yaw = review ? -0.62 : -0.36;
+  pitch = review ? 0.61 : 0.41;
+  distance = review ? Math.max(41, 32 / perspective.aspect) : 6.4;
+  center.set(1, 0, 7);
+}
+function ui() {
+  for (let [id, v] of Object.entries({
+    play: !review,
+    review,
+    plan,
+    roof: roofs,
+    note: adding,
+  }))
+    $("#" + id).classList.toggle("on", v);
+  $("#tools").hidden = $("#marks").hidden = !review;
+  $("#pad").hidden = review;
+  $("#plan").textContent = plan ? "Orbita" : "Pianta";
+  $("footer").textContent = review
+    ? "Trascina per " +
+      (plan ? "spostare" : "orbitare") +
+      "   ·   Due dita o tasto destro per spostare"
+    : "WASD o frecce   ·   Trascina per ruotare   ·   Rotella per zoom";
+}
+function mode(v) {
+  review = v;
+  plan = adding = false;
+  joy = [0, 0];
+  keys = {};
+  reset();
+  ui();
+}
+$("#review").onclick = () => mode(true);
+$("#play").onclick = () => mode(false);
+$("#home").onclick = reset;
+$("#plan").onclick = () => {
+  plan = !plan;
+  ui();
+};
+$("#roof").onclick = () => {
+  roofs = !roofs;
+  ui();
+};
+$("#note").onclick = () => {
+  adding = !adding;
+  ui();
+};
+ui();
+function zoom(f) {
+  distance = T.MathUtils.clamp(
+    distance * f,
+    review ? 2 : 2.6,
+    review ? 160 : 26,
+  );
+}
+$("#plus").onclick = () => zoom(0.8);
+$("#minus").onclick = () => zoom(1.25);
+canvas.onwheel = (e) => zoom(Math.exp(e.deltaY * 0.001));
+const dialog = $("dialog"),
+  input = $("textarea"),
+  store = "tgb.station01.notes";
+let notes = JSON.parse(localStorage.getItem(store) || "[]"),
+  markers = [];
+function refresh() {
+  $("#marks").replaceChildren();
+  markers = notes.map((n) => {
+    let b = document.createElement("button");
+    b.textContent = n.id;
+    b.title = n.text;
+    b.onclick = () => edit(n);
+    $("#marks").append(b);
+    return b;
+  });
+  localStorage.setItem(store, JSON.stringify(notes));
+}
+function edit(n) {
+  adding = false;
+  ui();
+  keys = {};
+  $("strong").textContent = "#" + n.id + " · " + n.element;
+  input.value = n.text || "";
+  dialog.showModal();
+  $("#cancel").onclick = () => dialog.close();
+  $("#del").hidden = !notes.includes(n);
+  $("#del").onclick = () => {
+    notes = notes.filter((x) => x !== n);
+    dialog.close();
+    refresh();
+  };
+  $("form").onsubmit = (e) => {
+    e.preventDefault();
+    if (!input.value.trim()) return;
+    n.text = input.value.trim();
+    if (!notes.includes(n)) notes.push(n);
+    dialog.close();
+    refresh();
+  };
+}
+refresh();
+$("#save").onclick = () => {
+  let a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob(
+      [
+        JSON.stringify(
+          { version: "Station Master 01", units: "m", notes },
+          null,
+          2,
+        ),
+      ],
+      { type: "application/json" },
+    ),
+  );
+  a.download = "station-01.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+};
+const ray = new T.Raycaster();
+function pick(e) {
+  ray.setFromCamera(
+    {
+      x: (e.clientX / innerWidth) * 2 - 1,
+      y: 1 - (e.clientY / innerHeight) * 2,
+    },
+    camera,
+  );
+  let hit = ray.intersectObjects(
+    world.parts.filter((m) => m.visible),
+    false,
+  )[0];
+  if (hit)
+    edit({
+      id: Math.max(0, ...notes.map((n) => n.id)) + 1,
+      element: hit.object.name,
+      xyz: hit.point.toArray().map((x) => +x.toFixed(3)),
+    });
+}
+onkeydown = (e) => {
+  if (!dialog.open) keys[e.code] = 1;
+};
+onkeyup = (e) => delete keys[e.code];
+onblur = () => {
+  keys = {};
+  joy = [0, 0];
+};
+const pad = $("#pad");
+pad.onpointerdown = (e) => {
+  pad.setPointerCapture(e.pointerId);
+  stick(e);
+};
+function stick(e) {
+  let b = pad.getBoundingClientRect(),
+    x = e.clientX - b.x - b.width / 2,
+    y = e.clientY - b.y - b.height / 2,
+    k = Math.max(32, Math.hypot(x, y));
+  joy = [x / k, y / k];
+  $("i").style.transform =
+    "translate(" + joy[0] * 32 + "px," + joy[1] * 32 + "px)";
+}
+pad.onpointermove = (e) => {
+  if (pad.hasPointerCapture(e.pointerId)) stick(e);
+};
+pad.onlostpointercapture = () => {
+  joy = [0, 0];
+  $("i").style.transform = "";
+};
+let pointers = new Map(),
+  drag = 0;
+canvas.oncontextmenu = (e) => e.preventDefault();
+canvas.onpointerdown = (e) => {
+  canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, e);
+  drag = pointers.size > 1 ? 10 : 0;
+};
+canvas.onpointermove = (e) => {
+  let prev = pointers.get(e.pointerId);
+  if (!prev) return;
+  let dx = e.clientX - prev.clientX,
+    dy = e.clientY - prev.clientY;
+  drag += Math.hypot(dx, dy);
+  let other = [...pointers.values()].find((x) => x !== prev);
+  if (other) {
+    const len = (q) =>
+      Math.max(
+        1,
+        Math.hypot(q.clientX - other.clientX, q.clientY - other.clientY),
+      );
+    zoom(len(prev) / len(e));
+    dx /= 2;
+    dy /= 2;
+  }
+  if (review && (plan || other || e.buttons === 2 || e.shiftKey)) {
+    const a = plan ? 0 : yaw,
+      s = (0.8 * distance) / innerHeight;
+    center.x -= s * (dx * Math.cos(a) + dy * Math.sin(a));
+    center.z -= s * (dy * Math.cos(a) - dx * Math.sin(a));
+  } else if (!other && !plan) {
+    yaw -= dx * 0.007;
+    pitch = T.MathUtils.clamp(pitch + dy * 0.006, 0.09, 1.54);
+  }
+  pointers.set(e.pointerId, e);
+};
+canvas.onpointerup = (e) => {
+  if (adding && drag < 6) pick(e);
+  pointers.delete(e.pointerId);
+};
+canvas.onpointercancel = (e) => pointers.delete(e.pointerId);
+function walk(dt) {
+  world.animate(p, dt);
+  let x =
+      joy[0] +
+      !!(keys.KeyD || keys.ArrowRight) -
+      !!(keys.KeyA || keys.ArrowLeft),
+    z =
+      joy[1] + !!(keys.KeyS || keys.ArrowDown) - !!(keys.KeyW || keys.ArrowUp);
+  let dir = new V(x, 0, z).applyAxisAngle(new V(0, 1, 0), yaw);
+  if (review || dir.length() < 0.1) dir.setScalar(0);
+  let old = p.clone();
+  if (dir.lengthSq() || actor.getState().moving)
+    actor.moveTo(old.clone().add(dir.normalize()), !!keys.ShiftLeft);
+  actor.update(dt);
+  if (!world.free(p.x, old.z, old.y)) p.x = old.x;
+  if (!world.free(p.x, p.z, old.y)) p.z = old.z;
+  p.y = world.ground(p.x, p.z);
+}
+const clock = new T.Clock();
+function draw() {
+  let dt = Math.min(0.09, clock.getDelta());
+  while (dt > 0) {
+    walk(Math.min(dt, 0.02));
+    dt -= 0.02;
+  }
+  if (!review) center.copy(p).y += 0.99;
+  camera = plan ? ortho : perspective;
+  if (plan) {
+    let size = distance * 0.4;
+    Object.assign(ortho, {
+      left: -size * perspective.aspect,
+      right: size * perspective.aspect,
+      top: size,
+      bottom: -size,
+    });
+    ortho.updateProjectionMatrix();
+    camera.position.copy(center).add(new V(0, 110, 0.0001));
+  } else
+    camera.position
+      .setFromSphericalCoords(distance, Math.PI / 2 - pitch, yaw)
+      .add(center);
+  camera.lookAt(center);
+  camera.updateMatrixWorld();
+  for (let m of world.parts) m.visible = true;
+  for (let m of world.roofs) m.visible = review ? roofs : true;
+  if (!review) {
+    if (
+      p.z < 5.85 &&
+      p.z > -2 &&
+      Math.abs(p.x) < 7.4 &&
+      camera.position.z > 5.85
+    ) {
+      for (let m of world.parts) if (m.position.z === 5.9) m.visible = false;
+    }
+    for (let y of [0.15, 0.95, 1.75]) {
+      let target = p.clone();
+      target.y += y;
+      ray.set(camera.position, target.clone().sub(camera.position).normalize());
+      ray.far = camera.position.distanceTo(target) - 0.03;
+      for (let hit of ray.intersectObjects(world.parts, false))
+        hit.object.visible = false;
+    }
+    ray.far = Infinity;
+    if (p.z < 6 && p.z >= -6 && p.x >= -7.5 && p.x <= 13.5)
+      for (let m of world.roofs.slice(0, 2)) m.visible = false;
+  } else
+    notes.forEach((n, i) => {
+      let v = new V(...n.xyz).project(camera),
+        m = markers[i];
+      m.hidden = Math.abs(v.z) > 1;
+      m.style.left = (1 + v.x) * 50 + "%";
+      m.style.top = (1 - v.y) * 50 + "%";
+    });
+  let zone =
+    p.z < -6
+      ? "Scarico"
+      : p.x > 7.5 && p.x < 13.5 && p.z < 2.5 && p.z > -5.5
+        ? "Rimessa"
+        : Math.abs(p.x) < 7.5 && p.z < 6
+          ? p.z < -2
+            ? p.x < -2
+              ? "Bagno"
+              : "Magazzino"
+            : p.x < -2
+              ? "Area tematica"
+              : p.x > 3.7 && p.z < 1.6
+                ? "Banco"
+                : "Area vendita"
+          : p.z > 21
+            ? "Corsia diesel"
+            : "Piazzale";
+  $("#area").textContent = review
+    ? adding
+      ? "Tocca un elemento"
+      : notes.length + " note · " + (plan ? "Pianta" : "Orbita")
+    : zone;
+  disc.position.copy(p);
+  disc.position.y += 0.009;
+  r.render(scene, camera);
+}
+r.setAnimationLoop(draw);
+if (location.search === "?test")
+  window.test = { world, actor, p, face: (a) => (yaw = a) };
