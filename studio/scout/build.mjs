@@ -9,4 +9,4 @@ const js = (
   })
 ).outputFiles[0].text;
 const html = readFileSync("page.html", "utf8").replace("/*APP*/", () => js);
-writeFileSync("Fossil.html", html);
+writeFileSync("Fossil.html", html.replace("Fossil.png", "data:image/png;base64,"+readFileSync("Fossil.png").toString("base64")));

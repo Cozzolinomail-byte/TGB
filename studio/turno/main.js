@@ -34,6 +34,7 @@ pose(parker.joints,0,1);
 parker.joints.smoke.visible=false;
 scene.add(parker.root);
 parker.root.traverse(m=>{if(m.isMesh)m.castShadow=true});
+const groupOnly = document.documentElement.hasAttribute("data-group");
 const people = clerks(scene),
   tabs = [...document.querySelectorAll("nav button")];
 import {fitTeam} from "./hands.js";
@@ -45,21 +46,22 @@ let active = detail ? 0 : location.hash === "#gasino" ? 2 : location.hash === "#
   paused = false,
   t = 0,
   last = 0,
-  drag = null,
+
   view = 0;
 if (zoom) $("view").textContent = "Fronte";
 function ui() {
+  inspection.reset();
   $("hands").setAttribute("aria-pressed", detail);
-  parker.root.visible = !detail;
+  parker.root.visible = !detail && !groupOnly;
   parker.root.position.x=active<0?0:-0.36;
   people.forEach((p, i) => {
     p.root.visible = active < 0 || active === i;
-    p.root.position.x = detail ? 0 : active < 0 ? [ -2,-1,1,2 ][i] * 0.68 : 0.36;
+    p.root.position.x = detail ? 0 : groupOnly ? (active < 0 ? (i-1.5)*.705 : 0) : active < 0 ? [ -2,-1,1,2 ][i] * 0.68 : 0.36;
     tabs[i].setAttribute("aria-pressed", active === i);
   });
   $("caption").textContent =
     active < 0
-      ? "Parker e i commessi · Trascina per ruotare"
+      ? (groupOnly ? "Un dito per ruotare · Due per zoom e spostamento" : "Parker e i commessi · Trascina per ruotare")
       : [
           "Il preciso aziendalista",
           "Lo sfigato",
@@ -86,6 +88,7 @@ $("hands").onclick = () => {
 };
 $("all").onclick = () => {
   detail = false;
+  zoom = false;
   active = -1;
   ui();
 };
@@ -113,17 +116,14 @@ for (let [id, key] of [
     $(id).setAttribute("aria-pressed", on);
   };
 }
-canvas.onpointerdown = (e) => {
-  drag = e.clientX;
-  canvas.setPointerCapture(e.pointerId);
-};
-canvas.onpointermove = (e) => {
-  if (drag != null) {
-    angle += (e.clientX - drag) * 0.014;
-    drag = e.clientX;
-  }
-};
-canvas.onlostpointercapture = () => (drag = null);
+import {inspect} from "./controls.js";
+const inspection=inspect(canvas,delta=>{angle+=delta},()=>{
+  if(groupOnly) active=-1;
+  angle=view=0;
+  detail=zoom=false;
+  $("view").textContent="Fronte";
+  ui();
+},()=>{dirty=true});
 new ResizeObserver(() => {
   dirty = true;
   renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
@@ -132,6 +132,21 @@ let dirty = true;
 document.addEventListener("click", () => (dirty = true));
 canvas.addEventListener("pointermove", () => (dirty = true));
 window.addEventListener("resize", () => (dirty = true));
+import {shift} from "./shift.js";
+const animateShift=shift(scene,people);
+let mode=document.documentElement.hasAttribute("data-counter") || location.hash==='#banco'?'counter':'auto', since=0;
+for(const button of document.querySelectorAll('[data-shift]')){
+  button.setAttribute('aria-pressed',mode===button.dataset.shift);
+  button.onclick=()=>{
+    mode=button.dataset.shift;
+    since=t;
+    paused=detail=zoom=false;
+    $("pause").textContent="Pausa";
+    if(mode==='gum'&&active>=0)active=2;
+    for(const b of document.querySelectorAll('[data-shift]'))b.setAttribute('aria-pressed',b===button);
+    ui();
+  };
+}
 function frame(now) {
   if (paused && !dirty) {
     last = now;
@@ -139,18 +154,14 @@ function frame(now) {
     return;
   }
   dirty = false;
-  if (!paused) t += Math.min(0.08, (now - last) / 1000);
+  if (!paused) t += Math.min(0.18, (now - last) / 1000);
   last = now;
-  hands.forEach((move,i)=>move(t,i,detail));
   parker.root.rotation.y=angle;
-  for (let p of people) {
-    p.move(t);
-    p.root.rotation.y = angle;
-  }
+  animateShift(t,mode,t-since,hands,detail,zoom,angle);
   let a = canvas.clientWidth / canvas.clientHeight,
     h = detail ? Math.max(.58,.88/a) : Math.max(
       zoom ? 0.855 : 2.08,
-      (active < 0 ? 3.45 : 1.52) / a,
+      (groupOnly ? (active<0 ? 2.88 : .84) : (active < 0 ? 3.45 : 1.52)) / a,
     ),
     w = h * a;
   let y = detail ? .81 : zoom ? Math.max(0.945, 1.98 - h * 0.41) : 0.945;
@@ -160,10 +171,11 @@ function frame(now) {
     top: h / 2,
     bottom: -h / 2,
   });
-  camera.position.set(0, y + 0.242, 6);
+  camera.position.set(0, y + (mode==="counter" && !detail ? 1.56 : .242), 6);
   camera.lookAt(0, y, 0);
-  camera.updateProjectionMatrix();
+  inspection.apply(camera);
   renderer.render(scene, camera);
+  document.body.classList.add("ready");
   requestAnimationFrame(frame);
 }
 ui();

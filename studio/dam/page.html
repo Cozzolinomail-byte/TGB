@@ -5,10 +5,19 @@
 </style>
 <header><div><div><b>TGB</b><span>DAM · Low poly 3D</span></div><a href="https://chatgpt.com/space/page_0c9ce445d31c8191ae1ae2dfcf320ed2" target="_blank" rel="noopener" title="Un tuffo nei ricordi">Vecchio DAM · Pixel art</a></div></header>
 <main><h1>Personaggi</h1><p>9 modelli · Apri una scheda per ruotare il personaggio o vedere il volto.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:15px 0"><button data-demo="Banco">Al bancone</button><button data-demo="Gruppo">Quattro commessi</button><button data-demo="Fossil">Scout 03 e 03F</button></div>
 <nav><button>Tutti · 9</button><button>Principali · 2</button><button>Gemelli · 3</button><button>Commessi · 4</button></nav>
 <div id="grid"></div><footer>Figure adattate alle schede. Le altezze a schermo non sono in scala tra loro.</footer></main>
 <dialog><div class="line"><h2></h2><button id="exit">Chiudi ×</button></div><canvas></canvas><div class="controls"><button id="front">Fronte</button><button id="side">Profilo</button><button id="back">Retro</button><button id="face">Volto</button></div><small id="version"></small><p id="description"></p><div id="links"></div></dialog>
+<dialog id="demo" style="width:min(96vw,1100px);padding:8px"><button id="leave">← Torna al DAM</button><iframe title="Prova del cast" style="width:100%;height:78dvh;border:0"></iframe></dialog>
 <script>
+const previews=/*DEMOS*/,demo=document.getElementById("demo"),frame=demo.querySelector("iframe");
+for(const button of document.querySelectorAll("[data-demo]")) button.onclick=()=>{
+  demo.showModal();
+  frame.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(previews[button.dataset.demo]),c=>c.charCodeAt(0)));
+};
+document.getElementById("leave").onclick=()=>demo.close();
+demo.onclose=()=>frame.removeAttribute("srcdoc");
 const pics=/*CARDS*/;
 const data=[
 ['Parker','Protagonista','v14','Completo crema, camicia rossa e occhiali gialli. La prova 15B riguarda la seduta e la raccolta.','#f2d8be'],
@@ -18,7 +27,7 @@ const data=[
 ['Sceriffo','Contea del Nevada','Gemelli 06','Postura marziale, baffi a manubrio e cappello bianco.','#c7dcd9'],
 ['Fossil Fool','Il preciso','Scout 03 · Approvato','Variante femminile Scout 03F approvata. Polo Gulf, cranio T-Rex, bermuda cachi e artigliate irregolari con sangue rappreso.','#c6dfd9'],
 ['HELL','Lo sfigato','HELL 08','Giubba rossa, occhiali tondi e tacchi a spillo.','#f0cabb'],
-['GASINO','Lo strafottente','Turno 07','Visiera, orecchini e gomma da masticare.','#d5dec6'],
+['GASINO','Lo strafottente','Turno 08','Visiera da croupier, papillon lucido, tatuaggi e gomma alla nicotina.','#d5dec6'],
 ['EXXHAUST','L’illuminato','Turno 07','Palpebre quasi chiuse e sorriso serafico.','#e0d5ea']]
 const pages=['f003a5e479108191897ad298065bdf71','2c1d56d325bc8191866803dfa59c9140','16e87fae1e4881919bc4dd064b0ce282']
 const el=id=>document.getElementById(id),modal=document.querySelector('dialog'),cv=document.querySelector('canvas'),category=i=>i<2?1:i<5?2:3

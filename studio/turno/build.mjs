@@ -10,3 +10,4 @@ const js = (
 ).outputFiles[0].text;
 const html = readFileSync("page.html", "utf8").replace("/*APP*/", () => js);
 writeFileSync("Turno08.html", html);
+await import("./group.mjs");

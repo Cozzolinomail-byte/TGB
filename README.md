@@ -8,7 +8,10 @@ Con Node.js 22 o 24 eseguire `npm ci` e `npm run build` dalla radice. Aprire `st
 - personaggi/parker · v14, Prove 03
 - personaggi/consuelo · Passerella 04
 - personaggi/gemelli · 06
-- personaggi/commessi · 05, divise provvisorie
+- personaggi/commessi · modelli di base, GASINO aggiornato e opzione Scout 03F
+- studio/scout · confronto Scout 03 e Scout 03F approvate
+- studio/turno · Turno 08, Gruppo e Banco con animazioni condivise
+- studio/hell · HELL 08 e gag della catena
 - prove/parker15b · esperimento separato su seduta e raccolta
 - studio/cast · Cast Studio 01
 - studio/dam · Galleria dei nove personaggi
