@@ -1,0 +1,53 @@
+// Fixed datum at the rear right corner (7.5, -6), metres.
+export const layouts = {
+  "01": {
+    width: 15,
+    depth: 12,
+    bath: 5.5,
+    rear: 4,
+    gw: 6,
+    gd: 8,
+    entry: 2.2,
+    setback: 9,
+    gap: 10,
+  },
+  "02": {
+    width: 12,
+    depth: 9,
+    bath: 3.5,
+    rear: 3,
+    gw: 4.5,
+    gd: 6.5,
+    entry: 2.4,
+    setback: 6,
+    gap: 7,
+  },
+  "03": {
+    width: 10,
+    depth: 8,
+    bath: 3,
+    rear: 3,
+    gw: 4.5,
+    gd: 6,
+    entry: 2.95,
+    setback: 5.5,
+    gap: 7,
+  },
+};
+export function dimensions(id) {
+  const spec = layouts[id],
+    { width, depth, bath, rear, gd, setback, gap } = spec;
+  const left = 7.5 - width,
+    front = depth - 6,
+    pumpZ = front + setback;
+  return {
+    ...spec,
+    left,
+    front,
+    divider: left + bath,
+    split: rear - 6,
+    garageFront: gd - 5.5,
+    pumpZ,
+    lane: pumpZ + gap,
+  };
+}

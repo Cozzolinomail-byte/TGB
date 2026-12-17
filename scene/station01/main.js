@@ -28,12 +28,19 @@ Object.assign(sun.shadow.camera, {
 sun.shadow.camera.updateProjectionMatrix();
 sun.shadow.normalBias = 0.018;
 sun.shadow.bias = -0.0002;
-const world = master(scene),
+const query = new URLSearchParams(location.search);
+const selector = $("#layout");
+selector.value = query.get("pianta") || "01";
+const layout = selector.value || "01";
+selector.value = layout;
+const world = master(scene, { layout }),
+  size = world.size,
   actor = createParker({ auto: false }),
   p = actor.root.position;
 scene.add(actor.root);
-p.set(1, 0, 2.4);
-actor.root.rotation.y = -0.7;
+p.set(1, 0, layout === "01" ? 2.4 : size.front - 1.6);
+const initialYaw = layout === "01" ? -0.36 : -1.55;
+actor.root.rotation.y = initialYaw - 0.34;
 actor.root.traverse((m) => {
   if (m.isMesh) m.castShadow = true;
 });
@@ -58,7 +65,7 @@ let camera = perspective,
   plan = false,
   roofs = false,
   adding = false,
-  yaw = -0.36,
+  yaw = initialYaw,
   pitch = 0.41,
   distance = 6.4,
   center = new V(),
@@ -73,12 +80,12 @@ function resize() {
 onresize = resize;
 resize();
 if (new URLSearchParams(location.search).get("vista") === "pompa") {
-  p.set(1.35, 0, 15);
+  p.set(1.35, 0, size.pumpZ);
   actor.root.rotation.y = -0.45;
   yaw = 0.12;
 }
 function reset() {
-  yaw = review ? -0.62 : -0.36;
+  yaw = review ? -0.62 : initialYaw;
   pitch = review ? 0.61 : 0.41;
   distance = review ? Math.max(41, 32 / perspective.aspect) : 6.4;
   center.set(1, 0, 7);
@@ -124,6 +131,35 @@ $("#note").onclick = () => {
   adding = !adding;
   ui();
 };
+selector.onchange = () => {
+  const next = new URL(location.href);
+  next.searchParams.set("pianta", selector.value);
+  next.searchParams.set("modo", review ? (plan ? "alto" : "orbita") : "gioco");
+  next.searchParams.set("tetti", Number(roofs));
+  if (review)
+    next.searchParams.set(
+      "camera",
+      [yaw, pitch, distance, ...center.toArray()].join(","),
+    );
+  else next.searchParams.delete("camera");
+  location.assign(next);
+};
+if (["alto", "orbita"].includes(query.get("modo"))) {
+  review = true;
+  plan = query.get("modo") === "alto";
+  roofs = query.get("tetti") === "1";
+  reset();
+  const saved = query.get("camera")?.split(",").map(Number);
+  if (
+    saved?.length === 6 &&
+    saved.every(Number.isFinite) &&
+    saved[2] >= 2 &&
+    saved[2] <= 160
+  ) {
+    [yaw, pitch, distance] = saved;
+    center.fromArray(saved, 3);
+  }
+}
 ui();
 function zoom(f) {
   distance = T.MathUtils.clamp(
@@ -137,7 +173,7 @@ $("#minus").onclick = () => zoom(1.25);
 canvas.onwheel = (e) => zoom(Math.exp(e.deltaY * 0.001));
 const dialog = $("dialog"),
   input = $("textarea"),
-  store = "tgb.station01.notes";
+  store = "tgb.station" + layout + ".notes";
 let notes = JSON.parse(localStorage.getItem(store) || "[]"),
   markers = [];
 function refresh() {
@@ -182,7 +218,14 @@ $("#save").onclick = () => {
     new Blob(
       [
         JSON.stringify(
-          { version: "Station Master 01", units: "m", notes },
+          {
+            version: "Station Master 01",
+            layout,
+            width: size.width,
+            depth: size.depth,
+            units: "m",
+            notes,
+          },
           null,
           2,
         ),
@@ -190,7 +233,7 @@ $("#save").onclick = () => {
       { type: "application/json" },
     ),
   );
-  a.download = "station-01.json";
+  a.download = "station-" + layout + ".json";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
 };
@@ -408,19 +451,19 @@ function draw() {
   let zone =
     p.z < -6
       ? "Scarico"
-      : p.x > 7.5 && p.x < 13.5 && p.z < 2.5 && p.z > -5.5
+      : p.x > 7.5 && p.x < 7.5 + size.gw && p.z < size.garageFront && p.z > -5.5
         ? "Rimessa"
-        : Math.abs(p.x) < 7.5 && p.z < 6
-          ? p.z < -2
-            ? p.x < -2
+        : p.x > size.left && p.x < 7.5 && p.z < size.front
+          ? p.z < size.split
+            ? p.x < size.divider
               ? "Bagno"
               : "Magazzino"
-            : p.x < -2
+            : p.x < size.divider
               ? "Area tematica"
-              : p.x > 3.7 && p.z < 1.6
+              : p.x > 3.7 && p.z < size.split + 3.6
                 ? "Banco"
                 : "Area vendita"
-          : p.z > 21
+          : p.z > size.lane - 4
             ? "Corsia diesel"
             : "Piazzale";
   $("#area").textContent = review
@@ -441,7 +484,7 @@ function draw() {
   r.render(scene, camera);
 }
 r.setAnimationLoop(draw);
-if (location.search === "?test")
+if (query.has("test"))
   window.test = {
     walk,
     get path() {

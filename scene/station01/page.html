@@ -206,8 +206,37 @@
         left: 55%;
       }
     }
+    #layout {
+      display: block;
+      margin-top: 8px;
+      max-width: 100%;
+      border: 1px solid #2222;
+      border-radius: 9px;
+      padding: 8px 5px;
+      background: white;
+      color: #222;
+      font: bold 12px Arial;
+      cursor: pointer;
+    }
+    @media (max-width: 760px), (max-height: 510px) {
+      #layout {
+        font-size: 11px;
+        width: 144px;
+        margin-top: 5px;
+      }
+      #tools {
+        top: 94px;
+      }
+    }
   </style>
-  <header><b>THE GREAT BLUFF</b><small>Station Master / 01</small></header>
+  <header>
+    <b>THE GREAT BLUFF</b><small>Station Master / 01</small
+    ><select id="layout" aria-label="Dimensioni della stazione">
+      <option value="01">01 Originale · 15×12 m</option>
+      <option value="02">02 Compatto · 12×9 m</option>
+      <option value="03">03 Estremo · 10×8 m</option>
+    </select>
+  </header>
   <nav>
     <button id="play" class="on">Esplora</button
     ><button id="review">Revisione</button>

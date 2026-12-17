@@ -21,3 +21,21 @@ Collisioni pedonali semplificate con raggio 32 cm. In Esplora la camera varia di
 ## Verifica delle proporzioni
 
 Aprire `/?vista=pompa` per confrontare Parker con la bifacciale, oppure `/` per partire dal negozio. Eseguire `node scale.mjs` per verificare le quote. Parker misura 1,79 m in idle con occhi a 1,55 m. Per questa revisione abbiamo scelto erogatori principali da 1,72 m, display centrato a 1,35 m, impugnatura a circa 1,05 m e satellite da 1,27 m. Le dimensioni sono ipotesi di progetto. La pensilina copre le postazioni di rifornimento e lascia scoperta parte del rimorchio.
+
+## Confronto delle piante
+
+Il selettore ricarica la variante. In Esplora si riparte dal negozio o dalla pompa se si usa vista=pompa. In Revisione restano attivi lo stesso punto di vista, lo zoom e la scelta dei tetti. Le note sono locali e separate per pianta. Il riferimento comune delle coordinate è lo spigolo posteriore destro a X 7,5 e Z −6. L'origine coincide con il centro della sola 01.
+
+| Parametro in metri | 01 Originale | 02 Compatto | 03 Estremo |
+|---|---|---|---|
+| Edificio | 15 × 12 | 12 × 9 | 10 × 8 |
+| Bagno | 5,5 × 4 | 3,5 × 3 | 3 × 3 |
+| Magazzino | 9,5 × 4 | 8,5 × 3 | 7 × 3 |
+| Rimessa | 6 × 8 | 4,5 × 6,5 | 4,5 × 6 |
+| Facciata – asse pompa | 9 | 6 | 5,5 |
+| Asse pompa – asse TIR | 10 | 7 | 7 |
+| Pensilina | 13 × 17 | 13 × 14 | 13 × 14 |
+
+I moduli in layouts.js mantengono lo scarico e il retro fissi. La pensilina segue gli assi degli erogatori. Altezza interna 3,40 m, portale 4 m, arredi e veicoli invariati. Il lotto conserva lo spazio di manovra. Nella 03 la luce davanti al banco è circa 1,12 m. Gli arredi futuri richiederanno una verifica ulteriore.
+
+Per ogni codice 01, 02 e 03 eseguire node paths.mjs e node camera.mjs passando il codice come primo argomento. python comparison.py verifica il selettore e la persistenza della pianta in Chromium.

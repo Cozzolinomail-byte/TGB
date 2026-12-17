@@ -1,3 +1,4 @@
+import { dimensions } from "./layouts.js";
 import * as T from "three";
 export const variants = {
   "FOSSIL FOOL": ["Ristoro", "Gommista"],
@@ -7,8 +8,24 @@ export const variants = {
 };
 export function master(
   scene,
-  { h = 3.4, t = 0.2, lane = 25, canopyHeight = 7 } = {},
+  { h = 3.4, t = 0.2, layout = "01", canopyHeight = 7 } = {},
 ) {
+  const size = dimensions(layout);
+  const {
+    left,
+    front,
+    divider,
+    split,
+    garageFront,
+    gw,
+    gd,
+    width,
+    depth,
+    entry,
+    lane,
+    pumpZ,
+  } = size;
+  const shift = split + 2;
   const parts = [],
     blocks = [],
     roofs = [],
@@ -81,44 +98,64 @@ export function master(
     for (let i = 0; i <= n; i++)
       piece(0.075, length * (i / n - 0.5), 2.94 - base, base);
   }
+  function span(name, start, end, z, type = "wall") {
+    wall(name, (start + end) / 2, z, end - start, false, type);
+  }
+  function side(name, x, start, end, type = "wall") {
+    wall(name, x, (start + end) / 2, end - start, true, type);
+  }
   function bathroom() {
-    wall("Bagno · retro", -4.75, -5.9, 5.5);
-    wall("Bagno", -7.4, -5.25, 1.5, true);
-    wall("Bagno · finestra alta", -7.4, -4, 1, true, "high");
-    wall("Bagno", -7.4, -2.75, 1.5, true);
-    wall("Bagno", -5.8, -2, 3.4);
-    wall("Porta bagno", -3.5, -2, 1.2, false, "door");
-    wall("Bagno", -2.45, -2, 0.9);
+    const x = left + 0.1,
+      z = (-6 + split) / 2;
+    span("Bagno · retro", left, divider, -5.9);
+    side("Bagno", x, -6, z - 0.5);
+    side("Bagno · finestra alta", x, z - 0.5, z + 0.5, "high");
+    side("Bagno", x, z + 0.5, split);
+    span("Bagno", left, divider - 2.1, split);
+    span("Porta bagno", divider - 2.1, divider - 0.9, split, "door");
+    span("Bagno", divider - 0.9, divider, split);
   }
   function storage() {
-    wall("Divisorio", -2, -4, 4, true);
-    wall("Magazzino", 0.1, -2, 4.2);
-    wall("Porta magazzino", 2.9, -2, 1.4, false, "door");
-    wall("Magazzino", 5.55, -2, 3.9);
-    wall("Magazzino", -0.15, -5.9, 3.7);
-    wall("Scarico", 2.5, -5.9, 1.6, false, "door");
-    wall("Magazzino", 5.4, -5.9, 4.2);
-    wall("Magazzino", 7.4, -5.5, 1, true);
-    wall("Accesso rimessa", 7.4, -4.25, 1.5, true, "door");
-    wall("Magazzino", 7.4, -2.75, 1.5, true);
+    side("Divisorio", divider, -6, split);
+    span("Magazzino", divider, 2.2, split);
+    span("Porta magazzino", 2.2, 3.6, split, "door");
+    span("Magazzino", 3.6, 7.5, split);
+    span("Magazzino", divider, 1.7, -5.9);
+    span("Scarico", 1.7, 3.3, -5.9, "door");
+    span("Magazzino", 3.3, 7.5, -5.9);
+    side("Magazzino", 7.4, -6, -5);
+    side("Accesso rimessa", 7.4, -5, -3.5, "door");
+    side("Magazzino", 7.4, -3.5, split);
   }
   function garage() {
-    wall("Rimessa", 10.5, -5.4, 6);
-    wall("Rimessa", 13.4, -1.5, 8, true);
-    for (let x of [8, 13]) wall("Rimessa · portale", x, 2.4, 1);
-    box("Architrave rimessa", 10.5, 2.4, 4, t, 0.3, 3.1, "trim");
-    roof("Tetto rimessa", 10.5, -1.5, 6, 8);
+    const x = 7.5 + gw / 2,
+      z = garageFront - gd / 2;
+    box("Rimessa", x, z, gw, gd, 0.18, -0.18, "floor");
+    wall("Rimessa", x, -5.4, gw);
+    wall("Rimessa", 7.4 + gw, z, gd, true);
+    for (const sign of [-1, 1])
+      wall(
+        "Rimessa · portale",
+        x + (sign * (gw + 4)) / 4,
+        garageFront - 0.1,
+        (gw - 4) / 2,
+      );
+    box("Architrave rimessa", x, garageFront - 0.1, 4, t, 0.3, 3.1, "trim");
+    roof("Tetto rimessa", x, z, gw, gd);
   }
   function counter() {
+    function fixture(name, x, z, ...args) {
+      return box(name, x, z + shift, ...args);
+    }
     function bench(name, x, z, w, d) {
-      box(name, x, z, w, d, 0.96);
-      box(name, x, z, w + 0.09, d + 0.09, 0.07, 0.96);
+      fixture(name, x, z, w, d, 0.96);
+      fixture(name, x, z, w + 0.09, d + 0.09, 0.07, 0.96);
     }
     bench("Bancone", 5.54, 1.25, 3.52, 0.68);
     bench("Bancone · ritorno", 4.12, 0.52, 0.68, 0.78);
     bench("Retrobanco", 5.57, -1.55, 3.38, 0.67);
-    box("Scaldavivande", 6.45, -1.56, 1, 0.49, 0.5, 1.03);
-    box(
+    fixture("Scaldavivande", 6.45, -1.56, 1, 0.49, 0.5, 1.03);
+    fixture(
       "Sportello scaldavivande",
       6.45,
       -1.29,
@@ -128,25 +165,27 @@ export function master(
       1.09,
       "glass",
     );
-    box("Caffè", 4.6, -1.72, 0.87, 0.27, 0.68, 1.03);
-    for (let y of [1.03, 1.53]) box("Caffè", 4.6, -1.47, 0.87, 0.46, 0.09, y);
+    fixture("Caffè", 4.6, -1.72, 0.87, 0.27, 0.68, 1.03);
+    for (let y of [1.03, 1.53])
+      fixture("Caffè", 4.6, -1.47, 0.87, 0.46, 0.09, y);
     for (let x of [4.4, 4.8])
-      box("Gruppo caffè", x, -1.4, 0.11, 0.11, 0.13, 1.41);
-    let flap = box("Ribalta", 4.12, -0.49, 0.68, 1.23, 0.075, 0.95);
+      fixture("Gruppo caffè", x, -1.4, 0.11, 0.11, 0.13, 1.41);
+    let flap = fixture("Ribalta", 4.12, -0.49, 0.68, 1.23, 0.075, 0.95);
     flap.geometry = cube.clone().translate(0, 0, -0.5);
-    flap.position.z = 0.13;
+    flap.position.z = 0.13 + shift;
     return flap;
   }
   function architecture() {
-    box("Negozio", 0, 0, 15, 12, 0.18, -0.18, "floor");
-    box("Rimessa", 10.5, -1.5, 6, 8, 0.18, -0.18, "floor");
-    wall("Vetrata frontale", -3.15, 5.9, 8.7, false, "window");
-    wall("Ingresso", 2.2, 5.9, 2, false, "entry");
-    wall("Vetrata frontale", 5.35, 5.9, 4.3, false, "window");
-    wall("Vetrata area tematica", -7.4, 2, 8, true, "window");
-    wall("Negozio", 7.4, 0.25, 4.5, true);
-    wall("Vetrata destra", 7.4, 4.25, 3.5, true, "window");
-    roof("Tetto negozio", 0, 0, 15, 12);
+    const x = 7.5 - width / 2,
+      z = front - depth / 2;
+    box("Negozio", x, z, width, depth, 0.18, -0.18, "floor");
+    span("Vetrata frontale", left, entry - 1, front - 0.1, "window");
+    span("Ingresso", entry - 1, entry + 1, front - 0.1, "entry");
+    span("Vetrata frontale", entry + 1, 7.5, front - 0.1, "window");
+    side("Vetrata area tematica", left + 0.1, split, front, "window");
+    side("Negozio", 7.4, split, garageFront);
+    side("Vetrata destra", 7.4, garageFront, front, "window");
+    roof("Tetto negozio", x, z, width, depth);
     bathroom();
     storage();
     garage();
@@ -175,9 +214,16 @@ export function master(
     return -0.15 * Math.min(5, Math.max(0, 1 + Math.floor((-z - 7.7) / 0.4)));
   }
   function canopy() {
-    roof("Pensilina", 0, lane - 4.5, 13, 17, canopyHeight);
+    roof(
+      "Pensilina",
+      0,
+      (lane + 1 + pumpZ) / 2,
+      13,
+      lane - pumpZ + 7,
+      canopyHeight,
+    );
     for (let x of [-5, 5])
-      for (let z of [lane - 6, lane + 2.9]) {
+      for (let z of [pumpZ + Math.min(4, size.gap - 2.9), lane + 2.9]) {
         box("Pilastro", x, z, 0.46, 0.46, canopyHeight);
         box("Capitello", x, z, 1.15, 1.15, 0.32, canopyHeight - 0.32, "trim");
       }
@@ -258,7 +304,7 @@ export function master(
   terrain();
   const flap = architecture();
   canopy();
-  pump("Bifacciale auto", lane - 10);
+  pump("Bifacciale auto", pumpZ);
   // Align the tractor tanks with both diesel pumps.
   let start = parts.length;
   truck(lane);
@@ -280,7 +326,7 @@ export function master(
     }
     flap.rotation.x = T.MathUtils.damp(
       flap.rotation.x,
-      Math.hypot(p.x - 4.12, p.z + 0.49) < 1.55 ? 1.57 : 0,
+      Math.hypot(p.x - 4.12, p.z + 0.49 - shift) < 1.55 ? 1.57 : 0,
       9,
       dt,
     );
@@ -305,5 +351,5 @@ export function master(
       )
     );
   }
-  return { blocks, parts, roofs, animate, free, ground };
+  return { size, blocks, parts, roofs, animate, free, ground };
 }
