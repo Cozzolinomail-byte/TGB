@@ -52,3 +52,11 @@ for (const m of world.parts.filter(
 ))
   assert(m.position.y + 0.115 < eye);
 console.log("Scala OK", person.max.y, eye);
+
+const extreme = master(new Scene(), { layout: "03" });
+function clearance(name) {
+  const mesh = extreme.parts.find(m => m.name === name);
+  return new Box3().setFromObject(mesh).min.y - bounds("Autoarticolato").max.y;
+}
+near(clearance("Pensilina"), 1.30);
+near(clearance("Capitello"), 0.98);

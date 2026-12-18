@@ -8,9 +8,10 @@ export const variants = {
 };
 export function master(
   scene,
-  { h = 3.4, t = 0.2, layout = "01", canopyHeight = 7 } = {},
+  { h = 3.4, t = 0.2, layout = "01", canopyHeight } = {},
 ) {
   const size = dimensions(layout);
+  canopyHeight ??= size.canopyHeight ?? 7;
   const {
     left,
     front,

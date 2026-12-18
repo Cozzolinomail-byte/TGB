@@ -35,6 +35,7 @@ Il selettore ricarica la variante. In Esplora si riparte dal negozio o dalla pom
 | Facciata – asse pompa | 9 | 6 | 4,8 |
 | Asse pompa – asse TIR | 10 | 7 | 6,8 |
 | Pensilina | 13 × 17 | 13 × 14 | 13 × 13,8 |
+| Altezza libera pensilina | 7 | 7 | 5,50 |
 
 I moduli in layouts.js mantengono lo scarico e il retro fissi. La pensilina segue gli assi degli erogatori. Altezza interna 3,40 m, portale 4 m, arredi e veicoli invariati. Il lotto conserva lo spazio di manovra. Nella 03 la luce davanti al banco è circa 1,12 m. Gli arredi futuri richiederanno una verifica ulteriore.
 

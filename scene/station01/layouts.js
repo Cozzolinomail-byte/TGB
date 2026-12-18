@@ -23,6 +23,7 @@ export const layouts = {
     gap: 7,
   },
   "03": {
+    canopyHeight: 5.5,
     width: 10,
     depth: 8,
     bath: 3,
