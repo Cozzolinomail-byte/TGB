@@ -42,7 +42,8 @@ for (const station of [diner, hell, reverse]) {
   for (const m of station.parts.filter(
     (m) => m.name.startsWith("Vetrata") && m.userData.kind === "glass",
   )) {
-    assert(Math.abs(m.position.y - m.scale.y / 2 - 1.45) < 0.001);
+    assert(Math.abs(m.position.y - m.scale.y / 2 - (station === hell ? 0 : 1.45)) < 0.001);
+    if (station === hell) assert.equal(m.scale.y, 3.4);
   }
 }
 console.log("Specchi, inversione, oscuramento e ritiro OK");

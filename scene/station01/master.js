@@ -103,19 +103,21 @@ export function master(
       doors.push({ x, z, m, side, length });
       return;
     }
+    const full = layout === "hell" && type !== "high";
+    const top = full ? h : 2.94;
     const base =
       type === "high"
         ? 2.15
-        : type === "entry"
+        : full || type === "entry"
           ? 0
           : size.identity
             ? 1.45
             : 0.32;
     if (base) piece(length, 0, base);
-    piece(length, 0, h - 2.94, 2.94, "trim");
+    if (top < h) piece(length, 0, h - top, top, "trim");
     if (type === "entry") {
       for (let sign of [-1, 1]) {
-        let m = piece(length / 2, (sign * length) / 4, 2.94, 0, "glass", 0.04);
+        let m = piece(length / 2, (sign * length) / 4, top, 0, "glass", 0.04);
         blocks.pop();
         if (layout === "gasino") {
           m.material = white;
@@ -132,10 +134,10 @@ export function master(
           sign,
         });
       }
-    } else piece(length, 0, 2.94 - base, base, "glass", 0.045);
+    } else piece(length, 0, top - base, base, "glass", 0.045);
     const n = type === "entry" ? 1 : Math.ceil(length / 1.85);
     for (let i = 0; i <= n; i++)
-      piece(0.075, length * (i / n - 0.5), 2.94 - base, base);
+      piece(0.075, length * (i / n - 0.5), top - base, base);
   }
   function span(name, start, end, z, type = "wall") {
     wall(name, (start + end) / 2, z, end - start, false, type);
