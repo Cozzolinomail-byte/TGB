@@ -73,3 +73,7 @@ Verifica dei sostegni con node supports.mjs. GASino usa un palo coassiale alla f
 ## HELL · Insegna 01
 
 Proposta tipografica su tetto, in hell-sign.js. La vista ?pianta=hell&modo=orbita&tetti=1&vista=insegna mostra la versione diurna. Aggiungere &luce=sera per il crepuscolo o &insegna=0 per confrontare il plastico originale. L'insegna segue la visibilità delle coperture in Revisione.
+
+## HELL · Insegna 02
+
+La versione corrente aggiunge il forcone e il profilo al neon ricavato dal riferimento fornito. hell-fork.js alterna tre circuiti in un ciclo di 2,8 s. Usare ?pianta=hell&modo=orbita&tetti=1&vista=insegna&luce=sera per la prova animata. Aggiungere &insegna=1 per la sola scritta.

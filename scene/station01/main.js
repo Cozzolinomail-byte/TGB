@@ -1,3 +1,4 @@
+import { forkSign } from "./hell-fork.js";
 import { hellSign } from "./hell-sign.js";
 import { mirrorPanes } from "./identities.js";
 import { gestures, eyes } from "../../personaggi/parker/gestures.js";
@@ -56,6 +57,10 @@ scene.add(actor.root);
 const sign =
   layout === "hell" && query.get("insegna") !== "0"
     ? hellSign(scene, world, query.get("luce") === "sera")
+    : null;
+const fork =
+  sign && query.get("insegna") !== "1"
+    ? forkSign(scene, world, query.get("luce") === "sera")
     : null;
 p.set(size.sign, 0, layout === "01" ? 2.4 : size.front - 1.6);
 const initialYaw = layout === "01" ? -0.36 : -1.55 * size.sign;
@@ -197,6 +202,12 @@ if (["alto", "orbita"].includes(query.get("modo"))) {
     pitch = -0.42;
     distance = 9.6;
     center.set(2.94, 5.04, 1.94);
+    if (fork) {
+      yaw = 0.19;
+      pitch = 0.47;
+      distance = 13.7;
+      center.set(3.32, 7.36, 2);
+    }
   }
   const saved = query.get("camera")?.split(",").map(Number);
   if (
@@ -651,6 +662,7 @@ function draw() {
   if (pov) actor.joints.head.visible = false;
   fill.visible = review && roofs;
   sign?.(!review || roofs);
+  fork?.(!review || roofs, performance.now() / 1000);
   reflect?.(camera);
   r.render(scene, camera);
   actor.joints.head.visible = true;
