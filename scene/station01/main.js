@@ -65,7 +65,12 @@ const sign =
     : null;
 const fork =
   sign && query.get("insegna") !== "1"
-    ? forkSign(scene, world, query.get("luce") === "sera")
+    ? forkSign(
+        scene,
+        world,
+        query.get("luce") === "sera",
+        !["2", "3"].includes(query.get("insegna")),
+      )
     : null;
 p.set(size.sign, 0, layout === "01" ? 2.4 : size.front - 1.6);
 const initialYaw = layout === "01" ? -0.36 : -1.55 * size.sign;
@@ -211,7 +216,13 @@ if (["alto", "orbita"].includes(query.get("modo"))) {
       yaw = 0.19;
       pitch = 0.47;
       distance = 13.7;
-      center.set(3.32, 7.36, 2);
+      center.set(
+        3.32,
+        query.get("insegna") === "2" || query.get("insegna") === "3"
+          ? 7.36
+          : 8.42,
+        2,
+      );
     }
   }
   const saved = query.get("camera")?.split(",").map(Number);

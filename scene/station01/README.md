@@ -81,3 +81,7 @@ La versione corrente aggiunge il forcone e il profilo al neon ricavato dal rifer
 ## HELL · Insegna 03
 
 Lettere dritte rosse con bordo giallo, forcone e profilo animato. Aggiungere `&insegna=2` per rivedere la versione inclinata al neon.
+
+## HELL · Insegna 04
+
+Forcone verticale e tre circuiti fissi. I tubi spenti restano visibili. Sequenza 1–2–3–2, verificata con node neon.mjs. Aggiungere &insegna=3 per il forcone orizzontale.

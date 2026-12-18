@@ -107,8 +107,14 @@ const poses = [
     [700, 822],
   ],
 ];
-export function forkSign(scene, world, dusk) {
+export function forkSign(scene, world, dusk, vertical = true) {
   const steel = new T.MeshStandardMaterial({ color: 0x492432, roughness: 0.5 });
+  const unlit = new T.MeshBasicMaterial({
+    color: dusk ? 0x351b34 : 0x73565c,
+    transparent: true,
+    opacity: dusk ? 0.6 : 0.47,
+    depthWrite: false,
+  });
   const groups = [[], [], []];
   const refs = [];
   function install(geo, mat, name, x = 0, y = 0, z = 2.06) {
@@ -120,6 +126,24 @@ export function forkSign(scene, world, dusk) {
     world.parts.push(mesh);
     world.roofs.push(mesh);
     return mesh;
+  }
+  if (vertical) {
+    install(
+      new T.BoxGeometry(0.09, 5.67, 0.09),
+      steel,
+      "Staffa forcone",
+      6.48,
+      7.115,
+      1.94,
+    );
+    install(
+      new T.BoxGeometry(5.36, 0.06, 0.085),
+      steel,
+      "Guida neon",
+      2.66,
+      6.52,
+      1.95,
+    );
   }
   for (const x of [0.32, 2.1, 5.08])
     install(
@@ -137,6 +161,15 @@ export function forkSign(scene, world, dusk) {
       sharp ? "catmullrom" : "centripetal",
       sharp ? 0 : 0.5,
     );
+    if (vertical && name.startsWith("Forcone")) {
+      // Rotate the shaft and match the fork head to the height of the sign.
+      for (const v of line.points) {
+        const x = v.x;
+        v.x = 6.48 - (v.y - 6.68) * 1.25;
+        v.y = x < 5.44 ? 4.44 : 7.49 + (x - 5.44) * 1.13;
+      }
+      line.updateArcLengths();
+    }
     const steps = Math.max(16, points.length * 7);
     const accent = pink ? 0xff167c : 0xff1622;
     const layers = [
@@ -162,10 +195,18 @@ export function forkSign(scene, world, dusk) {
         radius === 0.024 ? 2.135 : 2.08,
       );
       if (glow) mesh.raycast = () => {};
-      if (phase >= 0) groups[phase].push(mesh);
+      if (phase >= 0)
+        groups[phase].push({
+          mesh,
+          lit: mat,
+          glass: vertical && radius === 0.056,
+        });
     }
   }
-  const map = ([x, y]) => [-1.27 + (x - 123) * 0.005, 6.85 + (985 - y) * 0.005];
+  const map = ([x, y]) => [
+    (vertical ? 0.04 : -1.27) + (x - 123) * 0.005,
+    (vertical ? 6.58 : 6.85) + (985 - y) * 0.005,
+  ];
   neon(profile.map(map), "HELL · profilo");
   neon(
     [
@@ -225,7 +266,7 @@ export function forkSign(scene, world, dusk) {
   }
   if (dusk) {
     const light = new T.PointLight(0xff174e, 4, 3.8);
-    light.position.set(1, 7, 2.2);
+    light.position.set(vertical ? 2.45 : 1, 7, 2.2);
     scene.add(light);
     refs.push(light);
   }
@@ -233,7 +274,10 @@ export function forkSign(scene, world, dusk) {
     const phase = seconds % 2.8;
     const active = phase < 1.15 ? 0 : phase < 1.46 ? 1 : phase < 2.46 ? 2 : 1;
     groups.forEach((group, i) =>
-      group.forEach((m) => (m.visible = on && i === active)),
+      group.forEach(({ mesh, lit, glass }) => {
+        mesh.visible = on && (glass || i === active);
+        mesh.material = glass && i !== active ? unlit : lit;
+      }),
     );
     for (const light of refs) light.visible = on;
   };
