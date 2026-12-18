@@ -31,9 +31,12 @@ sun.shadow.normalBias = 0.018;
 sun.shadow.bias = -0.0002;
 const query = new URLSearchParams(location.search);
 const selector = $("#layout");
-selector.value = query.get("pianta") || "03";
+selector.value = query.get("pianta") || "04";
 const layout = selector.value || "01";
 selector.value = layout;
+const fill = new T.DirectionalLight(0xffffff, 0.93);
+fill.position.set(6, 1, 2);
+scene.add(fill);
 const world = master(scene, { layout }),
   size = world.size,
   actions = gestures(scene),
@@ -170,6 +173,12 @@ if (["alto", "orbita"].includes(query.get("modo"))) {
   plan = query.get("modo") === "alto";
   roofs = query.get("tetti") === "1";
   reset();
+  if (query.get("vista") === "esterno") {
+    yaw = 1.04;
+    pitch = 0.34;
+    distance = Math.max(32, 34 / perspective.aspect);
+    center.set(2, 2, 6);
+  }
   const saved = query.get("camera")?.split(",").map(Number);
   if (
     saved?.length === 6 &&
@@ -562,7 +571,10 @@ function draw() {
   }
   if (!pov) camera.lookAt(center);
   camera.updateMatrixWorld();
-  for (let m of world.roofs) m.visible = !review || roofs;
+  for (let m of world.roofs) {
+    m.visible = !review || roofs;
+    m.castShadow = review && roofs;
+  }
   if (review)
     notes.forEach((n, i) => {
       let v = new V(...n.xyz).project(camera),
@@ -605,6 +617,7 @@ function draw() {
   disc.position.copy(p);
   disc.position.y += 0.009;
   if (pov) actor.joints.head.visible = false;
+  fill.visible = review && roofs;
   r.render(scene, camera);
   actor.joints.head.visible = true;
 }

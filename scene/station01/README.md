@@ -43,8 +43,12 @@ Per ogni codice 01, 02 e 03 eseguire node paths.mjs e node camera.mjs passando i
 
 ## Parker e pianta predefinita
 
-La preview apre la 03. Il piazzale ha la stessa estensione per la manovra. Le distanze in tabella sono lungo Z, misurate dalla facciata al centro pompa e poi all'asse della corsia. Le annotazioni precedenti mantengono le coordinate assolute anche dove gli erogatori sono stati spostati.
+La preview apre la 04. Il piazzale ha la stessa estensione per la manovra. Le distanze in tabella sono lungo Z, misurate dalla facciata al centro pompa e poi all'asse della corsia. Le annotazioni precedenti mantengono le coordinate assolute anche dove gli erogatori sono stati spostati.
 
 Il primo gesto spontaneo avviene dopo circa 8–14 secondi di inattività simulata. Da fermo tocca occhiali, tasca, polso o sigaretta. Con la sigaretta in mano tocca la bocca per riprenderla, la mano una volta per lanciarla o due volte per spegnerla. Il menu Parker permette di scegliere i gesti anche quando la zona da toccare è piccola. Gli occhiali attivano la visuale dagli occhi. Il pulsante Togli occhiali torna in terza persona.
 
 Il laboratorio e la stazione condividono personaggi/parker/gestures.js per la visuale, i tocchi e i mozziconi. La scorta della stazione riparte a ogni caricamento senza scrivere nell'inventario del laboratorio. Restano nel laboratorio le prove con oggetti e postazioni dedicate. Per il test in Chromium compilare entrambe le scene e lanciare python gestures.py dalla cartella della stazione.
+
+## 04 Parker
+
+La variante 04 eredita la pianta 03 e usa roadside.js per le coperture. La fascia della pensilina cresce verso l'alto fino a uno spessore complessivo di 85 cm. L'intradosso rimane a 5,50 m. I raccordi laterali dei pilastri iniziano a 4,72 m. La rimessa ha una copertura piana con giunti rialzati. Per il confronto aprire ?pianta=04&modo=orbita&tetti=1&vista=esterno e scegliere 03 dal selettore. Le note sono distinte.

@@ -1,3 +1,4 @@
+import { roadsideRoof } from "./roadside.js";
 import { dimensions } from "./layouts.js";
 import * as T from "three";
 export const variants = {
@@ -55,6 +56,7 @@ export function master(
     return m;
   }
   function roof(name, x, z, w, d, y = h) {
+    if (size.roadside) return roadsideRoof(box, name, x, z, w, d, y);
     box(name, x, z, w, d, 0.22, y, "roof");
   }
   function wall(name, x, z, length, side = false, type = "wall") {
@@ -186,6 +188,30 @@ export function master(
     side("Vetrata area tematica", left + 0.1, split, front, "window");
     side("Negozio", 7.4, split, garageFront);
     side("Vetrata destra", 7.4, garageFront, front, "window");
+    if (size.roadside) {
+      box(
+        "Architrave ingresso",
+        entry,
+        front + 0.16,
+        2.4,
+        0.48,
+        0.29,
+        3.02,
+        "trim",
+      );
+      for (const sign of [-1, 1]) {
+        box(
+          "Stipite ingresso",
+          entry + sign * 1.1,
+          front - 0.065,
+          0.16,
+          0.27,
+          3.02,
+          0,
+          "trim",
+        );
+      }
+    }
     roof("Tetto negozio", x, z, width, depth);
     bathroom();
     storage();
@@ -216,12 +242,35 @@ export function master(
   }
   function canopy() {
     const { canopyWidth = 13, frontOverhang = 3, rearOverhang = 4 } = size;
-    const start = pumpZ - frontOverhang, end = lane + rearOverhang;
-    roof("Pensilina", 0, (start + end) / 2, canopyWidth, end - start, canopyHeight);
+    const start = pumpZ - frontOverhang,
+      end = lane + rearOverhang;
+    roof(
+      "Pensilina",
+      0,
+      (start + end) / 2,
+      canopyWidth,
+      end - start,
+      canopyHeight,
+    );
     const support = Math.min(5, canopyWidth / 2 - 1);
     for (let x of [-support, support])
       for (let z of [pumpZ + Math.min(4, size.gap - 2.9), lane + 2.9]) {
         box("Pilastro", x, z, 0.46, 0.46, canopyHeight);
+        if (size.roadside) {
+          const collar = box(
+            "Raccordo pilastro",
+            x,
+            z,
+            1,
+            1,
+            0.46,
+            canopyHeight - 0.78,
+            "trim",
+          );
+          collar.geometry = new T.CylinderGeometry(0.74, 0.33, 1, 4).rotateY(
+            Math.PI / 4,
+          );
+        }
         box("Capitello", x, z, 1.15, 1.15, 0.32, canopyHeight - 0.32, "trim");
       }
   }

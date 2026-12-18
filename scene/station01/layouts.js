@@ -38,6 +38,7 @@ export const layouts = {
     gap: 6.8,
   },
 };
+layouts["04"] = { ...layouts["03"], roadside: true };
 export function dimensions(id) {
   const spec = layouts[id],
     { width, depth, bath, rear, gd, setback, gap } = spec;
