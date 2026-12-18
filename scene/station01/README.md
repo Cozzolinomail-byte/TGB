@@ -69,3 +69,7 @@ Eseguire node identities.mjs, poi node paths.mjs e node camera.mjs per ciascun i
 Lo sportello di FOSSIL FOOL apre sul piano a 1,03 m. Con ?pianta=fossil&vista=ritiro Parker parte dietro al banco. La fermata davanti alla facciata condivide il piazzale con chi entra a piedi. La manovra di ritiro in auto resta da provare. I davanzali delle vetrate di vendita sono a 1,45 m per FOSSIL FOOL ed EXXAUST. In HELL le vetrate dello shop sono a specchio dal pavimento al soffitto (3,40 m). Le porte restano a tutta altezza. Il tetto dello shop EXXAUST riprende la pendenza della pensilina con frontoni chiusi.
 
 Verifica dei sostegni con node supports.mjs. GASino usa un palo coassiale alla fiche, EXXAUST due montanti lungo il canale, FOSSIL FOOL due forcelle con piastre e HELL quattro capitelli. I controlli riguardano il contatto geometrico nel plastico.
+
+## HELL · Insegna 01
+
+Proposta tipografica su tetto, in hell-sign.js. La vista ?pianta=hell&modo=orbita&tetti=1&vista=insegna mostra la versione diurna. Aggiungere &luce=sera per il crepuscolo o &insegna=0 per confrontare il plastico originale. L'insegna segue la visibilità delle coperture in Revisione.

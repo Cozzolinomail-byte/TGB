@@ -1,3 +1,4 @@
+import { hellSign } from "./hell-sign.js";
 import { mirrorPanes } from "./identities.js";
 import { gestures, eyes } from "../../personaggi/parker/gestures.js";
 import { followCamera } from "./camera.js";
@@ -52,6 +53,10 @@ const world = master(scene, { layout }),
   p = actor.root.position;
 const reflect = layout === "hell" ? mirrorPanes(scene, world) : null;
 scene.add(actor.root);
+const sign =
+  layout === "hell" && query.get("insegna") !== "0"
+    ? hellSign(scene, world, query.get("luce") === "sera")
+    : null;
 p.set(size.sign, 0, layout === "01" ? 2.4 : size.front - 1.6);
 const initialYaw = layout === "01" ? -0.36 : -1.55 * size.sign;
 actor.root.rotation.y = initialYaw - 0.34;
@@ -186,6 +191,12 @@ if (["alto", "orbita"].includes(query.get("modo"))) {
     pitch = 0.43;
     distance = Math.max(32, 34 / perspective.aspect);
     center.set(2 * size.sign, 2, 6);
+  }
+  if (layout === "hell" && query.get("vista") === "insegna") {
+    yaw = 0.38;
+    pitch = -0.42;
+    distance = 9.6;
+    center.set(2.94, 5.04, 1.94);
   }
   const saved = query.get("camera")?.split(",").map(Number);
   if (
@@ -466,7 +477,7 @@ canvas.onpointermove = (e) => {
       tilt = T.MathUtils.clamp(tilt + dy * 0.006, -0.95, 1.22);
     } else {
       yaw -= dx * 0.007;
-      pitch = T.MathUtils.clamp(pitch + dy * 0.006, 0.09, 1.54);
+      pitch = T.MathUtils.clamp(pitch + dy * 0.006, review ? -0.5 : 0.09, 1.54);
     }
   }
   pointers.set(e.pointerId, e);
@@ -571,7 +582,14 @@ function draw() {
     ortho.updateProjectionMatrix();
     camera.position.copy(center).add(new V(0, 110, 0.0001));
   } else {
-    camera.fov = 43;
+    camera.fov =
+      sign && query.get("vista") === "insegna"
+        ? T.MathUtils.clamp(
+            (2 * Math.atan(0.48 / camera.aspect) * 180) / Math.PI,
+            43,
+            100,
+          )
+        : 43;
     camera.updateProjectionMatrix();
     camera.position
       .setFromSphericalCoords(distance, Math.PI / 2 - pitch, yaw)
@@ -632,6 +650,7 @@ function draw() {
   disc.position.y += 0.009;
   if (pov) actor.joints.head.visible = false;
   fill.visible = review && roofs;
+  sign?.(!review || roofs);
   reflect?.(camera);
   r.render(scene, camera);
   actor.joints.head.visible = true;
