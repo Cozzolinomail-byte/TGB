@@ -29,5 +29,20 @@ assert(
 const diner = master(new Scene(), { layout: "fossil" });
 const hatch = diner.parts.find((m) => m.name === "Ritiro al finestrino");
 diner.animate({ x: -2, z: -0.8 }, 1);
-assert(hatch.position.y > 2.65);
+assert(hatch.position.y < 1.6);
+const counter = diner.parts.find((m) => m.name === "Banco ritiro");
+assert.equal(hatch.position.x, counter.position.x);
+for (const z of [0.66, 2.84]) {
+  assert(diner.free(6.34, z, 0));
+  diner.animate({ x: 6.34, z }, 1);
+  assert(hatch.position.y > 2.62);
+  diner.animate({ x: 1, z: 0 }, 1);
+}
+for (const station of [diner, hell, reverse]) {
+  for (const m of station.parts.filter(
+    (m) => m.name.startsWith("Vetrata") && m.userData.kind === "glass",
+  )) {
+    assert(Math.abs(m.position.y - m.scale.y / 2 - 1.45) < 0.001);
+  }
+}
 console.log("Specchi, inversione, oscuramento e ritiro OK");

@@ -57,7 +57,7 @@ La variante 04 eredita la pianta 03 e usa roadside.js per le coperture. La fasci
 
 Il menu separa i quattro distributori dalle prove dimensionali 01–04. I parametri derivano dalla 04, con coperture in identities.js. Usare ?pianta=fossil&modo=orbita&tetti=1&vista=esterno per il confronto e sostituire fossil con hell, gasino o exx. Le note sono distinte per stazione.
 
-- FOSSIL FOOL ha vetrate da diner, tetto a due falde, supporti a Y, corsia laterale con sportello automatico e rampa posteriore.
+- FOSSIL FOOL ha vetrate da diner, tetto a due falde, supporti a Y, sportello automatico frontale affacciato direttamente sul banco e rampa laterale verso il retro.
 - HELL ha fasce curve, lavaggio attraversabile e rampa posteriore. Le facce esterne usano riflessi planari nella vista prospettica. In pianta gli specchi sono disabilitati. Le porte aperte consentono la vista diretta.
 - GASino ha pareti cieche con finte aperture schermate, porte opache e pensilina a fiche di diametro nominale 12,5 m. La luce resta neutra.
 - EXXAUST inverte la scena lungo X, comprese le collisioni, le porte e il TIR. Parker mantiene rig e lateralità. Le coperture del negozio e della pensilina scendono verso il centro.
@@ -65,3 +65,5 @@ Il menu separa i quattro distributori dalle prove dimensionali 01–04. I parame
 Le due rampe scendono di 75 cm su 7,5 m. Il progetto verifica il passaggio a piedi, senza simulare la guida dei clienti, gli ordini o il ciclo di lavaggio. La verifica del TIR riguarda la corsia diesel. I riflessi di HELL possono incidere sulle prestazioni mobile.
 
 Eseguire node identities.mjs, poi node paths.mjs e node camera.mjs per ciascun identificatore. Con la preview attiva, python variants.py acquisisce esterni e interni in Chromium.
+
+Lo sportello di FOSSIL FOOL apre sul piano a 1,03 m. Con ?pianta=fossil&vista=ritiro Parker parte dietro al banco. La fermata davanti alla facciata condivide il piazzale con chi entra a piedi. La manovra di ritiro in auto resta da provare. I davanzali delle vetrate di vendita sono a 1,45 m per FOSSIL FOOL, HELL ed EXXAUST. Le porte restano a tutta altezza. Il tetto dello shop EXXAUST riprende la pendenza della pensilina con frontoni chiusi.

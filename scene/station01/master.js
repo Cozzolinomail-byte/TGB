@@ -102,7 +102,14 @@ export function master(
       doors.push({ x, z, m, side, length });
       return;
     }
-    const base = type === "high" ? 2.15 : type === "entry" ? 0 : 0.32;
+    const base =
+      type === "high"
+        ? 2.15
+        : type === "entry"
+          ? 0
+          : size.identity
+            ? 1.45
+            : 0.32;
     if (base) piece(length, 0, base);
     piece(length, 0, h - 2.94, 2.94, "trim");
     if (type === "entry") {
@@ -191,8 +198,15 @@ export function master(
       fixture(name, x, z, w, d, 0.96);
       fixture(name, x, z, w + 0.09, d + 0.09, 0.07, 0.96);
     }
-    bench("Bancone", 5.54, 1.25, 3.52, 0.68);
-    bench("Bancone · ritorno", 4.12, 0.52, 0.68, 0.78);
+    if (layout === "fossil") {
+      // The short arm meets the exterior sill. Serve walk-ins on the long arm.
+      bench("Bancone", 4.58, 1.66, 1.6, 0.68);
+      bench("Bancone · ritorno", 5.04, 2.38, 0.68, 0.76);
+      bench("Banco ritiro", 6.34, 2.42, 1.92, 0.68);
+    } else {
+      bench("Bancone", 5.54, 1.25, 3.52, 0.68);
+      bench("Bancone · ritorno", 4.12, 0.52, 0.68, 0.78);
+    }
     bench("Retrobanco", 5.57, -1.55, 3.38, 0.67);
     fixture("Scaldavivande", 6.45, -1.56, 1, 0.49, 0.5, 1.03);
     fixture(
@@ -210,6 +224,8 @@ export function master(
       fixture("Caffè", 4.6, -1.47, 0.87, 0.46, 0.09, y);
     for (let x of [4.4, 4.8])
       fixture("Gruppo caffè", x, -1.4, 0.11, 0.11, 0.13, 1.41);
+    if (layout === "fossil")
+      bench("Bancone · ingresso staff", 4.12, 0.725, 0.68, 1.19);
     let flap = fixture("Ribalta", 4.12, -0.49, 0.68, 1.23, 0.075, 0.95);
     flap.geometry = cube.clone().translate(0, 0, -0.5);
     flap.position.z = 0.13 + shift;
@@ -221,28 +237,21 @@ export function master(
     box("Negozio", x, z, width, depth, 0.18, -0.18, "floor");
     span("Vetrata frontale", left, entry - 1, front - 0.1, "window");
     span("Ingresso", entry - 1, entry + 1, front - 0.1, "entry");
-    span("Vetrata frontale", entry + 1, 7.5, front - 0.1, "window");
     if (layout === "fossil") {
-      side("Vetrata diner", left + 0.1, split, -1.7, "window");
-      box("Sottofinestra ritiro", left + 0.1, -0.8, 0.2, 1.8, 1.08);
-      box(
-        "Sopraluce ritiro",
-        left + 0.1,
-        -0.8,
-        0.2,
-        1.8,
-        h - 2.15,
-        2.15,
-        "trim",
-      );
+      const x = 6.34,
+        z = front - 0.1;
+      span("Vetrata diner", entry + 1, x - 0.93, z, "window");
+      span("Spalla ritiro", x + 0.93, 7.5, z);
+      box("Sottofinestra ritiro", x, z, 1.86, 0.2, 0.96);
+      box("Sopraluce ritiro", x, z, 1.86, 0.2, h - 2.1, 2.1, "trim");
       hatch = box(
         "Ritiro al finestrino",
-        left + 0.1,
-        -0.8,
+        x,
+        z,
+        1.86,
         0.045,
-        1.8,
         1.07,
-        1.08,
+        1.03,
         "trim",
       );
       hatch.material = glass;
@@ -250,20 +259,18 @@ export function master(
       for (const sign of [-1, 1])
         box(
           "Telaio ritiro",
-          left + 0.1,
-          -0.8 + sign * 0.88,
+          x + sign * 0.9,
+          z,
+          0.065,
           0.24,
-          0.085,
           1.07,
-          1.08,
+          1.03,
           "trim",
         );
-      side("Vetrata diner", left + 0.1, 0.1, front, "window");
-      box("Piano ritiro", left - 0.22, -0.8, 0.51, 1.98, 0.11, 1.04);
-      box("Visiera ritiro", left - 0.46, -0.8, 1.1, 2.38, 0.2, 2.65, "trim");
-      for (const sign of [-1, 1])
-        box("Cordolo corsia", ramp - 1.83, -0.8 + sign * 2, 0.18, 3.85, 0.13);
-    } else side("Vetrata area tematica", left + 0.1, split, front, "window");
+      box("Piano ritiro", x, front + 0.075, 1.95, 0.55, 0.07, 0.96);
+      box("Visiera ritiro", x, front + 0.43, 2.28, 1.06, 0.17, 2.65, "trim");
+    } else span("Vetrata frontale", entry + 1, 7.5, front - 0.1, "window");
+    side("Vetrata area tematica", left + 0.1, split, front, "window");
     side("Negozio", 7.4, split, garageFront);
     side("Vetrata destra", 7.4, garageFront, front, "window");
     if (size.roadside) {
@@ -508,7 +515,9 @@ export function master(
     if (hatch)
       hatch.position.y = T.MathUtils.damp(
         hatch.position.y,
-        Math.hypot(p.x - left, p.z + 0.8) < 2.5 ? 2.685 : 1.615,
+        Math.abs(p.x - hatch.position.x) < 1.25 && Math.abs(p.z - front) < 1.65
+          ? 2.635
+          : 1.565,
         7,
         dt,
       );

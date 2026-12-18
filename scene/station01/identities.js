@@ -56,16 +56,52 @@ export function signatureRoof(box, id, name, x, z, w, d, y) {
       slab("Bordo pensilina", w, d, 0.12, y + 0.52);
     }
   } else if (id === "exx") {
+    const span = shop ? w + 0.72 : w;
+    const rise = (1.55 * span) / 9;
     slab("Canale centrale", 0.38, d, 0.27, y);
     folded(
       "Falde inverse",
-      w + (shop ? 0.32 : 0),
-      d + (shop ? 0.6 : 0),
+      span,
+      d + (shop ? 1 : 0),
       y + 0.08,
-      shop ? 1.12 : 1.55,
+      rise,
       0.29,
       true,
     );
+    if (shop) {
+      // Close the gables under the two wings without modifying the canopy.
+      const slope = rise / (span / 2);
+      const gable = new T.Shape();
+      gable.moveTo(-w / 2, 0);
+      gable.lineTo(-w / 2, (w / 2) * slope);
+      gable.lineTo(0, 0.01);
+      gable.lineTo(w / 2, (w / 2) * slope);
+      gable.lineTo(w / 2, 0);
+      gable.closePath();
+      for (const sign of [-1, 1]) {
+        const face = slab(
+          "Frontone inverso",
+          1,
+          1,
+          1,
+          y - 0.5,
+          0,
+          sign * (d / 2 - 0.08) - 0.08,
+        );
+        face.geometry = new T.ExtrudeGeometry(gable, {
+          depth: 0.16,
+          bevelEnabled: false,
+        });
+        slab(
+          "Chiusura laterale",
+          0.16,
+          d,
+          (w / 2) * slope - 0.07,
+          y,
+          sign * (w / 2 - 0.08),
+        );
+      }
+    }
   } else if (id === "gasino") {
     if (shop) {
       slab(name, w + 0.2, d + 0.25, 0.32, y);

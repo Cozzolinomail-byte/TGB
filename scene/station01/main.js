@@ -102,6 +102,12 @@ if (new URLSearchParams(location.search).get("vista") === "pompa") {
   actor.root.rotation.y = -0.45;
   yaw = 0.12;
 }
+if (layout === "fossil" && query.get("vista") === "ritiro") {
+  p.set(6.34, 0, 0.62);
+  actor.root.rotation.y = 0;
+  yaw = Math.PI;
+  world.animate(p, 1);
+}
 function reset() {
   yaw = review ? -0.62 : initialYaw;
   pitch = review ? 0.61 : 0.41;

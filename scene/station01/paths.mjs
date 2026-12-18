@@ -132,13 +132,20 @@ for (const [x, z] of [
   [6, size.lane],
   [5, size.split + 1.49],
   [0, size.lane + 5],
-  [6, size.front - 0.8],
+  [6, size.front - (size.identity === "fossil" ? 1.4 : 0.8)],
   [1.35, size.pumpZ],
   [10, size.garageFront + 1],
 ]) {
   const path = plan({ x: start[0], z: start[1] }, { x: x * size.sign, z });
   assert(path.length, JSON.stringify({ x, z }));
   route([start, ...path.map((p) => [p.x, p.z])]);
+}
+if (size.identity === "fossil") {
+  for (const z of [0.62, 2.85]) {
+    const path = plan({ x: start[0], z: start[1] }, { x: 6.34, z });
+    assert(path.length);
+    route([start, ...path.map((p) => [p.x, p.z])]);
+  }
 }
 console.log("Navigazione OK", size.width, size.depth);
 if (size.ramp != null)
