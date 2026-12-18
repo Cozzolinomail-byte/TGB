@@ -215,15 +215,11 @@ export function master(
     return -0.15 * Math.min(5, Math.max(0, 1 + Math.floor((-z - 7.7) / 0.4)));
   }
   function canopy() {
-    roof(
-      "Pensilina",
-      0,
-      (lane + 1 + pumpZ) / 2,
-      13,
-      lane - pumpZ + 7,
-      canopyHeight,
-    );
-    for (let x of [-5, 5])
+    const { canopyWidth = 13, frontOverhang = 3, rearOverhang = 4 } = size;
+    const start = pumpZ - frontOverhang, end = lane + rearOverhang;
+    roof("Pensilina", 0, (start + end) / 2, canopyWidth, end - start, canopyHeight);
+    const support = Math.min(5, canopyWidth / 2 - 1);
+    for (let x of [-support, support])
       for (let z of [pumpZ + Math.min(4, size.gap - 2.9), lane + 2.9]) {
         box("Pilastro", x, z, 0.46, 0.46, canopyHeight);
         box("Capitello", x, z, 1.15, 1.15, 0.32, canopyHeight - 0.32, "trim");

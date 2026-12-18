@@ -60,3 +60,13 @@ function clearance(name) {
 }
 near(clearance("Pensilina"), 1.30);
 near(clearance("Capitello"), 0.98);
+const cover = new Box3().setFromObject(extreme.parts.find(m => m.name === "Pensilina"));
+near(cover.max.x - cover.min.x, 9);
+near(cover.max.z - cover.min.z, 12.5);
+for (const part of extreme.parts) {
+  if (!["Bifacciale auto", "Diesel", "Satellite", "Capitello"].includes(part.name)) continue;
+  const box = new Box3().setFromObject(part);
+  for (const axis of ["x", "z"]) {
+    assert(box.min[axis] >= cover.min[axis] && box.max[axis] <= cover.max[axis], part.name);
+  }
+}

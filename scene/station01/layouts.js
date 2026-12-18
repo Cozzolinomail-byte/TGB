@@ -24,6 +24,9 @@ export const layouts = {
   },
   "03": {
     canopyHeight: 5.5,
+    canopyWidth: 9,
+    frontOverhang: 1.9,
+    rearOverhang: 3.8,
     width: 10,
     depth: 8,
     bath: 3,
