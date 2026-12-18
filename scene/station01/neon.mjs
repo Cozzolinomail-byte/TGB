@@ -26,3 +26,26 @@ for (const dusk of [true, false]) {
   }
 }
 console.log("OK");
+
+import { hellSign } from "./hell-sign.js";
+import { Box3 } from "three";
+const scene = new Scene(),
+  world = { parts: [], roofs: [] };
+hellSign(scene, world, false, true, true);
+const animate = forkSign(scene, world, false, true, true);
+const stem = world.parts.find((m) => m.name === "HELL · L a forcone");
+assert(stem && !world.parts.some((m) => m.name === "Forcone · asta"));
+const limit = new Box3().setFromObject(stem, true);
+assert(limit.max.y > 10 && limit.min.y < 4.6);
+for (const time of [0, 1.2, 2]) {
+  animate(true, time);
+  for (const m of world.parts.filter(
+    (m) => m.visible && m.name.includes("gamba") && !m.material.transparent,
+  )) {
+    const pos = m.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const y = pos.getY(i);
+      assert(pos.getX(i) < (y < 7.54 ? 4.55 : y < 7.8 ? 3.77 : 3.3));
+    }
+  }
+}

@@ -85,3 +85,7 @@ Lettere dritte rosse con bordo giallo, forcone e profilo animato. Aggiungere `&i
 ## HELL · Insegna 04
 
 Forcone verticale e tre circuiti fissi. I tubi spenti restano visibili. Sequenza 1–2–3–2, verificata con node neon.mjs. Aggiungere &insegna=3 per il forcone orizzontale.
+
+## HELL · Insegna 05
+
+La seconda L e il forcone condividono un unico profilo estruso. Usare &insegna=4 per la versione con forcone separato.

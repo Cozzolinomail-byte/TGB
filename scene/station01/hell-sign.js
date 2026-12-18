@@ -67,7 +67,7 @@ function outline(letter, inset) {
   shape.closePath();
   return shape;
 }
-export function hellSign(scene, world, dusk, classic = false) {
+export function hellSign(scene, world, dusk, classic = false, fused = false) {
   const steel = new T.MeshStandardMaterial({
     color: 0x492f3b,
     metalness: 0.45,
@@ -98,14 +98,18 @@ export function hellSign(scene, world, dusk, classic = false) {
     ["H", -0.19],
     ["E", 1.45],
     ["L", 2.92],
-    ["L", 4.39],
+    [fused ? "fork" : "L", 4.39],
   ]) {
-    const name = "Insegna HELL · " + letter;
+    const name =
+      letter === "fork" ? "HELL · L a forcone" : "Insegna HELL · " + letter;
     if (classic) {
       // Square-cut red faces with a narrow yellow return around each letter.
-      const shape = new T.Shape(
-        contour(letter, 0).map(([u, v]) => new T.Vector2(u, v * 0.92)),
-      );
+      const shape =
+        letter === "fork"
+          ? tridentL()
+          : new T.Shape(
+              contour(letter, 0).map(([u, v]) => new T.Vector2(u, v * 0.92)),
+            );
       const geometry = new T.ExtrudeGeometry(shape, {
         depth: 0.23,
         bevelSegments: 1,
@@ -186,4 +190,37 @@ export function hellSign(scene, world, dusk, classic = false) {
   return (on) => {
     for (const m of group) m.visible = on;
   };
+}
+
+// A single extruded outline. The 49 cm stem carries through from the baseline.
+function tridentL() {
+  const path = new T.Shape();
+  path.moveTo(0, 0);
+  path.lineTo(1.32, 0);
+  path.lineTo(1.32, 0.49 * 0.92);
+  path.lineTo(0.49, 0.49 * 0.92);
+  path.lineTo(0.49, 3.04);
+  path.lineTo(1.21, 3.26);
+  path.lineTo(1.53, 3.67);
+  function tip(center, base) {
+    path.lineTo(center + 0.17, base);
+    path.lineTo(center + 0.37, base - 0.12);
+    path.lineTo(center, base + 0.6);
+    path.lineTo(center - 0.37, base - 0.12);
+    path.lineTo(center - 0.17, base);
+  }
+  tip(1.36, 4.84);
+  path.lineTo(1.19, 3.84);
+  path.lineTo(1.01, 3.61);
+  path.lineTo(0.415, 3.44);
+  tip(0.245, 5.22);
+  path.lineTo(0.075, 3.44);
+  path.lineTo(-0.52, 3.61);
+  path.lineTo(-0.7, 3.84);
+  tip(-0.87, 4.84);
+  path.lineTo(-1.04, 3.67);
+  path.lineTo(-0.72, 3.26);
+  path.lineTo(0, 3.04);
+  path.closePath();
+  return path;
 }

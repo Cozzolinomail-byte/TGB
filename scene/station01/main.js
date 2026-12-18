@@ -54,6 +54,7 @@ const world = master(scene, { layout }),
   p = actor.root.position;
 const reflect = layout === "hell" ? mirrorPanes(scene, world) : null;
 scene.add(actor.root);
+const fused = !["0", "1", "2", "3", "4"].includes(query.get("insegna"));
 const sign =
   layout === "hell" && query.get("insegna") !== "0"
     ? hellSign(
@@ -61,6 +62,7 @@ const sign =
         world,
         query.get("luce") === "sera",
         !["1", "2"].includes(query.get("insegna")),
+        fused,
       )
     : null;
 const fork =
@@ -70,6 +72,7 @@ const fork =
         world,
         query.get("luce") === "sera",
         !["2", "3"].includes(query.get("insegna")),
+        fused,
       )
     : null;
 p.set(size.sign, 0, layout === "01" ? 2.4 : size.front - 1.6);
@@ -217,7 +220,7 @@ if (["alto", "orbita"].includes(query.get("modo"))) {
       pitch = 0.47;
       distance = 13.7;
       center.set(
-        3.32,
+        fused ? 1.97 : 3.32,
         query.get("insegna") === "2" || query.get("insegna") === "3"
           ? 7.36
           : 8.42,

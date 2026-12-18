@@ -107,7 +107,7 @@ const poses = [
     [700, 822],
   ],
 ];
-export function forkSign(scene, world, dusk, vertical = true) {
+export function forkSign(scene, world, dusk, vertical = true, fused = false) {
   const steel = new T.MeshStandardMaterial({ color: 0x492432, roughness: 0.5 });
   const unlit = new T.MeshBasicMaterial({
     color: dusk ? 0x351b34 : 0x73565c,
@@ -128,24 +128,25 @@ export function forkSign(scene, world, dusk, vertical = true) {
     return mesh;
   }
   if (vertical) {
-    install(
-      new T.BoxGeometry(0.09, 5.67, 0.09),
-      steel,
-      "Staffa forcone",
-      6.48,
-      7.115,
-      1.94,
-    );
+    if (!fused)
+      install(
+        new T.BoxGeometry(0.09, 5.67, 0.09),
+        steel,
+        "Staffa forcone",
+        6.48,
+        7.115,
+        1.94,
+      );
     install(
       new T.BoxGeometry(5.36, 0.06, 0.085),
       steel,
       "Guida neon",
-      2.66,
+      fused ? 0.3 : 2.66,
       6.52,
       1.95,
     );
   }
-  for (const x of [0.32, 2.1, 5.08])
+  for (const x of fused ? [0.32, 1.33, 2.1] : [0.32, 2.1, 5.08])
     install(
       new T.BoxGeometry(0.061, 2.31, 0.075),
       steel,
@@ -204,7 +205,7 @@ export function forkSign(scene, world, dusk, vertical = true) {
     }
   }
   const map = ([x, y]) => [
-    (vertical ? 0.04 : -1.27) + (x - 123) * 0.005,
+    (fused ? -2.33 : vertical ? 0.04 : -1.27) + (x - 123) * 0.005,
     (vertical ? 6.58 : 6.85) + (985 - y) * 0.005,
   ];
   neon(profile.map(map), "HELL · profilo");
@@ -225,48 +226,50 @@ export function forkSign(scene, world, dusk, vertical = true) {
       i,
     ),
   );
-  const y = 6.68;
-  neon(
-    [
-      [-1.54, y],
-      [7.87, y],
-    ],
-    "Forcone · asta",
-    false,
-  );
-  for (const dir of [-1, 1]) {
+  if (!fused) {
+    const y = 6.68;
     neon(
       [
-        [5.44, y],
-        [5.83, y + dir * 0.14],
-        [6.17, y + dir * 0.68],
-        [6.51, y + dir * 0.84],
-        [7.56, y + dir * 0.84],
+        [-1.54, y],
+        [7.87, y],
       ],
-      "Forcone · curva",
+      "Forcone · asta",
       false,
     );
-  }
-  for (const dir of [-1, 0, 1]) {
-    const x = dir ? 7.53 : 7.85,
-      b = y + dir * 0.84;
-    neon(
-      [
-        [x - 0.15, b + 0.205],
-        [x + 0.43, b],
-        [x - 0.15, b - 0.205],
-        [x, b],
-        [x - 0.15, b + 0.205],
-      ],
-      "Forcone · punta",
-      false,
-      -1,
-      true,
-    );
+    for (const dir of [-1, 1]) {
+      neon(
+        [
+          [5.44, y],
+          [5.83, y + dir * 0.14],
+          [6.17, y + dir * 0.68],
+          [6.51, y + dir * 0.84],
+          [7.56, y + dir * 0.84],
+        ],
+        "Forcone · curva",
+        false,
+      );
+    }
+    for (const dir of [-1, 0, 1]) {
+      const x = dir ? 7.53 : 7.85,
+        b = y + dir * 0.84;
+      neon(
+        [
+          [x - 0.15, b + 0.205],
+          [x + 0.43, b],
+          [x - 0.15, b - 0.205],
+          [x, b],
+          [x - 0.15, b + 0.205],
+        ],
+        "Forcone · punta",
+        false,
+        -1,
+        true,
+      );
+    }
   }
   if (dusk) {
     const light = new T.PointLight(0xff174e, 4, 3.8);
-    light.position.set(vertical ? 2.45 : 1, 7, 2.2);
+    light.position.set(fused ? 0.15 : vertical ? 2.45 : 1, 7, 2.2);
     scene.add(light);
     refs.push(light);
   }
