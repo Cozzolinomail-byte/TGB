@@ -56,7 +56,12 @@ const reflect = layout === "hell" ? mirrorPanes(scene, world) : null;
 scene.add(actor.root);
 const sign =
   layout === "hell" && query.get("insegna") !== "0"
-    ? hellSign(scene, world, query.get("luce") === "sera")
+    ? hellSign(
+        scene,
+        world,
+        query.get("luce") === "sera",
+        !["1", "2"].includes(query.get("insegna")),
+      )
     : null;
 const fork =
   sign && query.get("insegna") !== "1"

@@ -67,7 +67,7 @@ function outline(letter, inset) {
   shape.closePath();
   return shape;
 }
-export function hellSign(scene, world, dusk) {
+export function hellSign(scene, world, dusk, classic = false) {
   const steel = new T.MeshStandardMaterial({
     color: 0x492f3b,
     metalness: 0.45,
@@ -75,6 +75,8 @@ export function hellSign(scene, world, dusk) {
   const side = new T.MeshStandardMaterial({ color: 0x76132c, roughness: 0.36 });
   const red = new T.MeshBasicMaterial({ color: 0xef103d });
   const tube = new T.MeshBasicMaterial({ color: 0xffe6d9 });
+  const face = new T.MeshBasicMaterial({ color: dusk ? 0xff241a : 0xe31912 });
+  const rim = new T.MeshBasicMaterial({ color: 0xffcc18 });
   const group = [];
   function mount(geo, material, x, y, z, name = "HELL · supporto") {
     const mesh = new T.Mesh(geo, material);
@@ -99,6 +101,20 @@ export function hellSign(scene, world, dusk) {
     ["L", 4.39],
   ]) {
     const name = "Insegna HELL · " + letter;
+    if (classic) {
+      // Square-cut red faces with a narrow yellow return around each letter.
+      const shape = new T.Shape(
+        contour(letter, 0).map(([u, v]) => new T.Vector2(u, v * 0.92)),
+      );
+      const geometry = new T.ExtrudeGeometry(shape, {
+        depth: 0.23,
+        bevelSegments: 1,
+        bevelSize: 0.038,
+        bevelThickness: 0.022,
+      });
+      mount(geometry, [face, rim], x + 0.2, 4.55, 1.86, name);
+      continue;
+    }
     mount(
       new T.ExtrudeGeometry(outline(letter, 0), {
         depth: 0.2,
