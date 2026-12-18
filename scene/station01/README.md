@@ -43,7 +43,7 @@ Per ogni codice 01, 02 e 03 eseguire node paths.mjs e node camera.mjs passando i
 
 ## Parker e pianta predefinita
 
-La preview apre la 04. Il piazzale ha la stessa estensione per la manovra. Le distanze in tabella sono lungo Z, misurate dalla facciata al centro pompa e poi all'asse della corsia. Le annotazioni precedenti mantengono le coordinate assolute anche dove gli erogatori sono stati spostati.
+La preview apre FOSSIL FOOL. Il piazzale ha la stessa estensione per la manovra. Le distanze in tabella sono lungo Z, misurate dalla facciata al centro pompa e poi all'asse della corsia. Le annotazioni precedenti mantengono le coordinate assolute anche dove gli erogatori sono stati spostati.
 
 Il primo gesto spontaneo avviene dopo circa 8–14 secondi di inattività simulata. Da fermo tocca occhiali, tasca, polso o sigaretta. Con la sigaretta in mano tocca la bocca per riprenderla, la mano una volta per lanciarla o due volte per spegnerla. Il menu Parker permette di scegliere i gesti anche quando la zona da toccare è piccola. Gli occhiali attivano la visuale dagli occhi. Il pulsante Togli occhiali torna in terza persona.
 
@@ -52,3 +52,16 @@ Il laboratorio e la stazione condividono personaggi/parker/gestures.js per la vi
 ## 04 Parker
 
 La variante 04 eredita la pianta 03 e usa roadside.js per le coperture. La fascia della pensilina cresce verso l'alto fino a uno spessore complessivo di 85 cm. L'intradosso rimane a 5,50 m. I raccordi laterali dei pilastri iniziano a 4,72 m. La rimessa ha una copertura piana con giunti rialzati. Per il confronto aprire ?pianta=04&modo=orbita&tetti=1&vista=esterno e scegliere 03 dal selettore. Le note sono distinte.
+
+## Quattro stazioni giocabili
+
+Il menu separa i quattro distributori dalle prove dimensionali 01–04. I parametri derivano dalla 04, con coperture in identities.js. Usare ?pianta=fossil&modo=orbita&tetti=1&vista=esterno per il confronto e sostituire fossil con hell, gasino o exx. Le note sono distinte per stazione.
+
+- FOSSIL FOOL ha vetrate da diner, tetto a due falde, supporti a Y, corsia laterale con sportello automatico e rampa posteriore.
+- HELL ha fasce curve, lavaggio attraversabile e rampa posteriore. Le facce esterne usano riflessi planari nella vista prospettica. In pianta gli specchi sono disabilitati. Le porte aperte consentono la vista diretta.
+- GASino ha pareti cieche con finte aperture schermate, porte opache e pensilina a fiche di diametro nominale 12,5 m. La luce resta neutra.
+- EXXAUST inverte la scena lungo X, comprese le collisioni, le porte e il TIR. Parker mantiene rig e lateralità. Le coperture del negozio e della pensilina scendono verso il centro.
+
+Le due rampe scendono di 75 cm su 7,5 m. Il progetto verifica il passaggio a piedi, senza simulare la guida dei clienti, gli ordini o il ciclo di lavaggio. La verifica del TIR riguarda la corsia diesel. I riflessi di HELL possono incidere sulle prestazioni mobile.
+
+Eseguire node identities.mjs, poi node paths.mjs e node camera.mjs per ciascun identificatore. Con la preview attiva, python variants.py acquisisce esterni e interni in Chromium.

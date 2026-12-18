@@ -1,3 +1,4 @@
+import { mirrorPanes } from "./identities.js";
 import { gestures, eyes } from "../../personaggi/parker/gestures.js";
 import { followCamera } from "./camera.js";
 import { planner } from "./navigation.js";
@@ -31,7 +32,7 @@ sun.shadow.normalBias = 0.018;
 sun.shadow.bias = -0.0002;
 const query = new URLSearchParams(location.search);
 const selector = $("#layout");
-selector.value = query.get("pianta") || "04";
+selector.value = query.get("pianta") || "fossil";
 const layout = selector.value || "01";
 selector.value = layout;
 const fill = new T.DirectionalLight(0xffffff, 0.93);
@@ -49,9 +50,10 @@ const world = master(scene, { layout }),
     },
   }),
   p = actor.root.position;
+const reflect = layout === "hell" ? mirrorPanes(scene, world) : null;
 scene.add(actor.root);
-p.set(1, 0, layout === "01" ? 2.4 : size.front - 1.6);
-const initialYaw = layout === "01" ? -0.36 : -1.55;
+p.set(size.sign, 0, layout === "01" ? 2.4 : size.front - 1.6);
+const initialYaw = layout === "01" ? -0.36 : -1.55 * size.sign;
 actor.root.rotation.y = initialYaw - 0.34;
 actor.root.traverse((m) => {
   if (m.isMesh) m.castShadow = true;
@@ -96,7 +98,7 @@ function resize() {
 onresize = resize;
 resize();
 if (new URLSearchParams(location.search).get("vista") === "pompa") {
-  p.set(1.35, 0, size.pumpZ);
+  p.set(1.35 * size.sign, 0, size.pumpZ);
   actor.root.rotation.y = -0.45;
   yaw = 0.12;
 }
@@ -174,10 +176,10 @@ if (["alto", "orbita"].includes(query.get("modo"))) {
   roofs = query.get("tetti") === "1";
   reset();
   if (query.get("vista") === "esterno") {
-    yaw = 1.04;
-    pitch = 0.34;
+    yaw = 1.04 * size.sign;
+    pitch = 0.43;
     distance = Math.max(32, 34 / perspective.aspect);
-    center.set(2, 2, 6);
+    center.set(2 * size.sign, 2, 6);
   }
   const saved = query.get("camera")?.split(",").map(Number);
   if (
@@ -583,19 +585,25 @@ function draw() {
       m.style.left = (1 + v.x) * 50 + "%";
       m.style.top = (1 - v.y) * 50 + "%";
     });
+  const localX = p.x * size.sign;
   let zone =
     p.z < -6
       ? "Scarico"
-      : p.x > 7.5 && p.x < 7.5 + size.gw && p.z < size.garageFront && p.z > -5.5
-        ? "Rimessa"
-        : p.x > size.left && p.x < 7.5 && p.z < size.front
+      : localX > 7.5 &&
+          localX < 7.5 + size.gw &&
+          p.z < size.garageFront &&
+          p.z > -5.5
+        ? layout === "hell"
+          ? "Lavaggio"
+          : "Rimessa"
+        : localX > size.left && localX < 7.5 && p.z < size.front
           ? p.z < size.split
-            ? p.x < size.divider
+            ? localX < size.divider
               ? "Bagno"
               : "Magazzino"
-            : p.x < size.divider
+            : localX < size.divider
               ? "Area tematica"
-              : p.x > 3.7 && p.z < size.split + 3.6
+              : localX > 3.7 && p.z < size.split + 3.6
                 ? "Banco"
                 : "Area vendita"
           : p.z > size.lane - 4
@@ -618,6 +626,7 @@ function draw() {
   disc.position.y += 0.009;
   if (pov) actor.joints.head.visible = false;
   fill.visible = review && roofs;
+  reflect?.(camera);
   r.render(scene, camera);
   actor.joints.head.visible = true;
 }

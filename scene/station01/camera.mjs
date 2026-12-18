@@ -10,6 +10,7 @@ const follow = followCamera(world.parts);
 let min = Infinity,
   count = 0;
 function test(x, z) {
+  x *= s.sign;
   const p = new Vector3(x, world.ground(x, z), z);
   world.animate(p, 1);
   if (!world.free(x, z, p.y)) return;

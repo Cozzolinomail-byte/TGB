@@ -39,6 +39,14 @@ export const layouts = {
   },
 };
 layouts["04"] = { ...layouts["03"], roadside: true };
+for (const id of ["fossil", "hell", "gasino", "exx"]) {
+  layouts[id] = {
+    ...layouts["04"],
+    identity: id,
+    sign: id === "exx" ? -1 : 1,
+    ramp: id === "hell" ? 9.75 : id === "fossil" ? -4.6 : null,
+  };
+}
 export function dimensions(id) {
   const spec = layouts[id],
     { width, depth, bath, rear, gd, setback, gap } = spec;
@@ -46,6 +54,7 @@ export function dimensions(id) {
     front = depth - 6,
     pumpZ = front + setback;
   return {
+    sign: 1,
     ...spec,
     left,
     front,

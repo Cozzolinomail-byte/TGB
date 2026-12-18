@@ -15,11 +15,19 @@ export function planner(world) {
     boxes.push([x, z, w, h]);
   }
   // Bordo dello sbancamento e fianchi della scala
+  const { sign, ramp } = world.size;
+  const stairs = 2.5 * sign;
+  const passages = [[stairs - 1.15, stairs + 1.15]];
+  if (ramp != null) passages.push([ramp - 1.48, ramp + 1.48]);
+  let start = -60;
+  for (const [left, right] of passages.sort((a, b) => a[0] - b[0])) {
+    boxes.push([(start + left) / 2, -6, (left - start) / 2, 0.05]);
+    start = right;
+  }
   boxes.push(
-    [-29.4, -6, 30.75, 0.05],
-    [31.9, -6, 28.25, 0.05],
-    [1.3, -7.65, 0.05, 1.66],
-    [3.7, -7.65, 0.05, 1.66],
+    [(60 + start) / 2, -6, (60 - start) / 2, 0.05],
+    [stairs - 1.2, -7.65, 0.05, 1.66],
+    [stairs + 1.2, -7.65, 0.05, 1.66],
   );
   return (from, to) => {
     const flat = (p) => new Vector3(p.x, 0, p.z);

@@ -124,7 +124,7 @@ console.log(
 );
 import { planner } from "./navigation.js";
 const plan = planner(w);
-const start = [1, size.front - 1.6];
+const start = [size.sign, size.front - 1.6];
 for (const [x, z] of [
   [size.divider - 1.5, -4],
   [10, -4],
@@ -136,8 +136,13 @@ for (const [x, z] of [
   [1.35, size.pumpZ],
   [10, size.garageFront + 1],
 ]) {
-  const path = plan({ x: start[0], z: start[1] }, { x, z });
+  const path = plan({ x: start[0], z: start[1] }, { x: x * size.sign, z });
   assert(path.length, JSON.stringify({ x, z }));
   route([start, ...path.map((p) => [p.x, p.z])]);
 }
 console.log("Navigazione OK", size.width, size.depth);
+if (size.ramp != null)
+  route([
+    [size.ramp, 3],
+    [size.ramp, -16],
+  ]);

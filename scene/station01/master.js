@@ -1,3 +1,4 @@
+import { signatureRoof, forks } from "./identities.js";
 import { roadsideRoof } from "./roadside.js";
 import { dimensions } from "./layouts.js";
 import * as T from "three";
@@ -12,6 +13,7 @@ export function master(
   { h = 3.4, t = 0.2, layout = "01", canopyHeight } = {},
 ) {
   const size = dimensions(layout);
+  const { sign: mirror, ramp } = size;
   canopyHeight ??= size.canopyHeight ?? 7;
   const {
     left,
@@ -32,6 +34,8 @@ export function master(
     blocks = [],
     roofs = [],
     doors = [];
+  let hatch;
+  const paving = new T.MeshStandardMaterial({ color: 0xcacaca });
   const cube = new T.BoxGeometry(),
     white = new T.MeshStandardMaterial({ color: 0xe5e5e5 }),
     glass = new T.MeshPhysicalMaterial({
@@ -42,6 +46,11 @@ export function master(
     });
   function box(name, x, z, w, d, height, y = 0, kind = "solid") {
     let m = new T.Mesh(cube, kind === "glass" ? glass : white);
+    if (
+      size.identity &&
+      ["Piazzale", "Sbancamento", "Rampa carrabile"].includes(name)
+    )
+      m.material = paving;
     m.scale.set(w, height, d);
     m.position.set(x, y + height / 2, z);
     m.name = name;
@@ -56,6 +65,8 @@ export function master(
     return m;
   }
   function roof(name, x, z, w, d, y = h) {
+    if (size.identity && signatureRoof(box, layout, name, x, z, w, d, y))
+      return;
     if (size.roadside) return roadsideRoof(box, name, x, z, w, d, y);
     box(name, x, z, w, d, 0.22, y, "roof");
   }
@@ -72,6 +83,18 @@ export function master(
         k,
       );
     }
+    if (layout === "gasino" && ["window", "high"].includes(type)) {
+      const closed = piece(length, 0, h);
+      closed.name = "Parete cieca";
+      if (length > 3) {
+        const pane = piece(1.34, 0, 0.62, 1.93, "trim", 0.29);
+        pane.name = "Finestra oscurata";
+        for (let i = 0; i < 5; i++)
+          piece(1.38, 0, 0.064, 1.97 + i * 0.12, "trim", 0.37).name =
+            "Lamella oscurante";
+      }
+      return;
+    }
     if (type === "wall") return piece(length, 0, h);
     if (type === "door") {
       piece(length, 0, h - 2.45, 2.45, "trim");
@@ -86,6 +109,11 @@ export function master(
       for (let sign of [-1, 1]) {
         let m = piece(length / 2, (sign * length) / 4, 2.94, 0, "glass", 0.04);
         blocks.pop();
+        if (layout === "gasino") {
+          m.material = white;
+          m.userData.kind = "trim";
+          m.castShadow = true;
+        }
         doors.push({
           x,
           z,
@@ -134,7 +162,16 @@ export function master(
     const x = 7.5 + gw / 2,
       z = garageFront - gd / 2;
     box("Rimessa", x, z, gw, gd, 0.18, -0.18, "floor");
-    wall("Rimessa", x, -5.4, gw);
+    if (layout === "hell") {
+      for (const sign of [-1, 1])
+        wall("Uscita lavaggio", x + sign * 2.125, -5.4, 0.25);
+      box("Architrave lavaggio", x, -5.4, 4, 0.2, 0.3, 3.1, "trim");
+      for (const depth of [-4.6, -2.5, -0.4]) {
+        box("Portale lavaggio", x, depth, 4, 0.32, 0.23, 2.77, "trim");
+        for (const s of [-1, 1])
+          box("Montante lavaggio", x + s * 1.9, depth, 0.2, 0.32, 2.77);
+      }
+    } else wall("Rimessa", x, -5.4, gw);
     wall("Rimessa", 7.4 + gw, z, gd, true);
     for (const sign of [-1, 1])
       wall(
@@ -185,7 +222,48 @@ export function master(
     span("Vetrata frontale", left, entry - 1, front - 0.1, "window");
     span("Ingresso", entry - 1, entry + 1, front - 0.1, "entry");
     span("Vetrata frontale", entry + 1, 7.5, front - 0.1, "window");
-    side("Vetrata area tematica", left + 0.1, split, front, "window");
+    if (layout === "fossil") {
+      side("Vetrata diner", left + 0.1, split, -1.7, "window");
+      box("Sottofinestra ritiro", left + 0.1, -0.8, 0.2, 1.8, 1.08);
+      box(
+        "Sopraluce ritiro",
+        left + 0.1,
+        -0.8,
+        0.2,
+        1.8,
+        h - 2.15,
+        2.15,
+        "trim",
+      );
+      hatch = box(
+        "Ritiro al finestrino",
+        left + 0.1,
+        -0.8,
+        0.045,
+        1.8,
+        1.07,
+        1.08,
+        "trim",
+      );
+      hatch.material = glass;
+      hatch.castShadow = false;
+      for (const sign of [-1, 1])
+        box(
+          "Telaio ritiro",
+          left + 0.1,
+          -0.8 + sign * 0.88,
+          0.24,
+          0.085,
+          1.07,
+          1.08,
+          "trim",
+        );
+      side("Vetrata diner", left + 0.1, 0.1, front, "window");
+      box("Piano ritiro", left - 0.22, -0.8, 0.51, 1.98, 0.11, 1.04);
+      box("Visiera ritiro", left - 0.46, -0.8, 1.1, 2.38, 0.2, 2.65, "trim");
+      for (const sign of [-1, 1])
+        box("Cordolo corsia", ramp - 1.83, -0.8 + sign * 2, 0.18, 3.85, 0.13);
+    } else side("Vetrata area tematica", left + 0.1, split, front, "window");
     side("Negozio", 7.4, split, garageFront);
     side("Vetrata destra", 7.4, garageFront, front, "window");
     if (size.roadside) {
@@ -222,6 +300,31 @@ export function master(
     box("Piazzale", 0, 27, 120, 66, 0.25, -0.255, "floor");
     box("Sbancamento", 0, -20, 120, 28, 0.25, -1, "floor");
     box("Dislivello", 0, -5.99, 120, 0.02, 0.74, -0.75, "floor");
+    if (ramp != null) {
+      const road = box(
+        "Rampa carrabile",
+        ramp,
+        -9.75,
+        3.6,
+        Math.hypot(7.5, 0.75),
+        0.1,
+        -0.475,
+        "floor",
+      );
+      road.rotation.x = -Math.atan(0.1);
+      for (const s of [-1, 1]) {
+        const edge = box(
+          "Bordo rampa",
+          ramp + s * 1.8,
+          -9.75,
+          0.12,
+          7.54,
+          0.18,
+          -0.385,
+        );
+        edge.rotation.x = road.rotation.x;
+      }
+    }
     box("Pianerottolo", 2.5, -6.85, 2.4, 1.7, 0.75, -0.75, "floor");
     for (let i = 0; i < 4; i++)
       box(
@@ -237,6 +340,9 @@ export function master(
   }
   function ground(x, z) {
     if (z >= -6) return 0;
+    if (ramp != null && Math.abs(x - ramp) < 1.8)
+      return Math.max(-0.75, (z + 6) * 0.1);
+    x *= mirror;
     if (Math.abs(x - 2.5) > 1.2) return -0.75;
     return -0.15 * Math.min(5, Math.max(0, 1 + Math.floor((-z - 7.7) / 0.4)));
   }
@@ -252,9 +358,22 @@ export function master(
       end - start,
       canopyHeight,
     );
-    const support = Math.min(5, canopyWidth / 2 - 1);
+    if (layout === "fossil") {
+      for (const station of [pumpZ + 2.96, lane + 3.45])
+        forks(box, station, canopyHeight);
+      return;
+    }
+    const support =
+      layout === "gasino"
+        ? 1.94
+        : layout === "hell"
+          ? 2.7
+          : Math.min(5, canopyWidth / 2 - 1);
     for (let x of [-support, support])
-      for (let z of [pumpZ + Math.min(4, size.gap - 2.9), lane + 2.9]) {
+      for (let z of [
+        pumpZ + Math.min(4, size.gap - 2.9),
+        lane + (layout === "gasino" ? 2.56 : 2.9),
+      ]) {
         box("Pilastro", x, z, 0.46, 0.46, canopyHeight);
         if (size.roadside) {
           const collar = box(
@@ -271,7 +390,8 @@ export function master(
             Math.PI / 4,
           );
         }
-        box("Capitello", x, z, 1.15, 1.15, 0.32, canopyHeight - 0.32, "trim");
+        const cap = layout === "gasino" ? 0.65 : 1.15;
+        box("Capitello", x, z, cap, cap, 0.32, canopyHeight - 0.32, "trim");
       }
   }
   function pump(
@@ -358,6 +478,21 @@ export function master(
   for (let b of blocks) if (parts.indexOf(b.m) >= start) b.x -= 2.95;
   pump("Diesel", lane - 2.6, { faces: [1], width: 0.76 });
   pump("Satellite", lane + 2.6, { faces: [-1], width: 0.56, satellite: true });
+  if (mirror < 0) {
+    for (const m of parts) {
+      m.position.x *= -1;
+      m.scale.x *= -1;
+      m.rotation.z *= -1;
+    }
+    for (const b of blocks) b.x *= -1;
+    for (const door of doors) {
+      door.x *= -1;
+      if (!door.side) {
+        door.offset = -(door.offset || 0);
+        door.sign = -(door.sign || 1);
+      }
+    }
+  }
   function animate(p, dt) {
     for (let { x, z, m, side, length, offset = 0, sign = 1 } of doors) {
       let k = side ? "z" : "x";
@@ -370,9 +505,16 @@ export function master(
         dt,
       );
     }
+    if (hatch)
+      hatch.position.y = T.MathUtils.damp(
+        hatch.position.y,
+        Math.hypot(p.x - left, p.z + 0.8) < 2.5 ? 2.685 : 1.615,
+        7,
+        dt,
+      );
     flap.rotation.x = T.MathUtils.damp(
       flap.rotation.x,
-      Math.hypot(p.x - 4.12, p.z + 0.49 - shift) < 1.55 ? 1.57 : 0,
+      Math.hypot(p.x - mirror * 4.12, p.z + 0.49 - shift) < 1.55 ? 1.57 : 0,
       9,
       dt,
     );
