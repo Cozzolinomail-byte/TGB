@@ -1,6 +1,6 @@
 # The Great Bluff · Station Master 01
 
-Versione autonoma basata sul commit 2153fd8. Il DAM (studio/dam/page.html) indica Parker v14. main.js importa lo stesso createParker di studio/dam/main.js con auto disattivato. Nessuna modifica al modello. Il movimento usa moveTo e update originali. La prova 15B rimane separata.
+Versione autonoma basata sul commit 2153fd8. Il DAM (studio/dam/page.html) indica Parker v14. main.js importa lo stesso createParker di studio/dam/main.js con gesti spontanei attivi. Nessuna modifica al modello. Il movimento usa moveTo e update originali. La prova 15B rimane separata.
 
 Dalla radice eseguire npm ci, poi dalla cartella scene/station01 eseguire node build.mjs e python -m http.server 3000 --directory dist. La build separata lascia invariato il catalogo esistente. node paths.mjs verifica i percorsi e l'ingombro del TIR. python check.py richiede Playwright e Chromium in /usr/bin, con server attivo.
 
@@ -32,10 +32,18 @@ Il selettore ricarica la variante. In Esplora si riparte dal negozio o dalla pom
 | Bagno | 5,5 × 4 | 3,5 × 3 | 3 × 3 |
 | Magazzino | 9,5 × 4 | 8,5 × 3 | 7 × 3 |
 | Rimessa | 6 × 8 | 4,5 × 6,5 | 4,5 × 6 |
-| Facciata – asse pompa | 9 | 6 | 5,5 |
-| Asse pompa – asse TIR | 10 | 7 | 7 |
-| Pensilina | 13 × 17 | 13 × 14 | 13 × 14 |
+| Facciata – asse pompa | 9 | 6 | 4,8 |
+| Asse pompa – asse TIR | 10 | 7 | 6,8 |
+| Pensilina | 13 × 17 | 13 × 14 | 13 × 13,8 |
 
 I moduli in layouts.js mantengono lo scarico e il retro fissi. La pensilina segue gli assi degli erogatori. Altezza interna 3,40 m, portale 4 m, arredi e veicoli invariati. Il lotto conserva lo spazio di manovra. Nella 03 la luce davanti al banco è circa 1,12 m. Gli arredi futuri richiederanno una verifica ulteriore.
 
 Per ogni codice 01, 02 e 03 eseguire node paths.mjs e node camera.mjs passando il codice come primo argomento. python comparison.py verifica il selettore e la persistenza della pianta in Chromium.
+
+## Parker e pianta predefinita
+
+La preview apre la 03. Il piazzale ha la stessa estensione per la manovra. Le distanze in tabella sono lungo Z, misurate dalla facciata al centro pompa e poi all'asse della corsia. Le annotazioni precedenti mantengono le coordinate assolute anche dove gli erogatori sono stati spostati.
+
+Il primo gesto spontaneo avviene dopo circa 8–14 secondi di inattività simulata. Da fermo tocca occhiali, tasca, polso o sigaretta. Con la sigaretta in mano tocca la bocca per riprenderla, la mano una volta per lanciarla o due volte per spegnerla. Il menu Parker permette di scegliere i gesti anche quando la zona da toccare è piccola. Gli occhiali attivano la visuale dagli occhi. Il pulsante Togli occhiali torna in terza persona.
+
+Il laboratorio e la stazione condividono personaggi/parker/gestures.js per la visuale, i tocchi e i mozziconi. La scorta della stazione riparte a ogni caricamento senza scrivere nell'inventario del laboratorio. Restano nel laboratorio le prove con oggetti e postazioni dedicate. Per il test in Chromium compilare entrambe le scene e lanciare python gestures.py dalla cartella della stazione.

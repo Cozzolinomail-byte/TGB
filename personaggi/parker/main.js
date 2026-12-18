@@ -1,3 +1,4 @@
+import { gestures, eyes } from "./gestures.js";
 import { laboratory, inventory } from "./world.js";
 import * as T from "three";
 import { createParker } from "./actor.js";
@@ -158,20 +159,7 @@ function save() {
     volatile = true;
   }
 }
-const butts = [];
-function leaveButt(lit) {
-  const c = actor.joints.cigarette,
-    butt = c.clone();
-  butt.userData.ignore = true;
-  butt.position.copy(world(c));
-  butt.quaternion.copy(c.getWorldQuaternion(new T.Quaternion()));
-  butt.scale.copy(c.getWorldScale(V()));
-  butt.getObjectByName("ember").visible = lit;
-  butt.getObjectByName("smoke").visible = lit;
-  scene.add(butt);
-  butts.push({ butt, life: lit ? 5 : 0 });
-  if (butts.length > 12) scene.remove(butts.shift().butt);
-}
+const actions = gestures(scene);
 let dirty = false;
 let path = [],
   goal,
@@ -183,7 +171,7 @@ const actor = createParker({
   fatigue: 1.32,
   recovery: 2.65,
   emit(e) {
-    if (e.type === "land") leaveButt(e.action === "throw");
+    if (e.type === "land") actions.land(actor, e.action === "throw");
     if (e.type === "reset" && attached) {
       scene.attach(attached);
       attached.visible = false;
@@ -303,8 +291,7 @@ let yaw = 0.12,
   last,
   drag;
 const ray = new T.Raycaster();
-let tapTimer,
-  pov = false,
+let pov = false,
   pan = 0,
   tilt = 0;
 const lenses = document.querySelector("#lenses"),
@@ -339,21 +326,7 @@ function tap(x, y) {
     }
     if (skip) continue;
     if (body) {
-      if (
-        (hot === "hand" || hot === "cig") &&
-        actor.getState().state === "hand"
-      ) {
-        if (tapTimer) {
-          clearTimeout(tapTimer);
-          tapTimer = null;
-          actor.playAction("stamp");
-        } else
-          tapTimer = setTimeout(() => {
-            tapTimer = null;
-            actor.playAction("throw");
-          }, 325);
-      } else if (hot) actor.touch(hot);
-      else if (actor.getState().seat) actor.playAction("stand");
+      actions.touch(actor, hot);
       return;
     }
     if (o) {
@@ -420,11 +393,7 @@ function fitPreview() {
 new ResizeObserver(fitPreview).observe(canvas);
 fitPreview();
 function frame(dt) {
-  for (const entry of butts)
-    if (entry.life > 0 && (entry.life -= dt) <= 0) {
-      entry.butt.getObjectByName("ember").visible = false;
-      entry.butt.getObjectByName("smoke").visible = false;
-    }
+  actions.update(dt);
   actor.update(dt);
   if (path.length && !actor.getState().moving) next();
   save();
@@ -502,20 +471,7 @@ function frame(dt) {
     camera.updateProjectionMatrix();
   }
   if (pov) {
-    camera.position
-      .copy(world(actor.joints["eye1"]))
-      .lerp(world(actor.joints["eye-1"]), 0.5);
-    const heading = actor.root.rotation.y + pan;
-    // Keep head turns and side-to-side gait out of first-person travel.
-    if (!status.seat && status.action !== "car" && status.action !== "stand") {
-      camera.position.x = actor.root.position.x;
-      camera.position.z = actor.root.position.z;
-    }
-    camera.lookAt(
-      camera.position
-        .clone()
-        .add(V(Math.sin(heading), -Math.tan(0.16 + tilt), Math.cos(heading))),
-    );
+    eyes(actor, camera, pan, tilt);
     actor.joints.head.visible = false;
   }
   const inside =

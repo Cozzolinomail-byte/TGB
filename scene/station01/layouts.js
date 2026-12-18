@@ -30,8 +30,8 @@ export const layouts = {
     gw: 4.5,
     gd: 6,
     entry: 2.95,
-    setback: 5.5,
-    gap: 7,
+    setback: 4.8,
+    gap: 6.8,
   },
 };
 export function dimensions(id) {

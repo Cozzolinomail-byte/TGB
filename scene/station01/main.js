@@ -1,3 +1,4 @@
+import { gestures, eyes } from "../../personaggi/parker/gestures.js";
 import { followCamera } from "./camera.js";
 import { planner } from "./navigation.js";
 import * as T from "three";
@@ -30,12 +31,20 @@ sun.shadow.normalBias = 0.018;
 sun.shadow.bias = -0.0002;
 const query = new URLSearchParams(location.search);
 const selector = $("#layout");
-selector.value = query.get("pianta") || "01";
+selector.value = query.get("pianta") || "03";
 const layout = selector.value || "01";
 selector.value = layout;
 const world = master(scene, { layout }),
   size = world.size,
-  actor = createParker({ auto: false }),
+  actions = gestures(scene),
+  actor = createParker({
+    auto: true,
+    fatigue: 1.32,
+    recovery: 2.65,
+    emit(e) {
+      if (e.type === "land") actions.land(actor, e.action === "throw");
+    },
+  }),
   p = actor.root.position;
 scene.add(actor.root);
 p.set(1, 0, layout === "01" ? 2.4 : size.front - 1.6);
@@ -60,6 +69,10 @@ disc.rotation.x = -Math.PI / 2;
 scene.add(disc);
 const perspective = new T.PerspectiveCamera(43, 1, 0.04, 320),
   ortho = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 320);
+let pov = false,
+  pan = 0,
+  tilt = 0,
+  manualYaw = null;
 let camera = perspective,
   review = false,
   plan = false,
@@ -101,6 +114,8 @@ function ui() {
     $("#" + id).classList.toggle("on", v);
   $("#tools").hidden = $("#marks").hidden = !review;
   $("#pad").hidden = review;
+  $("#gestures").hidden = review;
+  if (review) $("#gestures").open = false;
   $("#plan").textContent = plan ? "Orbita" : "Pianta";
   $("footer").textContent = review
     ? "Trascina per " +
@@ -118,7 +133,13 @@ function mode(v) {
 }
 $("#review").onclick = () => mode(true);
 $("#play").onclick = () => mode(false);
-$("#home").onclick = reset;
+$("#home").onclick = () => {
+  reset();
+  pan = tilt = 0;
+};
+$("#remove").onclick = () => {
+  if (!actor.touch("glasses")) panel.open = true;
+};
 $("#plan").onclick = () => {
   plan = !plan;
   ui();
@@ -264,10 +285,65 @@ function go(e, hit) {
   );
   last = { x, y, t: now };
   path = navigate(p, hit.point);
+  if (pov && path.length) {
+    actor.root.rotation.y += pan;
+    pan = 0;
+  }
   blocked = 0;
   warning = path.length ? 0 : now + 1200;
   ring.visible = !!path.length;
   ring.position.copy(hit.point).y += 0.02;
+}
+const panel = $("#gestures");
+function info() {
+  const state = actor.getState();
+  panel.querySelector("output").textContent =
+    state.remaining +
+    " sigarette · " +
+    (state.state === "hand"
+      ? "In mano"
+      : state.state === "mouth"
+        ? "In bocca"
+        : "Nel pacchetto");
+  for (const b of panel.querySelectorAll(
+    "[data-action=throw],[data-action=stamp]",
+  ))
+    b.hidden = state.state !== "hand";
+}
+panel.ontoggle = info;
+for (const [id, title] of Object.entries({
+  glasses: "Occhiali",
+  cig: "Sigaretta",
+  throw: "Lancia",
+  stamp: "Spegni a terra",
+  watch: "Polso",
+  pocket: "Tasche",
+  collar: "Colletto",
+  glance: "Sguardo",
+  adjust: "Pantaloni",
+  scratch: "Grattata",
+  cough: "Tosse",
+  back: "Fastidio",
+  point: "Indica",
+  thumb: "Pollice",
+  refuse: "Rifiuta",
+  surprise: "Sorpresa",
+})) {
+  const b = document.createElement("button");
+  b.dataset.action = id;
+  b.textContent = title;
+  b.onclick = () => {
+    const state = actor.getState();
+    const ok =
+      id === "cig"
+        ? actor.touch(state.state === "hand" ? "mouth" : "cig")
+        : actor.playAction(id);
+    if (ok) panel.open = false;
+    else
+      panel.querySelector("output").textContent =
+        "Aspetta che Parker finisca il gesto o si fermi.";
+  };
+  panel.querySelector("div").append(b);
 }
 function pick(e) {
   ray.setFromCamera(
@@ -283,7 +359,24 @@ function pick(e) {
     ),
     false,
   )[0];
-  if (!review) return go(e, hit);
+  if (!review) {
+    panel.open = false;
+    if (pov) return go(e, hit);
+    for (const bodyHit of ray.intersectObject(actor.root, true)) {
+      if (hit && bodyHit.distance > hit.distance) break;
+      let hot,
+        skip = false;
+      for (let m = bodyHit.object; m; m = m.parent) {
+        if (!m.visible || m.userData.ignore) skip = true;
+        hot ||= m.userData.hot;
+      }
+      if (skip) continue;
+      if (hot) actions.touch(actor, hot);
+      else panel.open = true;
+      return;
+    }
+    return go(e, hit);
+  }
   if (hit)
     edit({
       id: Math.max(0, ...notes.map((n) => n.id)) + 1,
@@ -351,8 +444,13 @@ canvas.onpointermove = (e) => {
     center.x -= s * (dx * Math.cos(a) + dy * Math.sin(a));
     center.z -= s * (dy * Math.cos(a) - dx * Math.sin(a));
   } else if (!other && !plan) {
-    yaw -= dx * 0.007;
-    pitch = T.MathUtils.clamp(pitch + dy * 0.006, 0.09, 1.54);
+    if (pov) {
+      pan -= dx * 0.007;
+      tilt = T.MathUtils.clamp(tilt + dy * 0.006, -0.95, 1.22);
+    } else {
+      yaw -= dx * 0.007;
+      pitch = T.MathUtils.clamp(pitch + dy * 0.006, 0.09, 1.54);
+    }
   }
   pointers.set(e.pointerId, e);
 };
@@ -375,7 +473,13 @@ function walk(dt) {
       !!(keys.KeyA || keys.ArrowLeft),
     z =
       joy[1] + !!(keys.KeyS || keys.ArrowDown) - !!(keys.KeyW || keys.ArrowUp);
-  let dir = new V(x, 0, z).applyAxisAngle(new V(0, 1, 0), yaw);
+  if (!pov || Math.hypot(x, z) < 0.1) manualYaw = null;
+  else if (manualYaw === null) {
+    manualYaw = actor.root.rotation.y + pan + Math.PI;
+    actor.root.rotation.y += pan;
+    pan = 0;
+  }
+  let dir = new V(x, 0, z).applyAxisAngle(new V(0, 1, 0), manualYaw ?? yaw);
   if (review || dir.length() < 0.1) dir.setScalar(0);
   let old = p.clone();
   if (review || dir.lengthSq()) {
@@ -387,8 +491,12 @@ function walk(dt) {
     const goal = path[0];
     goal.y = p.y;
     actor.moveTo(goal, fast, null, true);
-  } else if (dir.lengthSq() || actor.getState().moving)
+  } else if (
+    dir.lengthSq() ||
+    (actor.getState().moving && !actor.getState().action)
+  )
     actor.moveTo(old.clone().add(dir.normalize()), !!keys.ShiftLeft);
+  actions.update(dt);
   actor.update(dt);
   if (!world.free(p.x, old.z, old.y)) p.x = old.x;
   if (!world.free(p.x, p.z, old.y)) p.z = old.z;
@@ -398,7 +506,11 @@ function walk(dt) {
       path.shift();
       blocked = 0;
       ring.visible = !!path.length;
-    } else if (p.distanceTo(old) < 0.00001) {
+    } else if (
+      !actor.getState().action &&
+      !actor.getState().breath &&
+      p.distanceTo(old) < 0.00001
+    ) {
       blocked += dt;
       if (blocked > 1.5) {
         path = [];
@@ -419,7 +531,18 @@ function draw() {
   }
   if (!review) center.copy(p).y += 0.99;
   camera = plan ? ortho : perspective;
-  if (!review) follow(camera, center, yaw, pitch, distance, elapsed);
+  const worn = !review && actor.getState().worn;
+  if (pov !== worn) {
+    pov = worn;
+    pan = tilt = 0;
+    manualYaw = null;
+    $("#lenses").hidden = $("#remove").hidden = !pov;
+  }
+  if (pov) {
+    camera.fov = 78;
+    camera.updateProjectionMatrix();
+    eyes(actor, camera, pan, tilt);
+  } else if (!review) follow(camera, center, yaw, pitch, distance, elapsed);
   else if (plan) {
     let size = distance * 0.4;
     Object.assign(ortho, {
@@ -437,7 +560,7 @@ function draw() {
       .setFromSphericalCoords(distance, Math.PI / 2 - pitch, yaw)
       .add(center);
   }
-  camera.lookAt(center);
+  if (!pov) camera.lookAt(center);
   camera.updateMatrixWorld();
   for (let m of world.roofs) m.visible = !review || roofs;
   if (review)
@@ -481,7 +604,9 @@ function draw() {
           : zone;
   disc.position.copy(p);
   disc.position.y += 0.009;
+  if (pov) actor.joints.head.visible = false;
   r.render(scene, camera);
+  actor.joints.head.visible = true;
 }
 r.setAnimationLoop(draw);
 if (query.has("test"))
