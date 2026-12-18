@@ -17,8 +17,8 @@ assert(mirrors.filter((m) => m.visible).length === 4);
 const original = master(new Scene(), { layout: "04" }),
   reverse = master(new Scene(), { layout: "exx" });
 assert.deepEqual(
-  reverse.blocks.map((b) => [b.x, b.z, b.a, b.b]),
-  original.blocks.map((b) => [-b.x, b.z, b.a, b.b]),
+  reverse.blocks.filter(b=>b.m.name!=="Montante centrale").map((b) => [b.x, b.z, b.a, b.b]),
+  original.blocks.filter(b=>b.m.name!=="Pilastro").map((b) => [-b.x, b.z, b.a, b.b]),
 );
 const casino = master(new Scene(), { layout: "gasino" });
 assert(

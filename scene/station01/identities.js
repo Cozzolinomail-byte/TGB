@@ -1,3 +1,4 @@
+import { column } from "./supports.js";
 import * as T from "three";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 
@@ -173,7 +174,7 @@ export function signatureRoof(box, id, name, x, z, w, d, y) {
 }
 
 export function forks(box, z, height) {
-  box("Fusto a Y", 0, z, 0.54, 0.52, height - 1.95);
+  column(box, "Fusto a Y", 0, z, 0.54, 0.52, height - 1.95);
   for (const sign of [-1, 1]) {
     const arm = box(
       "Braccio a Y",
@@ -182,10 +183,11 @@ export function forks(box, z, height) {
       Math.hypot(3.2, 2),
       0.49,
       0.4,
-      height - 1.2,
+      height - 1.42,
       "trim",
     );
     arm.rotation.z = sign * Math.atan2(2, 3.2);
+    box("Piastra a Y", sign * 3.2, z, 0.67, 0.54, 0.12, height - 0.12, "trim");
   }
 }
 

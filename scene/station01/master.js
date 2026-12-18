@@ -1,3 +1,4 @@
+import { column, pedestal, spine, pavement } from "./supports.js";
 import { signatureRoof, forks } from "./identities.js";
 import { roadsideRoof } from "./roadside.js";
 import { dimensions } from "./layouts.js";
@@ -304,7 +305,7 @@ export function master(
     return counter();
   }
   function terrain() {
-    box("Piazzale", 0, 27, 120, 66, 0.25, -0.255, "floor");
+    box("Piazzale", 0, 27, 120, 66, 0.25, pavement - 0.25, "floor");
     box("Sbancamento", 0, -20, 120, 28, 0.25, -1, "floor");
     box("Dislivello", 0, -5.99, 120, 0.02, 0.74, -0.75, "floor");
     if (ramp != null) {
@@ -357,31 +358,31 @@ export function master(
     const { canopyWidth = 13, frontOverhang = 3, rearOverhang = 4 } = size;
     const start = pumpZ - frontOverhang,
       end = lane + rearOverhang;
-    roof(
-      "Pensilina",
-      0,
-      (start + end) / 2,
-      canopyWidth,
-      end - start,
-      canopyHeight,
-    );
+    const chip = layout === "gasino";
+    // Move the entire disc off the diesel island, keeping both dispensers covered.
+    const cx = chip ? -1.45 : 0,
+      cz = (start + end) / 2 - (chip ? 0.24 : 0);
+    roof("Pensilina", cx, cz, canopyWidth, end - start, canopyHeight);
+    if (chip) return pedestal(box, cx, cz, canopyHeight);
+    if (layout === "exx")
+      return spine(box, start, end, pumpZ, lane, canopyHeight);
     if (layout === "fossil") {
       for (const station of [pumpZ + 2.96, lane + 3.45])
         forks(box, station, canopyHeight);
       return;
     }
-    const support =
-      layout === "gasino"
-        ? 1.94
-        : layout === "hell"
-          ? 2.7
-          : Math.min(5, canopyWidth / 2 - 1);
-    for (let x of [-support, support])
-      for (let z of [
-        pumpZ + Math.min(4, size.gap - 2.9),
-        lane + (layout === "gasino" ? 2.56 : 2.9),
-      ]) {
-        box("Pilastro", x, z, 0.46, 0.46, canopyHeight);
+    const support = layout === "hell" ? 2.3 : Math.min(5, canopyWidth / 2 - 1);
+    for (const x of [-support, support])
+      for (const z of [pumpZ + Math.min(4, size.gap - 2.9), lane + 2.9]) {
+        column(
+          box,
+          "Pilastro",
+          x,
+          z,
+          0.46,
+          0.46,
+          canopyHeight - (size.roadside ? 0.78 : 0.32),
+        );
         if (size.roadside) {
           const collar = box(
             "Raccordo pilastro",
@@ -397,7 +398,7 @@ export function master(
             Math.PI / 4,
           );
         }
-        const cap = layout === "gasino" ? 0.65 : 1.15;
+        const cap = 1.15;
         box("Capitello", x, z, cap, cap, 0.32, canopyHeight - 0.32, "trim");
       }
   }

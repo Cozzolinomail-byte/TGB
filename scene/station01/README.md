@@ -67,3 +67,5 @@ Le due rampe scendono di 75 cm su 7,5 m. Il progetto verifica il passaggio a pie
 Eseguire node identities.mjs, poi node paths.mjs e node camera.mjs per ciascun identificatore. Con la preview attiva, python variants.py acquisisce esterni e interni in Chromium.
 
 Lo sportello di FOSSIL FOOL apre sul piano a 1,03 m. Con ?pianta=fossil&vista=ritiro Parker parte dietro al banco. La fermata davanti alla facciata condivide il piazzale con chi entra a piedi. La manovra di ritiro in auto resta da provare. I davanzali delle vetrate di vendita sono a 1,45 m per FOSSIL FOOL, HELL ed EXXAUST. Le porte restano a tutta altezza. Il tetto dello shop EXXAUST riprende la pendenza della pensilina con frontoni chiusi.
+
+Verifica dei sostegni con node supports.mjs. GASino usa un palo coassiale alla fiche, EXXAUST due montanti lungo il canale, FOSSIL FOOL due forcelle con piastre e HELL quattro capitelli. I controlli riguardano il contatto geometrico nel plastico.
