@@ -11,7 +11,7 @@ with sync_playwright() as pw:
         page.set_content(f.read_text())
         page.wait_for_timeout(240)
         if f.name=='CastDAM.html':
-            assert page.locator('.card').count()==9
+            assert page.locator('.card').count()==10
             page.evaluate("openCard(7)")
         assert page.locator('canvas').count(),f
         page.close()

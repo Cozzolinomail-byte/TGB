@@ -4,9 +4,9 @@
 @media(max-width:680px){#grid{grid-template-columns:repeat(2,1fr);gap:14px 8px}.art{height:53vw}.meta{padding:10px}.meta b{font-size:18px}.meta span{font-size:12px}nav{gap:4px}nav button{font-size:12px;padding:8px}header span{font-size:9px;margin-left:8px}.art small{font-size:9px;left:6px;top:7px}.art em{right:7px;top:5px}.note{font-size:11px}p{font-size:14px}}
 </style>
 <header><div><div><b>TGB</b><span>DAM · Low poly 3D</span></div><a href="https://chatgpt.com/space/page_0c9ce445d31c8191ae1ae2dfcf320ed2" target="_blank" rel="noopener" title="Un tuffo nei ricordi">Vecchio DAM · Pixel art</a></div></header>
-<main><h1>Personaggi</h1><p>9 modelli · Apri una scheda per ruotare il personaggio o vedere il volto.</p>
+<main><h1>Personaggi</h1><p>10 modelli · Apri una scheda per ruotare il personaggio o vedere il volto.</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin:15px 0"><button data-demo="Banco">Al bancone</button><button data-demo="Gruppo">Quattro commessi</button><button data-demo="Fossil">Scout 03 e 03F</button></div>
-<nav><button>Tutti · 9</button><button>Principali · 2</button><button>Gemelli · 3</button><button>Commessi · 4</button></nav>
+<nav><button>Tutti · 10</button><button>Principali · 2</button><button>Gemelli · 3</button><button>Commessi · 5</button></nav>
 <div id="grid"></div><footer>Figure adattate alle schede. Le altezze a schermo non sono in scala tra loro.</footer></main>
 <dialog><div class="line"><h2></h2><button id="exit">Chiudi ×</button></div><canvas></canvas><div class="controls"><button id="front">Fronte</button><button id="side">Profilo</button><button id="back">Retro</button><button id="face">Volto</button></div><small id="version"></small><p id="description"></p><div id="links"></div></dialog>
 <dialog id="demo" style="width:min(96vw,1100px);padding:8px"><button id="leave">← Torna al DAM</button><iframe title="Prova del cast" style="width:100%;height:78dvh;border:0"></iframe></dialog>
@@ -26,6 +26,7 @@ const data=[
 ['Ufologo','Studioso','Gemelli 06','Aria snob, pizzetto folto, papillon e cappello pork pie.','#ead4b9'],
 ['Sceriffo','Contea del Nevada','Gemelli 06','Postura marziale, baffi a manubrio e cappello bianco.','#c7dcd9'],
 ['Fossil Fool','Il preciso','Scout 03 · Approvato','Variante femminile Scout 03F approvata. Polo Gulf, cranio T-Rex, bermuda cachi e artigliate irregolari con sangue rappreso.','#c6dfd9'],
+['Fossil Fool · Scout 03F','La precisa','Scout 03F · Approvata','Variante femminile con caschetto ramato, lentiggini e orecchini dorati.','#ffe0c4'],
 ['HELL','Lo sfigato','HELL 08','Giubba rossa, occhiali tondi e tacchi a spillo.','#f0cabb'],
 ['GASINO','Lo strafottente','Turno 08','Visiera da croupier, papillon lucido, tatuaggi e gomma alla nicotina.','#d5dec6'],
 ['EXXHAUST','L’illuminato','Turno 07','Palpebre quasi chiuse e sorriso serafico.','#e0d5ea']]
@@ -33,7 +34,7 @@ const pages=['f003a5e479108191897ad298065bdf71','2c1d56d325bc8191866803dfa59c914
 const el=id=>document.getElementById(id),modal=document.querySelector('dialog'),cv=document.querySelector('canvas'),category=i=>i<2?1:i<5?2:3
 let current,turn,portrait,drag
 const cards=data.map(([name,role,v,desc,bg],i)=>{
- const b=document.createElement('button');b.className='card';b.innerHTML='<div class="art" style="--bg:'+bg+'"><img alt="" src="'+pics[i]+'"><small>0'+(i+1)+'</small><em>↗</em></div><div class="meta"><b>'+name+'</b><span>'+role+' · '+v+'</span>'+((i===5||i===6)?'<strong class="note">Divisa approvata</strong>':i>5?'<strong class="note">Divisa provvisoria</strong>':'')+'</div>';el('grid').append(b);b.onclick=()=>openCard(i);return b
+ const b=document.createElement('button');b.className='card';b.innerHTML='<div class="art" style="--bg:'+bg+'"><img alt="" src="'+pics[i]+'"><small>'+String(i+1).padStart(2,'0')+'</small><em>↗</em></div><div class="meta"><b>'+name+'</b><span>'+role+' · '+v+'</span>'+((i>=5&&i<=7)?'<strong class="note">Divisa approvata</strong>':i>5?'<strong class="note">Divisa provvisoria</strong>':'')+'</div>';el('grid').append(b);b.onclick=()=>openCard(i);return b
 })
 const filters=document.querySelectorAll('nav button')
 filters.forEach((b,i)=>b.onclick=()=>{filters.forEach(t=>t.setAttribute('aria-pressed',t===b));cards.forEach((c,j)=>c.hidden=i!==0&&category(j)!==i)})
@@ -47,8 +48,8 @@ function openCard(i){
  current=i;turn=.36;portrait=false
  const [name,role,v,desc,bg]=data[i]
  document.querySelector('h2').textContent=name;cv.style.background=bg;el('version').textContent=v+' · '+role
- el('description').textContent=desc+((i===5||i===6)?' Divisa approvata.':i>5?' Personaggio approvato. Divisa da rivedere.':'')
- el('links').innerHTML=(i===5?link('0612e16dff1c8191ac09ba8ad6f932b9','Scout 03 e 03F · Modelli approvati'):link(pages[category(i)-1],i<2?'Cast Studio':'Archivio ZIP'))+(i===0?link('14127fd10f348191b1566034e2bdbbc3','Parker 15B'):i>4?link('561d599c05448191a9eb09097aebaa73','Fist & Fuel'):'')
+ el('description').textContent=desc+((i>=5&&i<=7)?' Divisa approvata.':i>5?' Personaggio approvato. Divisa da rivedere.':'')
+ el('links').innerHTML=(i===5||i===6?link('0612e16dff1c8191ac09ba8ad6f932b9','Scout 03 e 03F · Modelli approvati'):link(pages[category(i)-1],i<2?'Cast Studio':'Archivio ZIP'))+(i===6?'':i===0?link('14127fd10f348191b1566034e2bdbbc3','Parker 15B'):i>4?link('561d599c05448191a9eb09097aebaa73','Fist & Fuel'):'')
  modal.showModal();renderCard()
 }
 el('exit').onclick=()=>modal.close()
@@ -57,4 +58,6 @@ el('face').onclick=()=>{portrait=!portrait;renderCard()}
 cv.onpointerdown=e=>{drag=e.clientX;cv.setPointerCapture(e.pointerId)}
 cv.onpointermove=e=>{if(drag!=null){turn+=(e.clientX-drag)*.016;drag=e.clientX;renderCard()}}
 cv.onlostpointercapture=()=>drag=null
-</script><script>/*APP*/</script></html>
+</script><script>/*APP*/</script><script>
+if(location.hash==='#scout03f')openCard(6)
+</script></html>

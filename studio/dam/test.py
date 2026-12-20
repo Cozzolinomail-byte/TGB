@@ -8,11 +8,11 @@ with sync_playwright() as pw:
  p.set_content(Path("CastDAM.html").read_text())
  assert not errors,errors
  p.screenshot(path='mobile.png',full_page=True)
- for i in range(9):
+ for i in range(10):
   p.evaluate(f'openCard({i});document.getElementById("face").click()')
   p.locator('canvas').screenshot(path=f'f{i}.png')
   p.evaluate('modal.close()')
- for i,count in enumerate([9,2,3,4]):
+ for i,count in enumerate([10,2,3,5]):
   p.locator('nav button').nth(i).click()
   assert p.locator('.card:visible').count()==count
  assert not errors,errors
