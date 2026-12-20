@@ -66,7 +66,8 @@ import { twin } from "./twins.js";
 import { outfit } from "./outfit.js";
 import { dress } from "./roles.js";
 const tabs = [...document.querySelectorAll("section button")];
-let group = !location.hash || location.hash === "#insieme";
+const initialRole = document.documentElement.dataset.role || location.hash;
+let group = !initialRole || initialRole === "#insieme";
 const actors = tabs.slice(0, 3).map((tab, i) => {
   const man = twin();
   if (i) dress(man, i === 2);
@@ -87,7 +88,7 @@ const actors = tabs.slice(0, 3).map((tab, i) => {
 });
 let role = Math.max(
     0,
-    ["#camionista", "#ufologo", "#sceriffo"].indexOf(location.hash),
+    ["#camionista", "#ufologo", "#sceriffo"].indexOf(initialRole),
   ),
   k = actors[role].joints,
   body = actors[role].root;

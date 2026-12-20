@@ -32,3 +32,14 @@ Per verificare la navigazione, servire la sola cartella studio/home via HTTP sul
 Dopo `npm run build`, aprire `studio/dam/CastDAM.html#stazioni` oppure servire `scene/station01/dist` e aprire `/dam.html#stazioni`. Le schede usano tutte la stessa scena di `scene/station01`, con il parametro pianta indicato dalla prima colonna di `studio/dam/stazioni.json`. Esplora avvia Parker, Vista 3D apre la revisione. Nel DAM si cambia variante tornando alle schede.
 
 In `#insegne` il numero di studio seleziona il parametro insegna per HELL. Lo studio 05 è in scena. I quattro SVG approvati restano in `#loghi`. Per rinnovare le miniature, servire la cartella dist sulla porta 3000, eseguire `python viste.py` in studio/dam e ricompilare dalla radice.
+
+### Setup e movimenti nel DAM
+
+Apri una scheda in Personaggi e scegli la prova sotto il modello. Chiudendo la prova torni alla stessa scheda. La compilazione incorpora i laboratori dai sorgenti del progetto. Per verificare gli avvii su schermo mobile, servi `scene/station01/dist` sulla porta 3000 ed esegui `python studio/dam/movimenti.py`.
+
+| Scheda | Sorgenti e limiti |
+| --- | --- |
+| Parker | `personaggi/parker/actor.js` gestisce anche la presa. `gestures.js` è condiviso con la stazione. `world.js` e `main.js` del laboratorio contengono ancora la reazione alla scarpa sporca e il suo innesco. |
+| Consuelo | `personaggi/consuelo/walk.js` e `face.js` alimentano le prove del passo e del ciuffo. Il confronto con Parker è in `studio/cast`. |
+| Camionista, Ufologo, Sceriffo | Respiro, espressioni e posture sono ancora nel ciclo di animazione di `personaggi/gemelli/main.js`. |
+| Commessi | `studio/turno/shift.js` e `hands.js` gestiscono turno e mani. Il confronto in `studio/scout/main.js` include 03F. Il turno usa 03. Le azioni della scena del pub restano in `scene/fist-fuel/main.js`. |

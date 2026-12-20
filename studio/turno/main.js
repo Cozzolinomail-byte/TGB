@@ -40,7 +40,7 @@ const people = clerks(scene),
 import {fitTeam} from "./hands.js";
 const hands = fitTeam(people, parker.joints);
 let detail = location.hash === "#mani";
-let active = detail ? 0 : location.hash === "#gasino" ? 2 : location.hash === "#exx" ? 3 : -1,
+let active = document.documentElement.dataset.role !== undefined ? Number(document.documentElement.dataset.role) : detail ? 0 : location.hash === "#gasino" ? 2 : location.hash === "#exx" ? 3 : -1,
   zoom = location.hash === "#volti",
   angle = 0,
   paused = false,

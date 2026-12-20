@@ -4,6 +4,13 @@ const js=(await build({entryPoints:['main.js'],bundle:true,minify:true,write:fal
 fs.writeFileSync('render.html','<canvas></canvas><script>'+js+'</script>')
 if(fs.existsSync('page.html')){
 const demos=Object.fromEntries(['Fossil','Banco','Gruppo'].map(name=>[name,fs.readFileSync('../'+(name==='Fossil'?'scout':'turno')+'/'+name+'.html').toString('base64')]))
+for (const [id,path] of Object.entries({
+ Parker:'../../personaggi/parker/Parker-004-03',
+ Consuelo:'../../personaggi/consuelo/Consuelo-Passerella04',
+ Gemelli:'../../personaggi/gemelli/Gemelli06',
+ Turno:'../turno/Turno08',
+ Cast:'../cast/Cast-Studio-01'
+})) demos[id]=fs.readFileSync(path+'.html').toString('base64')
 const refs=JSON.parse(fs.readFileSync('riferimenti/catalogo.json'))
 refs.assets=[]; // Legacy pixel-art references are not embedded in the new DAM.
 const data=JSON.parse(fs.readFileSync('cards.json'))

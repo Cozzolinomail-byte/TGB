@@ -6,13 +6,14 @@
 #refs h2{margin:28px 0 10px}#refs p{max-width:76ch;line-height:1.55}#refs .views{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:14px}
 #refs details,#refs article{background:#fffcf6;padding:14px;border:1px solid #dedacc;border-radius:14px;margin:9px 0}#refs details summary{cursor:pointer;font-weight:bold}#refs img{width:100%;border-radius:8px}#refs button{padding:0;border:0;border-radius:0;text-align:left}#refs small{color:#874320}#photo{width:min(96vw,1100px);max-height:92dvh}#photo img{width:100%;display:block;margin:10px 0}
 #refs article:has(button){display:flex;flex-direction:column}#refs article small{margin-top:14px}#refs article h2{margin:8px 0 0}#refs article div{margin-top:auto}#refs article button{padding:10px 14px;border-radius:22px;margin-right:6px;background:#173634;color:white}#refs article button+button{background:#eee9da;color:#173634}
+#motion{background:#eeeadd;border-radius:12px;padding:12px;margin:10px 0}#motion p{line-height:1.4;margin:6px 0 10px}#motion div{display:flex;flex-wrap:wrap;gap:6px}#motion button:first-child{background:#173634;color:white}
 </style>
 <header><div><div><b>TGB</b><span>DAM · Low poly 3D</span></div></div></header>
 <main><div id="areas"><a href="#personaggi">Personaggi</a><a href="#stazioni">Stazioni</a><a href="#insegne">Insegne</a><a href="#loghi">Loghi</a></div><section id="refs" hidden></section><section id="actors"><h1>Personaggi</h1><p>10 modelli · Apri una scheda per ruotare il personaggio o vedere il volto.</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin:15px 0"><button data-demo="Banco">Al bancone</button><button data-demo="Gruppo">Quattro commessi</button><button data-demo="Fossil">Scout 03 e 03F</button></div>
 <nav><button>Tutti · 10</button><button>Principali · 2</button><button>Gemelli · 3</button><button>Commessi · 5</button></nav>
 <div id="grid"></div><footer>Figure adattate alle schede. Le altezze a schermo non sono in scala tra loro.</footer></section></main>
-<dialog><div class="line"><h2></h2><button id="exit">Chiudi ×</button></div><canvas></canvas><div class="controls"><button id="front">Fronte</button><button id="side">Profilo</button><button id="back">Retro</button><button id="face">Volto</button></div><small id="version"></small><p id="description"></p><div id="links"></div></dialog>
+<dialog><div class="line"><h2></h2><button id="exit">Chiudi ×</button></div><canvas></canvas><div class="controls"><button id="front">Fronte</button><button id="side">Profilo</button><button id="back">Retro</button><button id="face">Volto</button></div><section id="motion"><strong>Setup e movimenti</strong><p></p><div></div></section><small id="version"></small><p id="description"></p><div id="links"></div></dialog>
 <dialog id="demo" style="width:min(96vw,1100px);padding:8px"><button id="leave">← Torna al DAM</button><iframe title="Prova del cast" style="width:100%;height:78dvh;border:0"></iframe></dialog>
 <dialog id="photo"><button onclick="this.parentNode.close()">Chiudi ×</button><img alt=""><p></p></dialog>
 <script>
@@ -84,7 +85,43 @@ function renderCard(){
  if(window.draw)window.draw(current,turn,portrait)
 }
 function link(id,title){return '<a target="_blank" href="https://chatgpt.com/space/page_'+id+'">'+title+'</a>'}
+function motionPanel(i){
+ const panel=el('motion'), controls=panel.querySelector('div')
+ controls.replaceChildren()
+ function add(label,id,role=''){
+  const b=document.createElement('button')
+  b.textContent=label
+  b.onclick=()=>{
+   frame.title=data[i][0]+' · '+label
+   const html=new TextDecoder().decode(Uint8Array.from(atob(previews[id]),c=>c.charCodeAt(0)))
+   frame.srcdoc=role?html.replace('<html lang="it"', '<html lang="it" data-role="'+role+'"'):html
+   demo.showModal()
+  }
+  controls.append(b)
+ }
+ const describe=text=>panel.querySelector('p').textContent=text
+ if(i===0){
+  describe('Tocca il terreno per camminare, due volte per correre. Nel laboratorio puoi provare sigaretta, occhiali, presa degli oggetti e pulizia della scarpa.')
+  add('Prova Parker','Parker')
+ }else if(i===1){
+  describe('Confronta il passo fluido e quello deciso. Puoi regolare la velocità e osservare vita e gambe. Nel Cast Studio puoi spostare il ciuffo.')
+  add('Prova il passo','Consuelo')
+ }else if(i<5){
+  describe('Osserva respiro, postura ed espressioni. Usa i pulsanti in basso per cambiare espressione e controllare gli accessori.')
+  add('Prova il personaggio','Gemelli',['#camionista','#ufologo','#sceriffo'][i-2])
+ }else if(i===6){
+  describe('Confronta le due Scout in movimento. Per la 03F sono disponibili i gesti a riposo. Il turno al banco usa la 03.')
+  add('Confronta 03 e 03F','Fossil')
+ }else{
+  describe('Osserva le mani e la presa. Seleziona Banco, Telefono o Pausa fuori. La prova della gomma passa al commesso GASINO.')
+  add('Prova il turno','Turno',String(i===5?0:i-6))
+  if(i===5)add('Confronta 03 e 03F','Fossil')
+ }
+ if(i<2)add('Cast Studio','Cast')
+}
 function openCard(i){
+ motionPanel(i)
+ modal.scrollTop=0
  current=i;turn=.36;portrait=false
  const [name,role,v,desc,bg]=data[i]
  modal.querySelector('h2').textContent=name;cv.style.background=bg;el('version').textContent=v+' · '+role
