@@ -6,7 +6,7 @@
 #refs h2{margin:28px 0 10px}#refs p{max-width:76ch;line-height:1.55}#refs .views{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:14px}
 #refs details,#refs article{background:#fffcf6;padding:14px;border:1px solid #dedacc;border-radius:14px;margin:9px 0}#refs details summary{cursor:pointer;font-weight:bold}#refs img{width:100%;border-radius:8px}#refs button{padding:0;border:0;border-radius:0;text-align:left}#refs small{color:#874320}#photo{width:min(96vw,1100px);max-height:92dvh}#photo img{width:100%;display:block;margin:10px 0}
 </style>
-<header><div><div><b>TGB</b><span>DAM · Low poly 3D</span></div><a href="https://chatgpt.com/space/page_0c9ce445d31c8191ae1ae2dfcf320ed2" target="_blank" rel="noopener" title="Un tuffo nei ricordi">Vecchio DAM · Pixel art</a></div></header>
+<header><div><div><b>TGB</b><span>DAM · Low poly 3D</span></div></div></header>
 <main><div id="areas"><a href="#personaggi">Personaggi</a><a href="#stazioni">Stazioni</a><a href="#loghi">Loghi</a></div><section id="refs" hidden></section><section id="actors"><h1>Personaggi</h1><p>10 modelli · Apri una scheda per ruotare il personaggio o vedere il volto.</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin:15px 0"><button data-demo="Banco">Al bancone</button><button data-demo="Gruppo">Quattro commessi</button><button data-demo="Fossil">Scout 03 e 03F</button></div>
 <nav><button>Tutti · 10</button><button>Principali · 2</button><button>Gemelli · 3</button><button>Commessi · 5</button></nav>
@@ -21,16 +21,7 @@ function area(){
  document.getElementById('actors').hidden=show;host.hidden=!show;
  document.querySelectorAll('#areas a').forEach(a=>a.classList.toggle('selected',a.hash===(show?location.hash:'#personaggi')));
  if(!show)return;
- const view=(id,label)=>{
-  const a=refs.assets.find(a=>a.id===id);
-  return a?.src?'<button data-ref="'+id+'"><img alt="'+label+'" src="'+a.src+'"><b>'+label+' ↗</b><p>'+a.notes.split('Stato: ')[1]+'</p></button>':'<article><b>'+label+'</b><p>Originale da recuperare · '+id+'</p></article>';
- };
- host.innerHTML=stations?'<h1>Stazioni</h1><p>10 viste storiche su 12 · Riferimenti per la modellazione 3D. Tocca una vista per ingrandirla.</p>'+['Fossil Fool','HELL','EXXHAUST','GASINO'].map((name,i)=>'<h2>'+name+'</h2><div class="views">'+['Esterno','Interno','Retro'].map((v,j)=>view('ENV-00'+(i+1)+'ABC'[j],v)).join('')+'</div>'+(i===0?'<p>La v02 di Fossil mostra GASINO per errore. Qui trovi la v01.</p>':'')).join('')+'<h2>Tavole architettoniche</h2><div class="views">'+view('REF-009','Le quattro stazioni')+view('REF-010','EXXHAUST e GASINO')+'</div>':
- '<h1>Loghi</h1><p>BRD-001 · Revisioni approvate. Gli SVG originali sono da recuperare.</p>'+refs.logos.map(([n,v,d])=>'<details open><summary>'+n+' · '+v+'</summary><p>'+d+'</p></details>').join('')+'<h2>Tavola storica · v01</h2>'+view('BRD-001','Bozza precedente alle approvazioni');
- host.querySelectorAll('button[data-ref]').forEach(b=>b.onclick=()=>{
- const a=refs.assets.find(x=>x.id===b.dataset.ref),d=document.getElementById('photo');
- d.querySelector('img').src=a.src;d.querySelector('img').alt=a.title;d.querySelector('p').textContent=a.title+' · '+a.notes;d.showModal();
- });
+ host.innerHTML=stations?'<h1>Stazioni e ambienti 3D</h1><p>Modelli in sviluppo · Sorgenti e anteprime 3D da integrare.</p>':'<h1>Loghi e insegne</h1><p>Revisioni vettoriali approvate · SVG da integrare.</p>'+refs.logos.map(([n,v,d])=>'<details open><summary>'+n+' · '+v+'</summary><p>'+d+'</p></details>').join('');
 }
 addEventListener('hashchange',area);area();
 const previews=/*DEMOS*/,demo=document.getElementById("demo"),frame=demo.querySelector("iframe");
@@ -69,7 +60,7 @@ function link(id,title){return '<a target="_blank" href="https://chatgpt.com/spa
 function openCard(i){
  current=i;turn=.36;portrait=false
  const [name,role,v,desc,bg]=data[i]
- document.querySelector('h2').textContent=name;cv.style.background=bg;el('version').textContent=v+' · '+role
+ modal.querySelector('h2').textContent=name;cv.style.background=bg;el('version').textContent=v+' · '+role
  el('description').textContent=desc+((i>=5&&i<=7)?' Divisa approvata.':i>5?' Personaggio approvato. Divisa da rivedere.':'')
  el('links').innerHTML=(i===5||i===6?link('0612e16dff1c8191ac09ba8ad6f932b9','Scout 03 e 03F · Modelli approvati'):link(pages[category(i)-1],i<2?'Cast Studio':'Archivio ZIP'))+(i===6?'':i===0?link('14127fd10f348191b1566034e2bdbbc3','Parker 15B'):i>4?link('561d599c05448191a9eb09097aebaa73','Fist & Fuel'):'')
  modal.showModal();renderCard()
