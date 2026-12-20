@@ -1,0 +1,16 @@
+{
+  "stazioni": [
+    ["04","Station Master 04","Base comune","Negozio 10 × 8 m, altezza interna 3,40 m. Pensilina compatta di 9 × 12,5 m, alta 5,50 m."],
+    ["fossil","FOSSIL FOOL","Prototipo","Sostegni a Y sulla mezzeria della pensilina e sportello di ritiro accanto al bancone."],
+    ["hell","HELL","Prototipo","Vetrate a specchio a tutta altezza e corsia passante per il lavaggio."],
+    ["gasino","GASino","Prototipo","Vetrate schermate e pensilina a fiche da 12,5 m di diametro su un solo palo centrale."],
+    ["exx","EXXAUST","Prototipo","Pianta speculare, rimessa a sinistra e profilo a farfalla ripreso sul tetto del negozio. Logo in archivio come EXXHAUST."]
+  ],
+  "insegne": [
+    ["1","Corsivo al neon","Studio 01","Scritta inclinata in rosso e rosa."],
+    ["2","Forcone orizzontale","Studio 02","Figura di profilo con la gamba in movimento sopra il forcone."],
+    ["3","Lettere dritte","Studio 03","Scritta rossa e gialla con la figura sul forcone orizzontale."],
+    ["4","Forcone verticale","Studio 04","Tre sagome fisse della gamba si illuminano una alla volta."],
+    ["5","La L diventa forcone","Studio 05 · In scena","L’ultima L prosegue nel forcone verticale con lo stesso tratto rosso e giallo."]
+  ]
+}

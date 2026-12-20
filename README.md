@@ -26,3 +26,9 @@ Da una copia del bundle eseguire `git clone TGB.bundle TGB`. Il [vecchio DAM pix
 La compilazione raccoglie le otto anteprime autonome in un solo HTML. Il menu apre DAM, LAB, Scene, Regia, Build, Documenti e Produzione. Le pagine Space e GitHub richiedono rete e accesso al progetto. Il file è un’istantanea e va ricompilato dopo le modifiche.
 
 Per verificare la navigazione, servire la sola cartella studio/home via HTTP sulla porta 3000 ed eseguire python check.py da quella cartella con Playwright e Chromium.
+
+### DAM low poly · Stazioni e insegne
+
+Dopo `npm run build`, aprire `studio/dam/CastDAM.html#stazioni` oppure servire `scene/station01/dist` e aprire `/dam.html#stazioni`. Le schede usano tutte la stessa scena di `scene/station01`, con il parametro pianta indicato dalla prima colonna di `studio/dam/stazioni.json`. Esplora avvia Parker, Vista 3D apre la revisione. Nel DAM si cambia variante tornando alle schede.
+
+In `#insegne` il numero di studio seleziona il parametro insegna per HELL. Lo studio 05 è in scena. I quattro SVG approvati restano in `#loghi`. Per rinnovare le miniature, servire la cartella dist sulla porta 3000, eseguire `python viste.py` in studio/dam e ricompilare dalla radice.

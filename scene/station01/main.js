@@ -32,11 +32,12 @@ Object.assign(sun.shadow.camera, {
 sun.shadow.camera.updateProjectionMatrix();
 sun.shadow.normalBias = 0.018;
 sun.shadow.bias = -0.0002;
-const query = new URLSearchParams(location.search);
+const query = new URLSearchParams(document.documentElement.dataset.params ?? location.search);
 const selector = $("#layout");
 selector.value = query.get("pianta") || "fossil";
 const layout = selector.value || "01";
 selector.value = layout;
+if (document.documentElement.dataset.params) selector.disabled = true;
 const fill = new T.DirectionalLight(0xffffff, 0.93);
 fill.position.set(6, 1, 2);
 scene.add(fill);
@@ -120,7 +121,7 @@ function resize() {
 }
 onresize = resize;
 resize();
-if (new URLSearchParams(location.search).get("vista") === "pompa") {
+if (query.get("vista") === "pompa") {
   p.set(1.35 * size.sign, 0, size.pumpZ);
   actor.root.rotation.y = -0.45;
   yaw = 0.12;

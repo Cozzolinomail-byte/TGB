@@ -7,5 +7,11 @@ const demos=Object.fromEntries(['Fossil','Banco','Gruppo'].map(name=>[name,fs.re
 const refs=JSON.parse(fs.readFileSync('riferimenti/catalogo.json'))
 refs.assets=[]; // Legacy pixel-art references are not embedded in the new DAM.
 const data=JSON.parse(fs.readFileSync('cards.json'))
-fs.writeFileSync('CastDAM.html',fs.readFileSync('page.html','utf8').replace('/*REFS*/',()=>JSON.stringify(refs)).replace('/*DEMOS*/',()=>JSON.stringify(demos)).replace('/*CARDS*/',()=>JSON.stringify(data)).replace('/*APP*/',()=>js))
+const dist='../../scene/station01/dist/'
+const archive=JSON.parse(fs.readFileSync('stazioni.json'))
+for(const card of Object.values(archive).flat())card.push(fs.readFileSync('viste/'+card[0]+'.webp').toString('base64'))
+const game=fs.readFileSync(dist+'game.js').toString('base64')
+const page=fs.readFileSync(dist+'index.html','utf8').replace('src="game.js"','src="data:text/javascript;base64,'+game+'"')
+fs.writeFileSync('CastDAM.html',fs.readFileSync('page.html','utf8').replace('/*ARCHIVE*/',()=>JSON.stringify(archive)).replace('/*STATION_PAGE*/',Buffer.from(page).toString('base64')).replace('/*REFS*/',()=>JSON.stringify(refs)).replace('/*DEMOS*/',()=>JSON.stringify(demos)).replace('/*CARDS*/',()=>JSON.stringify(data)).replace('/*APP*/',()=>js))
+fs.copyFileSync('CastDAM.html',dist+'dam.html')
 }

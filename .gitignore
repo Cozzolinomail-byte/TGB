@@ -5,3 +5,4 @@ node_modules/
 *.png
 *.webp
 .env*
+!/studio/dam/viste/*.webp
