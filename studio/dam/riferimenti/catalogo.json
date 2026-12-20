@@ -1,0 +1,125 @@
+{
+  "space": "page_0c9ce445d31c8191ae1ae2dfcf320ed2",
+  "assets": [
+    {
+      "i": 57,
+      "id": "ENV-001A",
+      "title": "ENV-001A Fossil Fool esterno",
+      "notes": "Categoria: Architetture. Versione: v01. Stato: Riferimento; Route 69 e ritratto da correggere.",
+      "sha": "c0cd30d7689cdb3a2c4817942db4c0aa2c2bb5303f1c6969b4b369259bd2b8fe"
+    },
+    {
+      "i": 60,
+      "id": "ENV-001B",
+      "title": "ENV-001B Fossil Fool interno",
+      "notes": "Categoria: Architetture. Versione: v01. Stato: Riferimento master; aggiungere camping e pentola.",
+      "sha": "3d40bb5c7e85708855e66a43912a69faf52f68b520b224588bec6ce4f3ac2858"
+    },
+    {
+      "i": 63,
+      "id": "ENV-001C",
+      "title": "ENV-001C Fossil Fool retro",
+      "notes": "Categoria: Architetture. Versione: v01. Stato: Riferimento master per scomposizione.",
+      "sha": "55e5e1bf5d47cf240dc81f525ec9a674ca3067a713421063ff2b64e77e550e8c"
+    },
+    {
+      "i": 66,
+      "id": "ENV-002A",
+      "title": "ENV-002A HELL esterno",
+      "notes": "Categoria: Architetture. Versione: v01. Stato: Riferimento di lavoro.",
+      "sha": "4aecce21ce671a3a328af5ff4db57c2e9ca63edacb0845a6ea26dfb3f464ba80"
+    },
+    {
+      "i": 82,
+      "id": "ENV-002B",
+      "title": "ENV-002B HELL interno",
+      "notes": "Categoria: Architetture. Versione: v01. Stato: Riferimento di lavoro; verificare coerenza con master.",
+      "sha": "d36f01df82c095732a0d1bf29f3b1da3cd332c97d2c17d97545cfbf900f1d937"
+    },
+    {
+      "i": 85,
+      "id": "ENV-002C",
+      "title": "ENV-002C HELL retro",
+      "notes": "Categoria: Architetture. Versione: v01. Stato: Riferimento di lavoro; ripristinare oggetti del master.",
+      "sha": "002a5673523506f7f5e9872fcc352c6841f7ccc48c6898c571098a13dbb820d6"
+    },
+    {
+      "i": 69,
+      "id": "ENV-003A",
+      "title": "ENV-003A EXXHAUST esterno",
+      "notes": "Categoria: Architetture. Versione: v01. Stato: Concept approvato; slogan da verificare.",
+      "sha": "b690eaddcc11a29f99dfa9422e123fd8fe71803a263a80b064f485c5fd9547df"
+    },
+    {
+      "i": 72,
+      "id": "ENV-004A",
+      "title": "ENV-004A GASINO esterno",
+      "notes": "Categoria: Architetture. Versione: v01. Stato: Concept approvato.",
+      "sha": "956f590d40b592a88029c25b6c1a7ed6a4728f153bbbf53926984a2f19579dbd"
+    },
+    {
+      "i": 88,
+      "id": "ENV-004B",
+      "title": "ENV-004B GASINO interno",
+      "notes": "Categoria: Architetture. Versione: v01. Stato: Riferimento di lavoro; minimarket, massimo una slot.",
+      "sha": "29ba9d79e7f1bc013584b4de0afba4d4f950fe423de8d9daf4cd34e36a2cb784"
+    },
+    {
+      "i": 91,
+      "id": "ENV-004C",
+      "title": "ENV-004C GASINO retro",
+      "notes": "Categoria: Architetture. Versione: v01. Stato: Riferimento di lavoro; riallineare al master.",
+      "sha": "8a92b0622d122255c2cb3f46632d8e0bd89e4530b578d452b95e0518cb29f4dd"
+    },
+    {
+      "i": 124,
+      "id": "REF-009",
+      "title": "REF-009 — Studio architettonico delle quattro stazioni",
+      "notes": "Categoria: Direzione artistica. Versione: v01. Stato: Riferimento architettonico approvato per archiviazione 27/11/2026; prospetti frontali, laterali e posteriori di HELL, GASINO, EXXHAUST e Fossil Fool. Non sostituisce le scene di gioco.",
+      "sha": "99be9e4cfda0c840834ef6f9d3f3e1368edf06b56b688bd7aceea9e06359f3b1"
+    },
+    {
+      "i": 127,
+      "id": "REF-010",
+      "title": "REF-010 — Studio architettonico EXXHAUST e GASINO",
+      "notes": "Categoria: Direzione artistica. Versione: v01. Stato: Riferimento architettonico approvato per archiviazione 27/11/2026; prospetti, palette e ingombri indicativi. Il retro EXXHAUST qui raffigurato non sostituisce ENV-003C.",
+      "sha": "101801717d4400dbd9f892d4748475e14be733d2dda74ecac9cef89de1a87ab3"
+    },
+    {
+      "i": 94,
+      "id": "BRD-001",
+      "title": "BRD-001 Loghi quattro stazioni",
+      "notes": "Categoria: Branding. Versione: v01. Stato: Tavola di lavoro; loghi definitivi da approvare.",
+      "sha": "8b03ea5d292657d498c4326ada0dbcc2e734cc5d713df62579b99aa8c447b627"
+    },
+    {
+      "i": 97,
+      "id": "ENV-001A-V02",
+      "title": "ENV-001A-V02 Fossil Fool esterno senza ritratto",
+      "notes": "Categoria: Architetture. Versione: v02. Stato: Variante di riferimento; Route 66 da sostituire con 69.",
+      "sha": "d355139e08129ee5bdf8d85c13259636021f31e6bf589524adbd04cbd5e480bd"
+    }
+  ],
+  "logos": [
+    [
+      "GASINO",
+      "v04",
+      "Sei fiches, GAS rosso #b32932, INO verde #21654f, avorio #fff3d8, 32 tacche radiali per fiche."
+    ],
+    [
+      "FOSSIL FOOL",
+      "v10 B",
+      "Badge circolare, cranio T-Rex, palette Gulf #85c9e6 / #f47b20 / #fff8e9, targhetta inclinata −17°."
+    ],
+    [
+      "EXXHAUST",
+      "v13 Acid Power",
+      "Doppia X intrecciata, verde #91d600, lilla #b16aef, fiore, slogan PEACE, LOVE & GASOLINE."
+    ],
+    [
+      "HELL",
+      "v10 Triple Neon Circuit",
+      "Versione finale indicata nella conversazione; recuperare il sorgente esatto, non sostituirlo con una revisione precedente."
+    ]
+  ]
+}

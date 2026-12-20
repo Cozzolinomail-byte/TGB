@@ -16,3 +16,14 @@ with sync_playwright() as pw:
   p.locator('nav button').nth(i).click()
   assert p.locator('.card:visible').count()==count
  assert not errors,errors
+ p.locator('#areas a[href="#stazioni"]').click()
+ assert p.locator('#refs img').count()==12
+ assert p.locator('#refs article').count()==2
+ p.wait_for_function('Array.from(document.querySelectorAll("#refs img")).every(x=>x.naturalWidth>0)')
+ p.locator('[data-ref="ENV-001A"]').click()
+ p.locator('#photo button').click()
+ p.locator('#areas a[href="#loghi"]').click()
+ assert p.locator('#refs details').count()==4
+ assert p.locator('#refs img').count()==1
+ assert p.evaluate('document.body.scrollWidth')<=390
+ assert not errors,errors

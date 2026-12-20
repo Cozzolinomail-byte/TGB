@@ -2,15 +2,37 @@
 <style>
 *{box-sizing:border-box}body{margin:0;color:#242321;background:#f9f6ec;font:15px Arial,sans-serif}main,header>div{max-width:1210px;margin:auto;padding:0 4vw}header{background:#1b302e;color:#fff4db}header>div,nav,.line,.controls{display:flex;align-items:center;justify-content:space-between;gap:8px}header>div{height:60px}a{color:inherit;text-underline-offset:4px}header b{font:italic 1000 23px Arial;letter-spacing:-1px;color:#ffaf63}header span,small,em{font:700 11px monospace;letter-spacing:1px;text-transform:uppercase}header span{margin-left:14px}header a{font-size:13px}h1{font:bold clamp(38px,6vw,74px)/1 Georgia;margin:30px 0 8px;letter-spacing:-.05em}p{line-height:1.45;margin:6px 0 16px}nav{justify-content:flex-start;flex-wrap:wrap;margin:20px 0}button{font:inherit;cursor:pointer;color:inherit;background:transparent;border:1px solid #c8c3b4;padding:9px 16px;border-radius:30px}button:hover,button[aria-pressed=true]{background:#1b302e;color:#fff;border-color:#1b302e}#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 15px;padding-bottom:38px}.card{border:0;border-radius:12px;padding:0;text-align:left;background:#fffdf6;overflow:hidden;box-shadow:0 1px 3px #241b1121}.art{position:relative;background:var(--bg);height:clamp(224px,25vw,335px);display:flex;justify-content:center;overflow:hidden}.art img{height:100%;transition:transform .28s}.card:hover img{transform:scale(1.05)}.art small,.art em{position:absolute;top:12px;color:#263330;left:12px}.art em{left:auto;right:11px;font-size:15px}.meta{padding:14px}.meta b{display:block;font: bold 23px Georgia}.meta span{font-size:13px}.note{font-size:12px;display:block;margin-top:8px;color:#995023}.card:hover .note{color:#ffd4a7}dialog{border:none;border-radius:16px;background:#fffaf0;color:inherit;width:min(94vw,560px);padding:16px;max-height:96dvh}dialog::backdrop{background:#0d2224aa}h2{font: bold 28px Georgia;margin:0}canvas{display:block;width:100%;height:min(50dvh,520px);border-radius:8px;object-fit:contain;touch-action:none;cursor:grab}dialog .controls{justify-content:center;margin:10px 0;flex-wrap:wrap}dialog button{padding:8px 11px;font-size:14px}dialog a{display:inline-block;margin:8px 16px 5px 0;font-weight:bold;color:#235451}#description{font-size:14px;margin:8px 0}footer{padding:0 0 32px;font-size:13px}.line{margin-bottom:10px}
 @media(max-width:680px){#grid{grid-template-columns:repeat(2,1fr);gap:14px 8px}.art{height:53vw}.meta{padding:10px}.meta b{font-size:18px}.meta span{font-size:12px}nav{gap:4px}nav button{font-size:12px;padding:8px}header span{font-size:9px;margin-left:8px}.art small{font-size:9px;left:6px;top:7px}.art em{right:7px;top:5px}.note{font-size:11px}p{font-size:14px}}
+#areas{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0}#areas a{padding:10px 13px;border-radius:22px;border:1px solid #bcbbae;color:#173634;font-size:14px;text-decoration:none}#areas a.selected{color:white;background:#193a35}
+#refs h2{margin:28px 0 10px}#refs p{max-width:76ch;line-height:1.55}#refs .views{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:14px}
+#refs details,#refs article{background:#fffcf6;padding:14px;border:1px solid #dedacc;border-radius:14px;margin:9px 0}#refs details summary{cursor:pointer;font-weight:bold}#refs img{width:100%;border-radius:8px}#refs button{padding:0;border:0;border-radius:0;text-align:left}#refs small{color:#874320}#photo{width:min(96vw,1100px);max-height:92dvh}#photo img{width:100%;display:block;margin:10px 0}
 </style>
 <header><div><div><b>TGB</b><span>DAM · Low poly 3D</span></div><a href="https://chatgpt.com/space/page_0c9ce445d31c8191ae1ae2dfcf320ed2" target="_blank" rel="noopener" title="Un tuffo nei ricordi">Vecchio DAM · Pixel art</a></div></header>
-<main><h1>Personaggi</h1><p>10 modelli · Apri una scheda per ruotare il personaggio o vedere il volto.</p>
+<main><div id="areas"><a href="#personaggi">Personaggi</a><a href="#stazioni">Stazioni</a><a href="#loghi">Loghi</a></div><section id="refs" hidden></section><section id="actors"><h1>Personaggi</h1><p>10 modelli · Apri una scheda per ruotare il personaggio o vedere il volto.</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin:15px 0"><button data-demo="Banco">Al bancone</button><button data-demo="Gruppo">Quattro commessi</button><button data-demo="Fossil">Scout 03 e 03F</button></div>
 <nav><button>Tutti · 10</button><button>Principali · 2</button><button>Gemelli · 3</button><button>Commessi · 5</button></nav>
-<div id="grid"></div><footer>Figure adattate alle schede. Le altezze a schermo non sono in scala tra loro.</footer></main>
+<div id="grid"></div><footer>Figure adattate alle schede. Le altezze a schermo non sono in scala tra loro.</footer></section></main>
 <dialog><div class="line"><h2></h2><button id="exit">Chiudi ×</button></div><canvas></canvas><div class="controls"><button id="front">Fronte</button><button id="side">Profilo</button><button id="back">Retro</button><button id="face">Volto</button></div><small id="version"></small><p id="description"></p><div id="links"></div></dialog>
 <dialog id="demo" style="width:min(96vw,1100px);padding:8px"><button id="leave">← Torna al DAM</button><iframe title="Prova del cast" style="width:100%;height:78dvh;border:0"></iframe></dialog>
+<dialog id="photo"><button onclick="this.parentNode.close()">Chiudi ×</button><img alt=""><p></p></dialog>
 <script>
+const refs=/*REFS*/;
+function area(){
+ const k=location.hash.slice(1),host=document.getElementById('refs'),stations=k==='stazioni',show=stations||k==='loghi';
+ document.getElementById('actors').hidden=show;host.hidden=!show;
+ document.querySelectorAll('#areas a').forEach(a=>a.classList.toggle('selected',a.hash===(show?location.hash:'#personaggi')));
+ if(!show)return;
+ const view=(id,label)=>{
+  const a=refs.assets.find(a=>a.id===id);
+  return a?.src?'<button data-ref="'+id+'"><img alt="'+label+'" src="'+a.src+'"><b>'+label+' ↗</b><p>'+a.notes.split('Stato: ')[1]+'</p></button>':'<article><b>'+label+'</b><p>Originale da recuperare · '+id+'</p></article>';
+ };
+ host.innerHTML=stations?'<h1>Stazioni</h1><p>10 viste storiche su 12 · Riferimenti per la modellazione 3D. Tocca una vista per ingrandirla.</p>'+['Fossil Fool','HELL','EXXHAUST','GASINO'].map((name,i)=>'<h2>'+name+'</h2><div class="views">'+['Esterno','Interno','Retro'].map((v,j)=>view('ENV-00'+(i+1)+'ABC'[j],v)).join('')+'</div>'+(i===0?'<p>La v02 di Fossil mostra GASINO per errore. Qui trovi la v01.</p>':'')).join('')+'<h2>Tavole architettoniche</h2><div class="views">'+view('REF-009','Le quattro stazioni')+view('REF-010','EXXHAUST e GASINO')+'</div>':
+ '<h1>Loghi</h1><p>BRD-001 · Revisioni approvate. Gli SVG originali sono da recuperare.</p>'+refs.logos.map(([n,v,d])=>'<details open><summary>'+n+' · '+v+'</summary><p>'+d+'</p></details>').join('')+'<h2>Tavola storica · v01</h2>'+view('BRD-001','Bozza precedente alle approvazioni');
+ host.querySelectorAll('button[data-ref]').forEach(b=>b.onclick=()=>{
+ const a=refs.assets.find(x=>x.id===b.dataset.ref),d=document.getElementById('photo');
+ d.querySelector('img').src=a.src;d.querySelector('img').alt=a.title;d.querySelector('p').textContent=a.title+' · '+a.notes;d.showModal();
+ });
+}
+addEventListener('hashchange',area);area();
 const previews=/*DEMOS*/,demo=document.getElementById("demo"),frame=demo.querySelector("iframe");
 for(const button of document.querySelectorAll("[data-demo]")) button.onclick=()=>{
   demo.showModal();
