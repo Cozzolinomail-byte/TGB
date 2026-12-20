@@ -11,3 +11,7 @@ Prima di creare o modificare una scena, verifica nel DAM e nei sorgenti quali as
 Per Parker il riferimento attuale è Prove 03 in `personaggi/parker`. Controlla anche main.js, navigation.js e world.js oltre ad actor.js. Preserva modello, animazioni, gesti spontanei, tocco per camminare, doppio tocco per correre, percorsi, telecamera e interazioni applicabili. Per esempio, la presa degli oggetti e la reazione alla cacca (`wipe`) devono essere riutilizzabili quando è presente il relativo oggetto. Evita di aggiungere oggetti di prova agli ambienti che non li richiedono.
 
 Prima della consegna confronta i comportamenti con la prova di riferimento, verifica le modifiche sia nel laboratorio sia nelle scene interessate e segnala eventuali capacità mancanti o non verificate. Esegui questi controlli senza aspettare un promemoria dell’utente.
+
+## FOSSIL FOOL · Scout 03 e Scout 03F
+
+Quando una scena richiede un comportamento che manca a Scout 03F (commessa), recuperalo da Scout 03 (commesso) senza attendere un promemoria. Per turno e prese consulta `studio/turno/shift.js` e `studio/turno/hands.js`. Riusa la stessa logica e adatta a 03F solo ciò che serve per postura, proporzioni e contatto con gli oggetti. Conserva entrambi i modelli e i gesti specifici di ciascuno. Verifica il comportamento su entrambi e aggiorna la scheda DAM di 03F dopo il collaudo.
