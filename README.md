@@ -14,7 +14,7 @@ Con Node.js 22 o 24 eseguire `npm ci` e `npm run build` dalla radice. Aprire `st
 - studio/hell · HELL 08 e gag della catena
 - prove/parker15b · esperimento separato su seduta e raccolta
 - studio/cast · Cast Studio 01
-- studio/dam · Galleria dei nove personaggi
+- studio/dam · Galleria di dieci modelli, incluse entrambe le versioni di Fossil
 - scene/fist-fuel · Fighting Pub 01
 
 Le miniature del DAM sono istantanee. Dopo modifiche ai modelli, compilare, eseguire `python render.py` in studio/dam e ricompilare dalla radice. Per il controllo di avvio delle otto anteprime usare `python verifica.py` dalla radice. Gli script Python richiedono Playwright e Chromium in /usr/bin/chromium.
