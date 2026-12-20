@@ -129,7 +129,8 @@ const door = box(green, 0.5, 1, 0, 1, 2, 0.1, hinge),
   knob = box(gold, 0.84, 1, 0.11, 0.14, 0.08, 0.13, hinge);
 box(ink, 1.44, 1, -3.55, 0.1, 2.1, 0.16);
 block(1.98, -3.55, 1, 0.14);
-const stock = inventory(),
+const objectId = document.documentElement.dataset.object;
+const stock = objectId ? {total:10,lit:true,items:[]} : inventory(),
   items = stock.items;
 for (const id of items)
   if (objects[id] && /^[A-D]$/.test(id)) objects[id].visible = false;
@@ -144,6 +145,7 @@ function notify(msg, ms = 2000) {
 let previousSave = "",
   volatile = false;
 function save() {
+  if (objectId) return;
   const s = actor.getState();
   if (s.state === "preparing" && !s.remaining) return;
   const data = JSON.stringify({
@@ -398,6 +400,7 @@ function frame(dt) {
   if (path.length && !actor.getState().moving) next();
   save();
   const status = actor.getState();
+  if (objectId && status.action) document.documentElement.dataset.action = status.action;
   exitCar.hidden = status.seat !== "car" || !!status.action;
   if (
     status.moving &&
@@ -487,7 +490,22 @@ function tick(now) {
   old = now;
   requestAnimationFrame(tick);
 }
-tick(old);
+import { inspectObject } from "./object-view.js";
+if (objectId && document.documentElement.hasAttribute("data-model")) {
+  inspectObject(scene, renderer, objectId);
+} else {
+  tick(old);
+  if (objectId) {
+    const target = objectId === "dock0" ? docks[0] : targets[objectId];
+    actor.root.position.copy(target.approach);
+    actor.root.rotation.y = target.yaw;
+    yaw = target.view ?? target.yaw + 1.15;
+    pitch = .24;
+    zoom = objectId === "car" ? 4.7 : 3.85;
+    goal = target;
+    actor.interact(target);
+  }
+}
 if (typeof CHECK !== "undefined" && CHECK) {
   window.lab = {
     advance() {

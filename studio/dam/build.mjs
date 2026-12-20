@@ -17,6 +17,8 @@ const data=JSON.parse(fs.readFileSync('cards.json'))
 const dist='../../scene/station01/dist/'
 const archive=JSON.parse(fs.readFileSync('stazioni.json'))
 for(const card of Object.values(archive).flat())card.push(fs.readFileSync('viste/'+card[0]+'.webp').toString('base64'))
+archive.oggetti=JSON.parse(fs.readFileSync("oggetti.json"))
+for(const card of archive.oggetti)card.push(fs.readFileSync("oggetti/"+card[0]+".webp").toString("base64"))
 const game=fs.readFileSync(dist+'game.js').toString('base64')
 const page=fs.readFileSync(dist+'index.html','utf8').replace('src="game.js"','src="data:text/javascript;base64,'+game+'"')
 fs.writeFileSync('CastDAM.html',fs.readFileSync('page.html','utf8').replace('/*ARCHIVE*/',()=>JSON.stringify(archive)).replace('/*STATION_PAGE*/',Buffer.from(page).toString('base64')).replace('/*REFS*/',()=>JSON.stringify(refs)).replace('/*DEMOS*/',()=>JSON.stringify(demos)).replace('/*CARDS*/',()=>JSON.stringify(data)).replace('/*APP*/',()=>js))

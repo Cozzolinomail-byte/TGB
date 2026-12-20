@@ -15,3 +15,7 @@ Prima della consegna confronta i comportamenti con la prova di riferimento, veri
 ## FOSSIL FOOL · Scout 03 e Scout 03F
 
 Quando una scena richiede un comportamento che manca a Scout 03F (commessa), recuperalo da Scout 03 (commesso) senza attendere un promemoria. Per turno e prese consulta `studio/turno/shift.js` e `studio/turno/hands.js`. Riusa la stessa logica e adatta a 03F solo ciò che serve per postura, proporzioni e contatto con gli oggetti. Conserva entrambi i modelli e i gesti specifici di ciascuno. Verifica il comportamento su entrambi e aggiorna la scheda DAM di 03F dopo il collaudo.
+
+## Oggetti e interazioni
+
+Nel DAM mantieni una scheda per ogni oggetto corrente, con modello e prova dell’interazione. Per le nuove interazioni separa la proprietà e la zona di contatto dell’oggetto dalla reazione del personaggio. Il motore rileva il contatto e comunica l’effetto. Per esempio, la cacca sporca la scarpa e Parker decide come controllarla e pulirla. La prova originale di questa interazione è ancora in personaggi/parker/world.js e main.js. Quando occorre in un’altra scena, estrai le parti riutilizzabili e verifica la prova originale.

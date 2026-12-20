@@ -7,9 +7,9 @@
 #refs details,#refs article{background:#fffcf6;padding:14px;border:1px solid #dedacc;border-radius:14px;margin:9px 0}#refs details summary{cursor:pointer;font-weight:bold}#refs img{width:100%;border-radius:8px}#refs button{padding:0;border:0;border-radius:0;text-align:left}#refs small{color:#874320}#photo{width:min(96vw,1100px);max-height:92dvh}#photo img{width:100%;display:block;margin:10px 0}
 #refs article:has(button){display:flex;flex-direction:column}#refs article small{margin-top:14px}#refs article h2{margin:8px 0 0}#refs article div{margin-top:auto}#refs article button{padding:10px 14px;border-radius:22px;margin-right:6px;background:#173634;color:white}#refs article button+button{background:#eee9da;color:#173634}
 #motion{background:#eeeadd;border-radius:12px;padding:12px;margin:10px 0}#motion p{line-height:1.4;margin:6px 0 10px}#motion div{display:flex;flex-wrap:wrap;gap:6px}#motion button:first-child{background:#173634;color:white}
-</style>
+#refs article div{display:flex;flex-wrap:wrap;gap:6px}#refs article div button{margin:0;padding:10px 12px;font-size:14px}</style>
 <header><div><div><b>TGB</b><span>DAM · Low poly 3D</span></div></div></header>
-<main><div id="areas"><a href="#personaggi">Personaggi</a><a href="#stazioni">Stazioni</a><a href="#insegne">Insegne</a><a href="#loghi">Loghi</a></div><section id="refs" hidden></section><section id="actors"><h1>Personaggi</h1><p>10 modelli · Apri una scheda per ruotare il personaggio o vedere il volto.</p>
+<main><div id="areas"><a href="#personaggi">Personaggi</a><a href="#oggetti">Oggetti</a><a href="#stazioni">Stazioni</a><a href="#insegne">Insegne</a><a href="#loghi">Loghi</a></div><section id="refs" hidden></section><section id="actors"><h1>Personaggi</h1><p>10 modelli · Apri una scheda per ruotare il personaggio o vedere il volto.</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin:15px 0"><button data-demo="Banco">Al bancone</button><button data-demo="Gruppo">Quattro commessi</button><button data-demo="Fossil">Scout 03 e 03F</button></div>
 <nav><button>Tutti · 10</button><button>Principali · 2</button><button>Gemelli · 3</button><button>Commessi · 5</button></nav>
 <div id="grid"></div><footer>Figure adattate alle schede. Le altezze a schermo non sono in scala tra loro.</footer></section></main>
@@ -43,11 +43,35 @@ function collection(host,signs){
   host.querySelector('.views').append(card);
  }
 }
+function objectCards(host){
+ host.innerHTML='<h1>Oggetti</h1><p>Laboratorio di Parker · '+archive.oggetti.length+' oggetti in lavorazione. Trascina il modello per ruotarlo o avvia la prova. Ogni prova riparte con un inventario temporaneo.</p><div class="views"></div>';
+ for(const [id,title,kind,action,image] of archive.oggetti){
+  const card=document.createElement('article');
+  card.innerHTML='<img alt=""><small></small><h2></h2><p></p><div></div>';
+  card.querySelector('img').src='data:image/webp;base64,'+image;
+  card.querySelector('small').textContent=kind;
+  card.querySelector('h2').textContent=title;
+  card.querySelector('p').textContent=action;
+  for(const model of [false,true]){
+   const b=document.createElement('button');
+   b.textContent=model?'Ruota in 3D':'Prova con Parker';
+   b.onclick=()=>{
+    frame.title=title+' · '+b.textContent;
+    const lab=new TextDecoder().decode(Uint8Array.from(atob(previews.Parker),c=>c.charCodeAt(0)));
+    frame.srcdoc=lab.replace('<html lang="it"', '<html lang="it" data-object="'+id+'"'+(model?' data-model':''));
+    demo.showModal();
+   };
+   card.querySelector('div').append(b);
+  }
+  host.querySelector('.views').append(card);
+ }
+}
 function area(){
- const k=location.hash.slice(1),host=document.getElementById('refs'),stations=k==='stazioni',show=stations||k==='insegne'||k==='loghi';
+ const k=location.hash.slice(1),host=document.getElementById('refs'),stations=k==='stazioni',show=k==='oggetti'||stations||k==='insegne'||k==='loghi';
  document.getElementById('actors').hidden=show;host.hidden=!show;
  document.querySelectorAll('#areas a').forEach(a=>a.classList.toggle('selected',a.hash===(show?location.hash:'#personaggi')));
  if(!show)return;
+ if(k==='oggetti')return objectCards(host);
  if(stations||k==='insegne')return collection(host,k==='insegne');
  host.innerHTML='<h1>Loghi</h1><p>4 vettoriali approvati · Sorgenti SVG scaricabili.</p><div class="views">'+logoAssets.map(([name,svg])=>{const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);return '<article><small>Approvato</small><h2>'+name+'</h2><img style="background:'+(name.startsWith('HELL')?'#29251e':'#f9f6ec')+';height:220px;object-fit:contain" src="'+url+'" alt="'+name+'"><p><a download="'+name+'.svg" href="'+url+'">Scarica SVG</a></p></article>'}).join('')+'</div>';
 }

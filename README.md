@@ -43,3 +43,9 @@ Apri una scheda in Personaggi e scegli la prova sotto il modello. Chiudendo la p
 | Consuelo | `personaggi/consuelo/walk.js` e `face.js` alimentano le prove del passo e del ciuffo. Il confronto con Parker è in `studio/cast`. |
 | Camionista, Ufologo, Sceriffo | Respiro, espressioni e posture sono ancora nel ciclo di animazione di `personaggi/gemelli/main.js`. |
 | Commessi | `studio/turno/shift.js` e `hands.js` gestiscono turno e mani. Il confronto in `studio/scout/main.js` include 03F. Il turno usa 03. Le azioni della scena del pub restano in `scene/fist-fuel/main.js`. |
+
+### Oggetti nel DAM
+
+In `#oggetti` ogni scheda apre il modello ruotabile o la prova con Parker. Le prove iniziano nel punto d’interazione e usano un inventario temporaneo. Il modello isolato usa le geometrie collegate al bersaglio del laboratorio. I cubi rossi uguali hanno una sola scheda. Le interazioni usano ancora la logica originale di Prove 03.
+
+Il catalogo è in `studio/dam/oggetti.json`. Dopo una modifica ai modelli, compilare Parker, eseguire `python oggetti.py --render` in studio/dam e ricompilare con `npm run build` dalla radice. Per verificare l’avvio delle azioni servire `scene/station01/dist` sulla porta 3000 ed eseguire `python oggetti.py` in studio/dam.

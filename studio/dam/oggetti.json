@@ -1,0 +1,14 @@
+[
+ ["wipe","Cacca","Contatto","Parker la calpesta, controlla la scarpa e pulisce la suola."],
+ ["A","Cubo rosso","Raccolta","Parker si china, afferra il cubo da terra e lo mette in tasca."],
+ ["dock0","Cubo da trasferire","Scambio","Parker prende il cubo. Tocca la seconda base per depositarlo."],
+ ["low","Sgabello","Seduta","Parker si siede a 38 cm da terra."],
+ ["high","Sedia","Seduta","Parker si siede a 51 cm da terra."],
+ ["door","Porta","Apertura","Parker raggiunge la maniglia e muove il battente."],
+ ["cart","Carrello","Spostamento","Parker impugna il carrello e lo sposta. Toccalo di nuovo per invertire il movimento."],
+ ["bin","Cestino","Ricerca","Parker fruga nel cestino e recupera un oggetto."],
+ ["vending","Distributore automatico","Acquisto","Parker preme il pulsante e ritira il pacchetto."],
+ ["car","Automobile","Accesso","Parker sale in auto. Usa il comando di uscita per scendere."],
+ ["wc","WC","Uso","Parker usa il WC e aziona lo scarico."],
+ ["wall","Parete","Appoggio","Parker appoggia le mani alla parete."]
+]

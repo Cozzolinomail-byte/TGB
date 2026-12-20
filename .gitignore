@@ -6,3 +6,4 @@ node_modules/
 *.webp
 .env*
 !/studio/dam/viste/*.webp
+!/studio/dam/oggetti/*.webp
