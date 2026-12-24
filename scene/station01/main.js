@@ -1,3 +1,5 @@
+import { dressHell } from "./hell-skin.js";
+import { mountSkinConfigurator } from "./configurator-ui.js";
 import { forkSign } from "./hell-fork.js";
 import { hellSign } from "./hell-sign.js";
 import { mirrorPanes } from "./identities.js";
@@ -7,6 +9,7 @@ import { planner } from "./navigation.js";
 import * as T from "three";
 import { createParker } from "../../personaggi/parker/actor.js";
 import { master } from "./master.js";
+const safeStore={getItem(k){try{return window.localStorage.getItem(k)}catch{return null}},setItem(k,v){try{window.localStorage.setItem(k,v)}catch{}}};
 const $ = (s) => document.querySelector(s),
   V = T.Vector3,
   scene = new T.Scene(),
@@ -54,6 +57,7 @@ const world = master(scene, { layout }),
   }),
   p = actor.root.position;
 const reflect = layout === "hell" ? mirrorPanes(scene, world) : null;
+const skin=layout==="hell"?dressHell(scene,world,T):null;
 scene.add(actor.root);
 const fused = !["0", "1", "2", "3", "4"].includes(query.get("insegna"));
 const sign =
@@ -254,7 +258,7 @@ canvas.onwheel = (e) => zoom(Math.exp(e.deltaY * 0.001));
 const dialog = $("dialog"),
   input = $("textarea"),
   store = "tgb.station" + layout + ".notes";
-let notes = JSON.parse(localStorage.getItem(store) || "[]"),
+let notes = JSON.parse(safeStore.getItem(store) || "[]"),
   markers = [];
 function refresh() {
   $("#marks").replaceChildren();
@@ -266,7 +270,7 @@ function refresh() {
     $("#marks").append(b);
     return b;
   });
-  localStorage.setItem(store, JSON.stringify(notes));
+  safeStore.setItem(store, JSON.stringify(notes));
 }
 function edit(n) {
   adding = false;
@@ -444,7 +448,7 @@ function pick(e) {
     });
 }
 onkeydown = (e) => {
-  if (!dialog.open) keys[e.code] = 1;
+  if (!dialog.open && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||"")) keys[e.code] = 1;
 };
 onkeyup = (e) => delete keys[e.code];
 onblur = () => {
@@ -628,8 +632,9 @@ function draw() {
   }
   if (!pov) camera.lookAt(center);
   camera.updateMatrixWorld();
+  if(skin)skin.showRoofs(!review||roofs);
   for (let m of world.roofs) {
-    m.visible = !review || roofs;
+    if(!skin)m.visible = !review || roofs;
     m.castShadow = review && roofs;
   }
   if (review)
@@ -702,3 +707,6 @@ if (query.has("test"))
     p,
     face: (a) => (yaw = a),
   };
+
+mountSkinConfigurator(skin);
+$("#fullScreen").onclick=async()=>{try{if(document.fullscreenElement){await document.exitFullscreen()}else if(document.documentElement.requestFullscreen){await document.documentElement.requestFullscreen()}else throw Error("non disponibile")}catch(e){$("#fullScreen").textContent="Espandi il riquadro dall’app";}};

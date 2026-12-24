@@ -292,9 +292,11 @@
       padding: 9px;
       font-size: 12px;
     }
-  </style>
+  #configPanel{position:absolute;z-index:5;right:8px;top:8px;width:min(280px,calc(100% - 16px));max-height:calc(100% - 16px);overflow:auto;background:#fffdf6f5;border:1px solid #c9c1b4;border-radius:12px;padding:12px;box-shadow:0 6px 24px #0002;touch-action:pan-y}#configPanel[hidden]{display:none}#configPanel h3{margin:0 0 8px;font-size:14px}#configPanel label{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;font-size:12px}#configPanel input[type=color]{width:46px;height:29px;border:0;background:transparent}#configPanel input[type=range]{width:100px}#configPanel fieldset{border:0;border-top:1px solid #ddd6ca;padding:6px 0;margin:6px 0 0}#configPanel legend{font-weight:bold;font-size:11px;color:#625b50}#configPanel .actions{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}#configPanel textarea{width:100%;height:100px;font:10px monospace;border:1px solid #ddd;border-radius:5px;padding:6px;resize:vertical;user-select:text}#status{font-size:11px;color:#625b50;min-height:16px}#configPanel input,#configPanel textarea{touch-action:auto}#configPanel output{font-size:11px}
+#configPanel{position:absolute;top:125px;right:12px;max-height:calc(100dvh - 145px);z-index:6}#configPanel[hidden]{display:none}#configPanel button{padding:7px 9px}#configPanel input,#configPanel textarea{touch-action:auto;user-select:text}#configPanel label{font-size:12px}#fullScreen{position:absolute;z-index:4;bottom:42px;right:82px;background:#fff;border-radius:10px}#configToggle{position:absolute;z-index:4;top:145px;right:10px;background:#fff;border-radius:10px}@media(max-width:760px){#configToggle{top:116px}#fullScreen{right:64px;bottom:42px}#configPanel{top:160px;max-height:calc(100dvh - 175px)}}
+</style>
   <header>
-    <b>THE GREAT BLUFF</b><small>Station Master / 01</small
+    <b>THE GREAT BLUFF</b><small>Station Master / 04 · originale</small
     ><select id="layout" aria-label="Dimensioni della stazione">
       <optgroup label="Distributori">
         <option value="fossil">FOSSIL FOOL</option>
@@ -347,5 +349,5 @@
       ><button class="on">Salva</button>
     </form>
   </dialog>
-  <script src="game.js"></script>
+<aside id="configPanel" hidden><h3>Vestizione HELL'S <button id="closeConfig" style="float:right;padding:2px 9px" aria-label="Chiudi">×</button></h3><label>Pensilina<input type="color" data-key="canopy" aria-label="Pensilina"></label><label>Muri<input type="color" data-key="walls" aria-label="Muri"></label><label>Pilastri<input type="color" data-key="columns" aria-label="Pilastri"></label><label>Infissi<input type="color" data-key="frames" aria-label="Infissi"></label><label>Logo<input type="color" data-key="logo" aria-label="Logo"></label><fieldset><legend>Loghi</legend><label>Visibili <input type="checkbox" data-key="logosVisible"></label><label>Scala <output id="logoPct"></output><input type="range" min="50" max="130" step="5" data-key="logoScale"></label></fieldset><fieldset><legend>Vetrofanie Hot Rod</legend><label>Esterno<input type="color" data-key="flames.outer" aria-label="Esterno"></label><label>Interno<input type="color" data-key="flames.inner" aria-label="Interno"></label><label>Visibili <input type="checkbox" data-key="flames.visible"></label><label>Altezza <output id="flamePct"></output><input type="range" min="5" max="60" step="5" data-key="flames.height"></label></fieldset><div class="actions"><button id="swap">Inverti fiamme</button><button id="default">Ripristina</button></div><fieldset><legend>Preset JSON</legend><div class="actions"><button id="saveLocal">Salva locale</button><button id="loadLocal">Carica locale</button><button id="copyJSON">Copia JSON</button><button id="importJSON">Applica JSON</button></div><textarea id="preset" aria-label="Configurazione JSON"></textarea><div id="status" role="status"></div></fieldset></aside><button id="configToggle" aria-expanded="false">Configura</button><button id="fullScreen">Schermo intero</button><script src="game.js"></script>
 </html>
