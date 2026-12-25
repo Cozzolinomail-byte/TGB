@@ -194,6 +194,7 @@ export function forks(box, z, height) {
 // Planar reflection only on the outward face. The glass behind it stays transparent.
 export function mirrorPanes(scene, world) {
   const panes = [];
+  let interacting=false;
   for (const m of world.parts) {
     if (m.userData.kind !== "glass" || m.name.includes("scaldavivande"))
       continue;
@@ -210,14 +211,21 @@ export function mirrorPanes(scene, world) {
     );
     plane.rotation.y = side ? (Math.sign(m.position.x) * Math.PI) / 2 : 0;
     const render = plane.onBeforeRender;
-    plane.onBeforeRender = function (renderer, scene, camera, ...args) {
-      if (camera.isOrthographicCamera || renderer.getRenderTarget()) return;
-      return render.call(this, renderer, scene, camera, ...args);
+    let lastUpdate=-Infinity;
+    plane.onBeforeRender = function(renderer,scene,camera,...args){
+      if(camera.isOrthographicCamera||renderer.getRenderTarget())return;
+      const now=performance.now();
+      // Keep the existing mirror texture while orbiting; refresh at most ~10Hz.
+      // At rest and in exploration use the original full-rate reflection.
+      if(interacting&&now-lastUpdate<100)return;
+      lastUpdate=now;
+      return render.call(this,renderer,scene,camera,...args);
     };
     scene.add(plane);
     panes.push({ m, plane, side });
   }
-  return (camera) => {
+  return (camera, moving=false) => {
+    interacting=moving;
     for (const { m, plane, side } of panes) {
       plane.position.copy(m.position);
       if (side) plane.position.x += Math.sign(m.position.x) * 0.026;

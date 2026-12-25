@@ -246,6 +246,7 @@ if (["alto", "orbita"].includes(query.get("modo"))) {
 }
 ui();
 function zoom(f) {
+  if(review) markReviewInteraction();
   distance = T.MathUtils.clamp(
     distance * f,
     review ? 2 : 2.6,
@@ -254,7 +255,7 @@ function zoom(f) {
 }
 $("#plus").onclick = () => zoom(0.8);
 $("#minus").onclick = () => zoom(1.25);
-canvas.onwheel = (e) => zoom(Math.exp(e.deltaY * 0.001));
+canvas.onwheel = (e) => {e.preventDefault();zoom(Math.exp(T.MathUtils.clamp(e.deltaY,-240,240)*0.001));};
 const dialog = $("dialog"),
   input = $("textarea"),
   store = "tgb.station" + layout + ".notes";
@@ -476,58 +477,82 @@ pad.onlostpointercapture = () => {
   joy = [0, 0];
   $("i").style.transform = "";
 };
-let pointers = new Map(),
-  drag = 0;
+
+let pointers = new Map(), drag = 0;
+let reviewGestureUntil=0, reviewPair=null, pinchMode=null, pendingReviewPinch=false;
+function markReviewInteraction(){reviewGestureUntil=performance.now()+180}
+function pairSnapshot(){
+ const ps=[...pointers.values()];if(ps.length<2)return null;
+ const [a,b]=ps;
+ return {x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,span:Math.max(8,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))};
+}
+function moveReviewCenter(dx,dy){
+ const a=plan?0:yaw,s=(0.8*distance)/Math.max(1,innerHeight);
+ center.x-=s*(dx*Math.cos(a)+dy*Math.sin(a));
+ center.z-=s*(dy*Math.cos(a)-dx*Math.sin(a));
+}
+function flushReviewGesture(){
+ if(!pendingReviewPinch||!review||pointers.size<2)return;
+ pendingReviewPinch=false;
+ const next=pairSnapshot();if(!next)return;
+ if(!reviewPair){reviewPair=next;return}
+ const dx=next.x-reviewPair.x,dy=next.y-reviewPair.y;
+ const translation=Math.hypot(dx,dy),spread=Math.abs(next.span-reviewPair.span);
+ // Classify once from the combined positions, not individual pointer events.
+ // A pinch locks the orbit target; parallel fingers pan instead.
+ if(!pinchMode){
+   if(spread<3&&translation<4)return;
+   pinchMode=spread>=Math.max(3,translation*.9)?"zoom":"pan";
+ }
+ if(pinchMode==="zoom")zoom(T.MathUtils.clamp(reviewPair.span/next.span,.65,1.55));
+ else moveReviewCenter(dx,dy);
+ reviewPair=next;markReviewInteraction();
+}
+function resetReviewPair(){reviewPair=pairSnapshot();pinchMode=null;pendingReviewPinch=false}
 canvas.oncontextmenu = (e) => e.preventDefault();
 canvas.onpointerdown = (e) => {
-  canvas.setPointerCapture(e.pointerId);
-  pointers.set(e.pointerId, e);
-  drag = pointers.size > 1 ? 10 : 0;
+  try{canvas.setPointerCapture(e.pointerId)}catch{}
+  pointers.set(e.pointerId,e);
+  drag=pointers.size>1?10:0;
+  if(review){if(e.cancelable)e.preventDefault();markReviewInteraction();if(pointers.size>=2)resetReviewPair()}
 };
 canvas.onpointermove = (e) => {
-  let prev = pointers.get(e.pointerId);
-  if (!prev) return;
-  let dx = e.clientX - prev.clientX,
-    dy = e.clientY - prev.clientY;
-  drag += Math.hypot(dx, dy);
-  let other = [...pointers.values()].find((x) => x !== prev);
-  if (other) {
-    const len = (q) =>
-      Math.max(
-        1,
-        Math.hypot(q.clientX - other.clientX, q.clientY - other.clientY),
-      );
-    zoom(len(prev) / len(e));
-    dx /= 2;
-    dy /= 2;
-  }
-  if (review && (plan || other || e.buttons === 2 || e.shiftKey)) {
-    const a = plan ? 0 : yaw,
-      s = (0.8 * distance) / innerHeight;
-    center.x -= s * (dx * Math.cos(a) + dy * Math.sin(a));
-    center.z -= s * (dy * Math.cos(a) - dx * Math.sin(a));
-  } else if (!other && !plan) {
-    if (pov) {
-      pan -= dx * 0.007;
-      tilt = T.MathUtils.clamp(tilt + dy * 0.006, -0.95, 1.22);
-    } else {
-      yaw -= dx * 0.007;
-      pitch = T.MathUtils.clamp(pitch + dy * 0.006, review ? -0.5 : 0.09, 1.54);
-    }
-  }
-  pointers.set(e.pointerId, e);
+ let prev=pointers.get(e.pointerId);if(!prev)return;
+ let dx=e.clientX-prev.clientX,dy=e.clientY-prev.clientY;
+ drag+=Math.hypot(dx,dy);
+ let other=[...pointers.values()].find(x=>x!==prev);
+ if(review){
+   if(e.cancelable)e.preventDefault();
+   pointers.set(e.pointerId,e);markReviewInteraction();
+   if(other){pendingReviewPinch=true;return}
+   if(plan||e.buttons===2||e.shiftKey)moveReviewCenter(dx,dy);
+   else {
+     const gain=innerWidth<600?.009:.007;
+     yaw-=dx*gain;
+     pitch=T.MathUtils.clamp(pitch+dy*gain*.85,-.5,1.54);
+   }
+   return;
+ }
+ // Original exploration gestures and actor controls.
+ if(other){
+   const len=q=>Math.max(1,Math.hypot(q.clientX-other.clientX,q.clientY-other.clientY));
+   zoom(len(prev)/len(e));
+ }
+ if(!other&&!plan){
+   if(pov){pan-=dx*.007;tilt=T.MathUtils.clamp(tilt+dy*.006,-.95,1.22)}
+   else {yaw-=dx*.007;pitch=T.MathUtils.clamp(pitch+dy*.006,.09,1.54)}
+ }
+ pointers.set(e.pointerId,e);
 };
 canvas.onpointerup = (e) => {
-  if (
-    (adding || !review) &&
-    pointers.has(e.pointerId) &&
-    e.button === 0 &&
-    drag < 6
-  )
-    pick(e);
-  pointers.delete(e.pointerId);
+ if(review&&pointers.size>=2){flushReviewGesture();drag=Math.max(10,drag)}
+ if((adding||!review)&&pointers.has(e.pointerId)&&e.button===0&&drag<6)pick(e);
+ pointers.delete(e.pointerId);
+ if(review){resetReviewPair();markReviewInteraction()}
 };
-canvas.onpointercancel = (e) => pointers.delete(e.pointerId);
+function cancelPointer(e){pointers.delete(e.pointerId);resetReviewPair()}
+canvas.onpointercancel=cancelPointer;
+canvas.onlostpointercapture=cancelPointer;
 function walk(dt) {
   world.animate(p, dt);
   let x =
@@ -586,6 +611,8 @@ function walk(dt) {
 const follow = followCamera(world.parts);
 const clock = new T.Clock();
 function draw() {
+  flushReviewGesture();
+  const cameraInteracting=review&&(pointers.size>0||performance.now()<reviewGestureUntil);
   let dt = Math.min(0.09, clock.getDelta());
   const elapsed = dt;
   while (dt > 0) {
@@ -688,7 +715,8 @@ function draw() {
   fill.visible = review && roofs;
   sign?.(!review || roofs);
   fork?.(!review || roofs, performance.now() / 1000);
-  reflect?.(camera);
+  reflect?.(camera,cameraInteracting);
+  r.shadowMap.autoUpdate=!cameraInteracting;
   r.render(scene, camera);
   actor.joints.head.visible = true;
 }
@@ -706,6 +734,8 @@ if (query.has("test"))
     actor,
     p,
     face: (a) => (yaw = a),
+    flushReviewGesture,
+    get cameraState(){return {yaw,pitch,distance,center:center.toArray(),review,plan,pinchMode,interactive:review&&(pointers.size>0||performance.now()<reviewGestureUntil)}},
   };
 
 mountSkinConfigurator(skin);
