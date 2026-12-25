@@ -32,8 +32,8 @@ jobs:
           };
           for (const [source, target] of Object.entries(files)) {
             const html = fs.readFileSync(source, 'utf8');
-            if (html.length < 1000 || !/<head(?:\s[^>]*)?>/i.test(html)) throw new Error('Invalid compiled page: ' + source);
-            fs.writeFileSync(target, html.replace(/<head(?:\s[^>]*)?>/i, tag => tag + '\n<meta name="robots" content="noindex,nofollow,noarchive">'));
+            if (html.length < 1000 || !/<html(?:\s[^>]*)?>/i.test(html)) throw new Error('Invalid compiled page: ' + source);
+            fs.writeFileSync(target, html.replace(/<html(?:\s[^>]*)?>/i, tag => tag + '\n<meta name="robots" content="noindex,nofollow,noarchive">'));
             console.log(target, fs.statSync(target).size, 'bytes');
           }
           fs.writeFileSync('_site/.nojekyll', '');
