@@ -4556,6 +4556,8 @@ for (const id of ["fossil", "hell", "gasino", "exx"]) {
     identity: id,
     sign: id === "exx" ? -1 : 1,
     ramp: id === "hell" ? 9.75 : id === "fossil" ? -4.6 : null,
+    // HELL proportional study: keep the other stations on the approved baseline.
+    ...(id === "hell" ? { canopyHeight: 4.95, truckShorten: 3, truckHeight: 3.85 } : {}),
   };
 }
 function dimensions(id) {
@@ -5392,11 +5394,15 @@ function master(
   }
   function truck(z) {
     const name = "Autoarticolato";
+    const shorten = size.truckShorten ?? 0;
+    const targetHeight = size.truckHeight ?? 4.2;
+    // Keep wheels round and the tractor/tank position fixed; shorten the trailer at the rear.
+    const mapY = y => y <= 1.08 ? y : 1.08 + (y - 1.08) * (targetHeight - 1.08) / (4.2 - 1.08);
     function body(x, w, d, h, y) {
-      box(name, x, z, w, d, h, y);
+      box(name, x, z, w, d, mapY(y + h) - mapY(y), mapY(y));
     }
-    body(-6.5, 16.15, 2.59, 2.95, 1.15);
-    body(-5, 18, 1.72, 0.48, 0.68);
+    body(-6.5 + shorten/2, 16.15 - shorten, 2.59, 2.95, 1.15);
+    body(-5 + shorten/2, 18 - shorten, 1.72, 0.48, 0.68);
     body(2.84, 2.44, 2.5, 3.1, 0.86);
     body(4.63, 1.14, 2.45, 1.52, 0.93);
     body(4.53, 0.91, 2.18, 0.97, 2.45);
@@ -5406,8 +5412,8 @@ function master(
     body(7.32, 0.19, 2.5, 0.44, 0.49);
     for (let s of [-1, 1]) {
       box("Serbatoio", 2.95, z + s * 1.03, 1.85, 0.54, 0.6, 0.45);
-      box("Specchio", 5, z + s * 1.41, 0.2, 0.34, 0.5, 2.45);
-      for (let x of [-12.9, -11.65, -0.95, 0.36, 5.85]) {
+      box("Specchio", 5, z + s * 1.41, 0.2, 0.34, mapY(2.95) - mapY(2.45), mapY(2.45));
+      for (let x of [-12.9 + shorten, -11.65 + shorten, -0.95, 0.36, 5.85]) {
         let wheel = box("Ruota", x, z + s * 1.03, 1.08, 0.46, 1.08);
         wheel.geometry = new T.CylinderGeometry(0.5, 0.5, 1, 16).rotateX(
           Math.PI / 2,
