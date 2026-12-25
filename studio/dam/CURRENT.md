@@ -3,7 +3,7 @@ Il DAM attivo mostra una sola versione per asset. Varianti esplicitamente approv
 
 - Insegne approvate: Fossil Fool Rotating Sign 01, GASino Vertical Sign 05, HELL'S Portal Sign v10, EXXHAUST Totem v14.
 - Stazioni: una scheda per ciascuna delle cinque scene Master 04 con proporzioni V03 approvate, sorgenti dal ramo station-preview-integration a32ef1b3. La vestizione e il configuratore HELL'S appartengono alla stessa scena. Le insegne autonome non sono ancora integrate nelle scene.
-- Oggetti: HELL'S Pump 07 GLB, revisione del modello 06: materiali non metallici espliciti, logo e fiamme unlit, tracciati e colori originali della vetrofania Hot Rod senza fondo; eliminati i vecchi pannelli rettangolari. SHA-256 ac663ab0f9277249fcef043711eac8642e4f79b75538a59efdf3d87e8b7c8e87. Solo v07 nel catalogo corrente. Miniatura generata dal visualizzatore Three.js durante la pubblicazione, non da un renderer diverso. In attesa di conferma visiva e integrazione nella stazione.
+- Oggetti: HELL'S Pump 09 GLB: quattro tubi continui con curve cubiche e tangenti raccordate, profilo low-poly a 8 lati; beccucci inseriti nelle sedi concave, materiali corretti e fiamme Hot Rod scontornate. Miniatura generata dallo stesso viewer Three.js. SHA-256 9bd24b452bbe4e1613848f7bb7a48efa1f33e0e099a2203327741f87cea6110c. Solo v09 nel catalogo corrente. In attesa di conferma visiva e integrazione nella stazione.
 - Parker: rig e animazioni originali invariati; limite DPR, ombre e frequenza delle riflessioni adeguati ai dispositivi mobili per ridurre il costo del rendering. Fluidità da verificare su Android.
 - La build pubblicata mostra il commit corrente. Aggiorna forza un nuovo caricamento; Game Studio su Pages apre il DAM come pagina autonoma.
 

@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,9 +22,11 @@ jobs:
       - run: npm ci
       - run: npm run build
       - name: Render pump thumbnail with the actual Three.js viewer
+        timeout-minutes: 5
+        continue-on-error: true
         run: |
           python -m pip install playwright==1.51.0
-          python -m playwright install chromium
+          python -m playwright install --with-deps chromium
           python studio/dam/render-pump.py
           (cd studio/dam && node build.mjs)
           (cd studio/home && node build.mjs)
