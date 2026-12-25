@@ -7,7 +7,6 @@
   <style>
     * {
       box-sizing: border-box;
-      touch-action: none;
       user-select: none;
     }
     body {
@@ -292,9 +291,72 @@
       padding: 9px;
       font-size: 12px;
     }
-  #configPanel{position:absolute;z-index:5;right:8px;top:8px;width:min(280px,calc(100% - 16px));max-height:calc(100% - 16px);overflow:auto;background:#fffdf6f5;border:1px solid #c9c1b4;border-radius:12px;padding:12px;box-shadow:0 6px 24px #0002;touch-action:pan-y}#configPanel[hidden]{display:none}#configPanel h3{margin:0 0 8px;font-size:14px}#configPanel label{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;font-size:12px}#configPanel input[type=color]{width:46px;height:29px;border:0;background:transparent}#configPanel input[type=range]{width:100px}#configPanel fieldset{border:0;border-top:1px solid #ddd6ca;padding:6px 0;margin:6px 0 0}#configPanel legend{font-weight:bold;font-size:11px;color:#625b50}#configPanel .actions{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}#configPanel textarea{width:100%;height:100px;font:10px monospace;border:1px solid #ddd;border-radius:5px;padding:6px;resize:vertical;user-select:text}#status{font-size:11px;color:#625b50;min-height:16px}#configPanel input,#configPanel textarea{touch-action:auto}#configPanel output{font-size:11px}
-#configPanel{position:absolute;top:125px;right:12px;max-height:calc(100dvh - 145px);z-index:6}#configPanel[hidden]{display:none}#configPanel button{padding:7px 9px}#configPanel input,#configPanel textarea{touch-action:auto;user-select:text}#configPanel label{font-size:12px}#fullScreen{position:absolute;z-index:4;bottom:42px;right:82px;background:#fff;border-radius:10px}#configToggle{position:absolute;z-index:4;top:145px;right:10px;background:#fff;border-radius:10px}@media(max-width:760px){#configToggle{top:116px}#fullScreen{right:64px;bottom:42px}#configPanel{top:160px;max-height:calc(100dvh - 175px)}}
-</style>
+
+    /* Touch handling belongs to the interactive 3D surface, not the document. */
+    html,body {touch-action:auto}
+    canvas,#pad,#pad * {touch-action:none}
+    button,select {touch-action:manipulation}
+    #topbar {
+      position:absolute;z-index:4;top:10px;left:12px;right:10px;
+      display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);
+      gap:8px;align-items:start;pointer-events:none;
+    }
+    #topbar header {position:static;min-width:0;pointer-events:none}
+    #topbar header select,#topbar header button {pointer-events:auto}
+    #topbar header b {overflow-wrap:anywhere}
+    #topbar #layout {max-width:100%}
+    #topActions {display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:0;pointer-events:none}
+    #topActions nav,#topActions #tools,#topActions #gestures {
+      position:static;max-width:100%;width:fit-content;
+      flex-wrap:wrap;justify-content:flex-end;pointer-events:auto;
+    }
+    #topActions #gestures {max-height:42dvh;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
+    #topActions nav button,#topActions #tools button {white-space:nowrap}
+    #configToggle {
+      position:static;display:block;margin-top:7px;max-width:100%;
+      background:#fff;border:1px solid #2222;border-radius:10px;
+      padding:10px 12px;box-shadow:0 2px 6px #0001
+    }
+    #configToggle.on {background:#212122;color:#fff}
+    #configPanel {
+      position:absolute;z-index:8;top:8px;right:8px;
+      width:min(304px,calc(100% - 16px));max-height:calc(100% - 16px);
+      display:flex;flex-direction:column;overflow:hidden;
+      background:#fffdf9fa;border:1px solid #c9c1b4;border-radius:14px;
+      box-shadow:0 6px 24px #0003;touch-action:pan-y;
+    }
+    #configPanel[hidden]{display:none}
+    #configPanel h3 {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0;
+      margin:0;padding:8px 12px;font-size:14px;border-bottom:1px solid #e4ded5;background:#fffdf9}
+    #closeConfig {font-size:22px;min-width:40px;min-height:36px;padding:4px 10px!important;background:#f0ede7}
+    #configScroll {min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;
+      -webkit-overflow-scrolling:touch;touch-action:pan-y;padding:6px 12px 14px;scrollbar-width:thin}
+    #configPanel label {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;font-size:12px;min-height:34px}
+    #configPanel input[type=color] {width:48px;height:30px;border:0;background:transparent}
+    #configPanel input[type=range] {width:100px;touch-action:pan-y}
+    #configPanel fieldset {min-width:0;border:0;border-top:1px solid #ddd6ca;padding:6px 0;margin:6px 0 0}
+    #configPanel legend {font-weight:bold;font-size:11px;color:#625b50}
+    #configPanel .actions {display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+    #configPanel button {padding:8px 9px;background:#f0ede7;touch-action:manipulation}
+    #configPanel textarea {width:100%;height:100px;font:10px monospace;border:1px solid #ddd;border-radius:5px;padding:6px;resize:vertical;user-select:text;touch-action:auto}
+    #configPanel output {font-size:11px;font-variant-numeric:tabular-nums}
+    #status {font-size:11px;color:#625b50;min-height:16px}
+    #fullScreen {position:absolute;z-index:4;bottom:42px;right:82px;background:#fff;border-radius:10px}
+    @media (max-width:760px),(max-height:510px) {
+      #topbar {top:8px;left:10px;right:10px;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:8px}
+      #topActions nav button,#topActions #tools button {font-size:11px;padding:8px 9px}
+      #topbar #configToggle {padding:9px 11px;font-size:12px}
+      #fullScreen {right:64px;bottom:42px}
+    }
+    @media (max-width:600px) and (orientation:portrait) {
+      #configPanel {left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:min(56dvh,calc(100% - 16px))}
+    }
+    @media (max-width:350px) {
+      #topbar header b {font-size:13px}
+      #topActions nav button,#topActions #tools button {font-size:10px;padding:7px}
+    }
+ </style>
+  <div id="topbar">
   <header>
     <b>THE GREAT BLUFF</b><small>Station Master / 04 · originale</small
     ><select id="layout" aria-label="Dimensioni della stazione">
@@ -311,7 +373,9 @@
         <option value="04">04 Parker · 10×8 m</option>
       </optgroup>
     </select>
+    <button id="configToggle" aria-expanded="false">Configura</button>
   </header>
+  <div id="topActions">
   <nav>
     <button id="play" class="on">Esplora</button
     ><button id="review">Revisione</button>
@@ -325,6 +389,8 @@
     <div></div>
     <output></output>
   </details>
+  </div>
+  </div>
   <div id="lenses" hidden></div>
   <button id="remove" hidden>Togli occhiali</button>
   <div id="marks"></div>
@@ -349,5 +415,5 @@
       ><button class="on">Salva</button>
     </form>
   </dialog>
-<aside id="configPanel" hidden><h3>Vestizione HELL'S <button id="closeConfig" style="float:right;padding:2px 9px" aria-label="Chiudi">×</button></h3><label>Pensilina<input type="color" data-key="canopy" aria-label="Pensilina"></label><label>Muri<input type="color" data-key="walls" aria-label="Muri"></label><label>Pilastri<input type="color" data-key="columns" aria-label="Pilastri"></label><label>Infissi<input type="color" data-key="frames" aria-label="Infissi"></label><label>Logo<input type="color" data-key="logo" aria-label="Logo"></label><fieldset><legend>Loghi</legend><label>Visibili <input type="checkbox" data-key="logosVisible"></label><label>Scala <output id="logoPct"></output><input type="range" min="50" max="130" step="5" data-key="logoScale"></label></fieldset><fieldset><legend>Vetrofanie Hot Rod</legend><label>Esterno<input type="color" data-key="flames.outer" aria-label="Esterno"></label><label>Interno<input type="color" data-key="flames.inner" aria-label="Interno"></label><label>Visibili <input type="checkbox" data-key="flames.visible"></label><label>Altezza <output id="flamePct"></output><input type="range" min="5" max="60" step="5" data-key="flames.height"></label></fieldset><div class="actions"><button id="swap">Inverti fiamme</button><button id="default">Ripristina</button></div><fieldset><legend>Preset JSON</legend><div class="actions"><button id="saveLocal">Salva locale</button><button id="loadLocal">Carica locale</button><button id="copyJSON">Copia JSON</button><button id="importJSON">Applica JSON</button></div><textarea id="preset" aria-label="Configurazione JSON"></textarea><div id="status" role="status"></div></fieldset></aside><button id="configToggle" aria-expanded="false">Configura</button><button id="fullScreen">Schermo intero</button><script src="game.js"></script>
+<aside id="configPanel" hidden><h3>Vestizione HELL'S <button id="closeConfig" aria-label="Chiudi configuratore">×</button></h3><div id="configScroll" tabindex="0" aria-label="Parametri configuratore"><label>Pensilina<input type="color" data-key="canopy" aria-label="Pensilina"></label><label>Muri<input type="color" data-key="walls" aria-label="Muri"></label><label>Pilastri<input type="color" data-key="columns" aria-label="Pilastri"></label><label>Infissi<input type="color" data-key="frames" aria-label="Infissi"></label><label>Logo<input type="color" data-key="logo" aria-label="Logo"></label><fieldset><legend>Loghi</legend><label>Visibili <input type="checkbox" data-key="logosVisible"></label><label>Scala <output id="logoPct"></output><input type="range" min="50" max="130" step="5" data-key="logoScale"></label></fieldset><fieldset><legend>Vetrofanie Hot Rod</legend><label>Esterno<input type="color" data-key="flames.outer" aria-label="Esterno"></label><label>Interno<input type="color" data-key="flames.inner" aria-label="Interno"></label><label>Visibili <input type="checkbox" data-key="flames.visible"></label><label>Altezza <output id="flamePct"></output><input type="range" min="5" max="60" step="5" data-key="flames.height"></label></fieldset><div class="actions"><button id="swap">Inverti fiamme</button><button id="default">Ripristina</button></div><fieldset><legend>Preset JSON</legend><div class="actions"><button id="saveLocal">Salva locale</button><button id="loadLocal">Carica locale</button><button id="copyJSON">Copia JSON</button><button id="importJSON">Applica JSON</button></div><textarea id="preset" aria-label="Configurazione JSON"></textarea><div id="status" role="status"></div></fieldset></div></aside><button id="fullScreen">Schermo intero</button><script src="game.js"></script>
 </html>
