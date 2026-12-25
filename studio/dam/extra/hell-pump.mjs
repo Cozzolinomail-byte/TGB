@@ -21,7 +21,7 @@ function sync(){document.querySelector('#rotate').textContent=controls.autoRotat
 document.querySelector('#rotate').onclick=()=>{controls.autoRotate=!controls.autoRotate;sync();};
 controls.addEventListener('start',()=>{controls.autoRotate=false;sync()});
 const data=Uint8Array.from(atob(TGB_GLB_BASE64),c=>c.charCodeAt(0));
-new GLTFLoader().parse(data.buffer,'',g=>{scene.add(g.scene);const box=new THREE.Box3().setFromObject(g.scene);box.getCenter(center);radius=box.getSize(new THREE.Vector3()).length()/2;controls.minDistance=radius*1.1;controls.maxDistance=radius*6;view(1,2);sync();renderer.render(scene,camera);status.textContent='HELL Pump 09 · Modello GLB originale · Ruota e zoom con due dita';document.documentElement.dataset.loaded='true';},e=>{status.textContent='Errore caricamento modello: '+e.message;console.error(e);});
+new GLTFLoader().parse(data.buffer,'',g=>{scene.add(g.scene);const box=new THREE.Box3().setFromObject(g.scene);box.getCenter(center);radius=box.getSize(new THREE.Vector3()).length()/2;controls.minDistance=radius*1.1;controls.maxDistance=radius*6;view(1,2);sync();renderer.render(scene,camera);status.textContent='HELL Pump 10 · Modello GLB originale · Ruota e zoom con due dita';document.documentElement.dataset.loaded='true';},e=>{status.textContent='Errore caricamento modello: '+e.message;console.error(e);});
 function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);}
 new ResizeObserver(resize).observe(host);resize();
 renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera)});
