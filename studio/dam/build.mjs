@@ -29,7 +29,7 @@ archive.oggetti=JSON.parse(fs.readFileSync("oggetti.json"))
 for(const card of archive.oggetti)card.push(fs.readFileSync("oggetti/"+card[0]+".webp").toString("base64"))
 const game=fs.readFileSync(dist+'game.js').toString('base64')
 const page=fs.readFileSync(dist+'index.html','utf8').replace('src="game.js"','src="data:text/javascript;base64,'+game+'"')
-const pumpJS=(await build({entryPoints:['extra/hell-pump.mjs'],bundle:true,minify:true,write:false,define:{TGB_GLB_BASE64:JSON.stringify(fs.readFileSync('extra/hell-pump-05.glb').toString('base64'))}})).outputFiles[0].text
+const pumpJS=(await build({entryPoints:['extra/hell-pump.mjs'],bundle:true,minify:true,write:false,define:{TGB_GLB_BASE64:JSON.stringify(fs.readFileSync('extra/hell-pump-06.glb').toString('base64'))}})).outputFiles[0].text
 const pumpPage=fs.readFileSync('extra/hell-pump.page.html','utf8').replace('/*APP*/',()=>pumpJS)
 const currentLogos=[
  ['FOSSIL-FOOL-v12 Cometa','extra/FOSSIL-FOOL-v12.svg'],
@@ -42,8 +42,8 @@ const latest=[
  ['insegne','GASino · Vertical Sign 05','Approvato','Sei fiches con coreografie luminose indipendenti.','gasino-sign.html',1],
  ['insegne',"HELL'S · Portal Sign v10",'Approvato','Portale C04 bifacciale e neon centrale animato.','hell-portal.html',2],
  ['insegne','EXXHAUST · Totem v14','Approvato','Totem ocra, fiori rotanti e scariche localizzate.','exx-totem.html',3],
- ['oggetti',"HELL'S · Distributore 05",'In revisione','Copertura gialla arrotondata, logo HELL rosso con tridente separato e quattro beccucci allineati; grafica ALFA MAIL invariata. In attesa di integrazione nella stazione.','pump',-1]
-].map(([section,title,status,detail,file,logo])=>({section,title,status,detail,html:(file==='pump'?Buffer.from(pumpPage):fs.readFileSync('extra/'+file)).toString('base64'),image:logo<0?'data:image/webp;base64,'+fs.readFileSync('extra/hell-pump-05.webp').toString('base64'):'data:image/svg+xml;base64,'+Buffer.from(currentLogos[logo][1]).toString('base64')}))
+ ['oggetti',"HELL'S · Distributore 06",'In revisione','Testata gialla vivace, HELL'S rosso con tridente alto quanto le lettere, tubi innestati sotto la testata e fiamme al posto di ALFA MAIL. In attesa di integrazione nella stazione.','pump',-1]
+].map(([section,title,status,detail,file,logo])=>({section,title,status,detail,html:(file==='pump'?Buffer.from(pumpPage):fs.readFileSync('extra/'+file)).toString('base64'),image:logo<0?'data:image/webp;base64,'+fs.readFileSync('extra/hell-pump-06.webp').toString('base64'):'data:image/svg+xml;base64,'+Buffer.from(currentLogos[logo][1]).toString('base64')}))
 const version=(process.env.GITHUB_SHA||'locale').slice(0,8)
 fs.writeFileSync('CastDAM.html',fs.readFileSync('page.html','utf8').replace('/*ARCHIVE*/',()=>JSON.stringify(archive)).replace('/*LATEST_ASSETS*/',()=>JSON.stringify(latest)).replace('/*CURRENT_LOGOS*/',()=>JSON.stringify(currentLogos)).replace('/*BUILD_VERSION*/',()=>version).replace('/*STATION_PAGE*/',Buffer.from(page).toString('base64')).replace('/*REFS*/',()=>JSON.stringify(refs)).replace('/*DEMOS*/',()=>JSON.stringify(demos)).replace('/*CARDS*/',()=>JSON.stringify(data)).replace('/*APP*/',()=>js))
 fs.copyFileSync('CastDAM.html',dist+'dam.html')
