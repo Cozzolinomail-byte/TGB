@@ -46,7 +46,7 @@ for (const id of ["fossil", "hell", "gasino", "exx"]) {
     sign: id === "exx" ? -1 : 1,
     ramp: id === "hell" ? 9.75 : id === "fossil" ? -4.6 : null,
     // HELL proportional study: keep the other stations on the approved baseline.
-    ...(id === "hell" ? { canopyHeight: 4.95, truckShorten: 3, truckHeight: 3.85 } : {}),
+    ...(id === "hell" ? { canopyHeight: 4.95, truckShorten: 7, truckHeight: 3.65, truckWidthScale: 0.90 } : {}),
   };
 }
 export function dimensions(id) {

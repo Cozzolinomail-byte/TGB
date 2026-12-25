@@ -454,10 +454,15 @@ export function master(
     const name = "Autoarticolato";
     const shorten = size.truckShorten ?? 0;
     const targetHeight = size.truckHeight ?? 4.2;
+    const widthScale = size.truckWidthScale ?? 1;
+    // Scale transverse positions and widths together so the wheels, tanks and collision boxes stay aligned.
+    function truckBox(label,x,pz,w,d,h,y=0) {
+      return box(label,x,z+(pz-z)*widthScale,w,d*widthScale,h,y);
+    }
     // Keep wheels round and the tractor/tank position fixed; shorten the trailer at the rear.
     const mapY = y => y <= 1.08 ? y : 1.08 + (y - 1.08) * (targetHeight - 1.08) / (4.2 - 1.08);
     function body(x, w, d, h, y) {
-      box(name, x, z, w, d, mapY(y + h) - mapY(y), mapY(y));
+      truckBox(name, x, z, w, d, mapY(y + h) - mapY(y), mapY(y));
     }
     body(-6.5 + shorten/2, 16.15 - shorten, 2.59, 2.95, 1.15);
     body(-5 + shorten/2, 18 - shorten, 1.72, 0.48, 0.68);
@@ -469,14 +474,14 @@ export function master(
     body(6.26, 2.12, 2.09, 1.22, 1);
     body(7.32, 0.19, 2.5, 0.44, 0.49);
     for (let s of [-1, 1]) {
-      box("Serbatoio", 2.95, z + s * 1.03, 1.85, 0.54, 0.6, 0.45);
-      box("Specchio", 5, z + s * 1.41, 0.2, 0.34, mapY(2.95) - mapY(2.45), mapY(2.45));
+      truckBox("Serbatoio", 2.95, z + s * 1.03, 1.85, 0.54, 0.6, 0.45);
+      truckBox("Specchio", 5, z + s * 1.41, 0.2, 0.34, mapY(2.95) - mapY(2.45), mapY(2.45));
       for (let x of [-12.9 + shorten, -11.65 + shorten, -0.95, 0.36, 5.85]) {
-        let wheel = box("Ruota", x, z + s * 1.03, 1.08, 0.46, 1.08);
+        let wheel = truckBox("Ruota", x, z + s * 1.03, 1.08, 0.46, 1.08);
         wheel.geometry = new T.CylinderGeometry(0.5, 0.5, 1, 16).rotateX(
           Math.PI / 2,
         );
-        let hub = box("Mozzo", x, z + s * 1.28, 0.59, 0.08, 0.59, 0.245);
+        let hub = truckBox("Mozzo", x, z + s * 1.28, 0.59, 0.08, 0.59, 0.245);
         hub.geometry = wheel.geometry;
       }
     }
