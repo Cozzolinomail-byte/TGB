@@ -106,7 +106,7 @@ demo.onclose=()=>{frame.removeAttribute('srcdoc');frame.src='about:blank'};
 const pics=/*CARDS*/;
 const data=[
 ['Parker','Protagonista','v14','Completo crema, camicia rossa e occhiali gialli. La prova 15B riguarda la seduta e la raccolta.','#f2d8be'],
-['Consuelo','Salone','Passerella 04','Il ciuffo copre gli occhi. Nel Cast Studio puoi provare il gesto che ne rivela uno.','#edd1d0'],
+['Consuelo','Salone','Passerella 04','Il ciuffo copre gli occhi. Apri Alza il ciuffo per provare direttamente il gesto originale.','#edd1d0'],
 ['Camionista','Boston Green Bags','Gemelli 06','Bonario. Il 34 sulla maglia è un indizio del quiz.','#d7dfca'],
 ['Ufologo','Studioso','Gemelli 06','Aria snob, pizzetto folto, papillon e cappello pork pie.','#ead4b9'],
 ['Sceriffo','Contea del Nevada','Gemelli 06','Postura marziale, baffi a manubrio e cappello bianco.','#c7dcd9'],
@@ -132,13 +132,13 @@ function link(id,title){return '<a target="_blank" href="https://chatgpt.com/spa
 function motionPanel(i){
  const panel=el('motion'), controls=panel.querySelector('div')
  controls.replaceChildren()
- function add(label,id,role=''){
+ function add(label,id,role='',mode=''){
   const b=document.createElement('button')
   b.textContent=label
   b.onclick=()=>{
    frame.title=data[i][0]+' · '+label
    const html=new TextDecoder().decode(Uint8Array.from(atob(previews[id]),c=>c.charCodeAt(0)))
-   frame.srcdoc=role?html.replace('<html lang="it"', '<html lang="it" data-role="'+role+'"'):html
+   frame.srcdoc=mode?html.replace('<html lang="it"','<html lang="it" data-mode="'+mode+'"'):role?html.replace('<html lang="it"', '<html lang="it" data-role="'+role+'"'):html
    demo.showModal()
   }
   controls.append(b)
@@ -148,7 +148,8 @@ function motionPanel(i){
   describe('Tocca il terreno per camminare, due volte per correre. Nel laboratorio puoi provare sigaretta, occhiali, presa degli oggetti e pulizia della scarpa.')
   add('Prova Parker','Parker')
  }else if(i===1){
-  describe('Confronta il passo fluido e quello deciso. Puoi regolare la velocità e osservare vita e gambe. Nel Cast Studio puoi spostare il ciuffo.')
+  describe('Alza il ciuffo per scoprire un solo occhio: la ciocca ricade automaticamente. Prova anche i due passi originali, inquadrature vita e gambe e velocità ridotta.')
+  add('Alza il ciuffo','Consuelo','','ciuffo')
   add('Prova il passo','Consuelo')
  }else if(i<5){
   describe('Osserva respiro, postura ed espressioni. Usa i pulsanti in basso per cambiare espressione e controllare gli accessori.')

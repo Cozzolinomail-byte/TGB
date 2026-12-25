@@ -4,6 +4,7 @@ import { pose } from "../../personaggi/parker/poses.js";
 import { Consuelo } from "../../personaggi/consuelo/consuelo.js";
 import { surface } from "../../personaggi/consuelo/surface.js";
 import { batch } from "../../personaggi/consuelo/batch.js";
+import { partFringe } from "../../personaggi/consuelo/face.js";
 const $ = (id) => document.getElementById(id),
   canvas = document.querySelector("canvas"),
   renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -173,7 +174,8 @@ scoutF.head.rotation.z=-.048
 scoutF.mouth.scale.y=.98
 const models=[...pivots,...actors.map(o=>o.root),team[0].root,scoutF.root,...team.slice(1).map(o=>o.root)]
 renderer.setPixelRatio(1)
-window.draw=(id,turn=.36,face=false)=>{
+window.draw=(id,turn=.36,face=false,fringe=0)=>{
+ partFringe(j,id===1?fringe:0);
  models.forEach((m,i)=>{m.visible=i===id})
  const model=models[id];model.rotation.y=turn
  let height=[2.19,2.4,2.23,2.23,2.23,2.19,2.19,2.19,2.19,2.19][id],y=height*.454

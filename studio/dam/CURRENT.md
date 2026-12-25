@@ -6,3 +6,6 @@ Il DAM attivo mostra una sola versione per asset. Varianti esplicitamente approv
 - Oggetti: HELL'S Pump 04 GLB originale, in revisione, con miniatura render reale e viewer Three.js. SHA-256 verificato: 782f06d82e939faaba8d970d13ec86c8901ae7b76d9f36ab1c3a610e250b8afc. Non sostituisce ancora la pompa di scena.
 - Parker: rig e animazioni originali invariati; limite DPR, ombre e frequenza delle riflessioni adeguati ai dispositivi mobili per ridurre il costo del rendering. Fluidità da verificare su Android.
 - La build pubblicata mostra il commit corrente. Aggiorna forza un nuovo caricamento; Game Studio su Pages apre il DAM come pagina autonoma.
+
+## Consuelo · accesso alle animazioni
+La scheda Consuelo espone Alza il ciuffo e Prova il passo; il primo usa partFringe originale con apertura, un solo occhio visibile e ricaduta. Le camminate Fluida e Decisa restano quelle di walk.js. Il gesto della mano e il soffio non risultano implementati nei sorgenti v23; non attribuirli a versioni approvate.

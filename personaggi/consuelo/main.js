@@ -75,13 +75,18 @@ const buttons = [...document.querySelectorAll("nav button")],
   fps = document.querySelector("#fps");
 floor.visible = false;
 import { runway } from "./walk.js";
+import { partFringe } from "./face.js";
 
+const initialFringe=document.documentElement.dataset.mode==="ciuffo";
+const rest=Object.values(j).filter(o=>o!==root).map(o=>[o,o.position.clone(),o.quaternion.clone()]);
+let faceMode=false,revealAt=-Infinity,fringeAmount=0;
 let selected = 0,
   slow = false,
   cycle = 0;
 buttons.forEach(
   (b, i) =>
     (b.onclick = () => {
+      if(faceMode)setFace(false);
       if (i >= 2) zoom = zoom === i ? 0 : i;
       else selected = i;
     }),
@@ -99,10 +104,10 @@ function compareWalk() {
   runway(root, j, cycle, selected === 1);
   updateSurface();
 }
-let angle = 0.49,
+let angle = initialFringe?0:0.49,
   zoom = false,
   paused = false,
-  x;
+  x, startX, startY;
 const view = document.querySelector("#view"),
   pause = document.querySelector("#pause");
 let index = 0;
@@ -116,10 +121,23 @@ document.querySelector("#zoom").onclick = (e) => {
   e.target.textContent = slow ? "½×" : "1×";
 };
 pause.onclick = () => (paused = !paused);
+const fringeButton=document.querySelector('#fringe'), faceButton=document.querySelector('#faceMode');
+function setFace(active){
+ faceMode=active;revealAt=-Infinity;fringeAmount=0;
+ faceButton.setAttribute('aria-pressed',String(active));faceButton.textContent=active?'Figura intera':'Volto';
+ fringeButton.hidden=!active;partFringe(j,0);
+ if(active){angle=0;for(const [o,v,q] of rest){o.position.copy(v);o.quaternion.copy(q)}j.pelvis.position.y=3.639;updateSurface();}
+}
+function reveal(){if(!faceMode)setFace(true);revealAt=performance.now()}
+faceButton.onclick=()=>setFace(!faceMode);
+fringeButton.onclick=reveal;
+if(initialFringe){setFace(true);reveal();}
+
 canvas.onpointerdown = (e) => {
   canvas.setPointerCapture(e.pointerId);
-  x = e.clientX;
+  x = startX = e.clientX; startY=e.clientY;
 };
+canvas.onpointerup=e=>{if(faceMode&&Math.hypot(e.clientX-startX,e.clientY-startY)<8)reveal()};
 canvas.onpointermove = (e) => {
   if (canvas.hasPointerCapture(e.pointerId)) {
     angle += (e.clientX - x) * 0.014;
@@ -150,7 +168,7 @@ function frame(now) {
     count = 0;
     start = now;
   }
-  if (!paused)
+  if (!paused && !faceMode)
     cycle =
       (cycle +
         (((slow ? 0.5 : 1) * [112, 120][selected]) / 120) *
@@ -158,12 +176,19 @@ function frame(now) {
       1;
   last = now;
   pause.textContent = paused ? "Riprendi" : "Pausa";
-  compareWalk();
+  if(faceMode){
+    const t=(now-revealAt)/1000;
+    const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+    fringeAmount=t<0||t>=2.6?0:t<.48?ease(t/.48):t<1.85?1:1-ease((t-1.85)/.75);
+    partFringe(j,fringeAmount);
+    label.textContent=fringeAmount>.24?'Ciuffo · un occhio visibile':'Volto · tocca il ciuffo';
+    buttons.forEach(b=>b.setAttribute('aria-pressed','false'));
+  }else compareWalk();
   stage.rotation.y = angle;
   const aspect = canvas.clientWidth / canvas.clientHeight,
     H = Math.max(
-      zoom === 3 ? 3.94 : zoom ? 3.6 : 8.65,
-      (zoom ? 3.2 : 4.35) / aspect,
+      faceMode ? 3.05 : zoom === 3 ? 3.94 : zoom ? 3.6 : 8.65,
+      (faceMode ? 2.85 : zoom ? 3.2 : 4.35) / aspect,
     ),
     W = H * aspect;
   Object.assign(camera, {
@@ -173,7 +198,7 @@ function frame(now) {
     bottom: -H / 2,
     far: 45,
   });
-  let y = zoom === 3 ? 1.67 : zoom ? 3.95 : 3.98;
+  let y = faceMode ? root.worldToLocal(j.head.getWorldPosition(new T.Vector3())).y + .24 : zoom === 3 ? 1.67 : zoom ? 3.95 : 3.98;
   camera.position.set(0, y + 2.35, 20);
   camera.lookAt(0, y, 0);
   camera.updateProjectionMatrix();
