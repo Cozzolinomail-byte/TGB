@@ -64,6 +64,7 @@ $('#menu').onclick=()=>document.body.classList.toggle('open')
 $('#shade').onclick=()=>document.body.classList.remove('open')
 let ticket=0
 async function show(k){
+ if(k==='dam'&&location.hostname.endsWith('.github.io')){const u=new URL('dam.html',location.href);u.searchParams.set('refresh',Date.now().toString());location.assign(u.href);return}
  const id=++ticket
  viewer.hidden=false;document.body.style.overflow='hidden';$('#bar b').textContent=apps[k][0]
  try{

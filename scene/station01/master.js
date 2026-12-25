@@ -404,6 +404,54 @@ export function master(
         box("Capitello", x, z, cap, cap, 0.32, canopyHeight - 0.32, "trim");
       }
   }
+
+  // HELL pump V01: original simple geometry, flat brand panels and no added decoration meshes.
+  let hellPumpPaint;
+  function pumpPaint(){
+    if(hellPumpPaint)return hellPumpPaint;
+    const red="#c52323",yellow="#efc500",dark="#424448",cream="#fff3cd";
+    const flat=c=>new T.MeshStandardMaterial({color:c,roughness:.86});
+    const bodyRed=flat(red),capYellow=flat(yellow),base=flat(dark),screen=flat("#171c20"),metal=flat("#aeb0b1");
+    const makeGraphic=(w,h,paint)=>{
+      if(typeof document==="undefined")return bodyRed;
+      const c=document.createElement("canvas");c.width=w;c.height=h;
+      const g=c.getContext("2d");paint(g,w,h);
+      const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=4;
+      return new T.MeshStandardMaterial({map:tx,roughness:.88});
+    };
+    function poly(g,points,color){g.fillStyle=color;g.beginPath();for(let i=0;i<points.length;i++){const p=points[i];if(i)g.lineTo(...p);else g.moveTo(...p)}g.closePath();g.fill()}
+    function label(g,s,x,y,px,color){g.fillStyle=color;g.font="900 "+px+"px Arial,sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(s,x,y)}
+    function lower(auto){return makeGraphic(384,448,(g,w,h)=>{
+      g.fillStyle=red;g.fillRect(0,0,w,h);
+      poly(g,[[0,h],[0,212],[49,134],[42,258],[109,178],[143,266],[213,110],[205,247],[276,171],[297,262],[384,130],[384,h]],yellow);
+      if(auto){
+        g.fillStyle=dark;g.fillRect(24,277,336,147);
+        label(g,"TRY ALPHA MALE!",192,310,30,yellow);
+        label(g,"69 OCTANE",192,351,36,cream);
+        label(g,"PREMIUM FUEL",192,391,21,yellow);
+      }else{
+        g.fillStyle=dark;g.fillRect(32,309,320,104);
+        label(g,"DIESEL",192,361,47,yellow);
+      }
+    })}
+    function upper(auto,satellite){return makeGraphic(512,384,(g,w,h)=>{
+      g.fillStyle=red;g.fillRect(0,0,w,h);
+      g.fillStyle=yellow;g.fillRect(0,0,w,115);
+      label(g,"HELL'S",w/2-24,57,58,red);
+      // A deliberately tiny, flat trident pictogram.
+      g.fillStyle=red;g.fillRect(425,18,12,79);g.fillRect(400,42,62,11);g.fillRect(400,18,10,35);g.fillRect(452,18,10,35);
+      if(satellite){label(g,"DIESEL",w/2,255,57,yellow);return}
+      if(auto){
+        const names=["REGULAR","MACHO","ALPHA MALE"];
+        names.forEach((s,i)=>label(g,s,w/2+(i-1)*142,285,i===2?18:23,cream));
+      }else label(g,"DIESEL",w/2,285,32,cream);
+    })}
+    const autoLower=lower(true),dieselLower=lower(false),autoUpper=upper(true,false),dieselUpper=upper(false,false),satUpper=upper(false,true);
+    const faces=panel=>[bodyRed,bodyRed,capYellow,bodyRed,panel,panel];
+    hellPumpPaint={red:bodyRed,yellow:capYellow,base,screen,metal,autoBody:faces(autoLower),dieselBody:faces(dieselLower),autoHead:faces(autoUpper),dieselHead:faces(dieselUpper),satHead:faces(satUpper)};
+    return hellPumpPaint;
+  }
+
   function pump(
     name,
     z,
@@ -411,16 +459,26 @@ export function master(
   ) {
     const top = satellite ? 1.27 : 1.72;
     const edge = width / 2;
-    box(name, 0, z, width + 0.86, 0.76, 0.12);
-    box(name, 0, z, width - 0.08, 0.44, 0.88, 0.12);
-    box(name, 0, z, width, 0.51, top - 1.06, 1);
-    box(name, 0, z, width + 0.06, 0.55, 0.06, top - 0.06);
+    const hp=layout==="hell"?pumpPaint():null,auto=name==="Bifacciale auto";
+    const plinth=box(name, 0, z, width + 0.86, 0.76, 0.12);
+    const body=box(name, 0, z, width - 0.08, 0.44, 0.88, 0.12);
+    const head=box(name, 0, z, width, 0.51, top - 1.06, 1);
+    const cap=box(name, 0, z, width + 0.06, 0.55, 0.06, top - 0.06);
+    if(hp){plinth.material=hp.base;body.material=auto?hp.autoBody:hp.dieselBody;head.material=auto?hp.autoHead:satellite?hp.satHead:hp.dieselHead;cap.material=hp.yellow;body.userData.pumpSkin="hell-v01";}
     for (const s of faces) {
       if (!satellite) {
-        box(name, 0, z + s * 0.264, width * 0.67, 0.025, 0.23, 1.235);
-        box(name, 0, z + s * 0.28, width * 0.52, 0.06, 0.035, 1.135);
-        for (let i = -1; i <= 1; i++)
-          box(name, i * 0.105, z + s * 0.265, 0.074, 0.03, 0.046, 1.055);
+        const display=box(name, 0, z + s * 0.264, width * 0.67, 0.025, 0.23, 1.235);
+        if(hp){
+          display.material=hp.screen;
+          for(const i of auto?[-1,0,1]:[0]){
+            const button=box(name,i*width*.277,z+s*.265,auto?width*.19:width*.22,.03,.046,1.055);
+            button.material=hp.yellow;
+          }
+        }else{
+          box(name, 0, z + s * 0.28, width * 0.52, 0.06, 0.035, 1.135);
+          for (let i = -1; i <= 1; i++)
+            box(name, i * 0.105, z + s * 0.265, 0.074, 0.03, 0.046, 1.055);
+        }
       }
       const high = top - 0.16;
       const points = [
@@ -440,23 +498,33 @@ export function master(
           0.022,
           6,
         ),
-        white,
+        hp?hp.screen:white,
       );
       hose.name = name;
       hose.castShadow = true;
       scene.add(hose);
       parts.push(hose);
-      box(name, s * (edge + 0.066), z + s * 0.1, 0.074, 0.095, 0.23, 0.91);
-      box(name, s * edge, z + s * 0.1, 0.18, 0.1, 0.07, 1.11);
+      const grip=box(name, s * (edge + 0.066), z + s * 0.1, 0.074, 0.095, 0.23, 0.91);
+      const tip=box(name, s * edge, z + s * 0.1, 0.18, 0.1, 0.07, 1.11);
+      if(hp){grip.material=hp.screen;tip.material=hp.metal;}
     }
   }
   function truck(z) {
     const name = "Autoarticolato";
-    function body(x, w, d, h, y) {
-      box(name, x, z, w, d, h, y);
+    const shorten = size.truckShorten ?? 0;
+    const targetHeight = size.truckHeight ?? 4.2;
+    const widthScale = size.truckWidthScale ?? 1;
+    // Scale transverse positions and widths together so the wheels, tanks and collision boxes stay aligned.
+    function truckBox(label,x,pz,w,d,h,y=0) {
+      return box(label,x,z+(pz-z)*widthScale,w,d*widthScale,h,y);
     }
-    body(-6.5, 16.15, 2.59, 2.95, 1.15);
-    body(-5, 18, 1.72, 0.48, 0.68);
+    // Keep wheels round and the tractor/tank position fixed; shorten the trailer at the rear.
+    const mapY = y => y <= 1.08 ? y : 1.08 + (y - 1.08) * (targetHeight - 1.08) / (4.2 - 1.08);
+    function body(x, w, d, h, y) {
+      truckBox(name, x, z, w, d, mapY(y + h) - mapY(y), mapY(y));
+    }
+    body(-6.5 + shorten/2, 16.15 - shorten, 2.59, 2.95, 1.15);
+    body(-5 + shorten/2, 18 - shorten, 1.72, 0.48, 0.68);
     body(2.84, 2.44, 2.5, 3.1, 0.86);
     body(4.63, 1.14, 2.45, 1.52, 0.93);
     body(4.53, 0.91, 2.18, 0.97, 2.45);
@@ -465,14 +533,14 @@ export function master(
     body(6.26, 2.12, 2.09, 1.22, 1);
     body(7.32, 0.19, 2.5, 0.44, 0.49);
     for (let s of [-1, 1]) {
-      box("Serbatoio", 2.95, z + s * 1.03, 1.85, 0.54, 0.6, 0.45);
-      box("Specchio", 5, z + s * 1.41, 0.2, 0.34, 0.5, 2.45);
-      for (let x of [-12.9, -11.65, -0.95, 0.36, 5.85]) {
-        let wheel = box("Ruota", x, z + s * 1.03, 1.08, 0.46, 1.08);
+      truckBox("Serbatoio", 2.95, z + s * 1.03, 1.85, 0.54, 0.6, 0.45);
+      truckBox("Specchio", 5, z + s * 1.41, 0.2, 0.34, mapY(2.95) - mapY(2.45), mapY(2.45));
+      for (let x of [-12.9 + shorten, -11.65 + shorten, -0.95, 0.36, 5.85]) {
+        let wheel = truckBox("Ruota", x, z + s * 1.03, 1.08, 0.46, 1.08);
         wheel.geometry = new T.CylinderGeometry(0.5, 0.5, 1, 16).rotateX(
           Math.PI / 2,
         );
-        let hub = box("Mozzo", x, z + s * 1.28, 0.59, 0.08, 0.59, 0.245);
+        let hub = truckBox("Mozzo", x, z + s * 1.28, 0.59, 0.08, 0.59, 0.245);
         hub.geometry = wheel.geometry;
       }
     }

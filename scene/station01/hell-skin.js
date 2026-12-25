@@ -1,0 +1,83 @@
+import preset from "./skins/hell.json";
+const DEFAULT_HELL=preset;
+function normalizeHell(x={}){
+ const d=DEFAULT_HELL,f=x?.flames||{};
+ const col=(v,b)=>typeof v==='string'&&/^#[a-f0-9]{6}$/i.test(v)?v.toLowerCase():b;
+ const num=(v,b,l,h)=>typeof v==='number'&&Number.isFinite(v)?Math.max(l,Math.min(h,v)):b;
+ const flag=(v,b)=>typeof v==='boolean'?v:b;
+ return {schema:1,station:'hell',canopy:col(x?.canopy,d.canopy),logo:col(x?.logo,d.logo),walls:col(x?.walls,d.walls),columns:col(x?.columns,d.columns),frames:col(x?.frames,d.frames),logoScale:num(x?.logoScale,1,.5,1.3),logosVisible:flag(x?.logosVisible,true),flames:{outer:col(f.outer,d.flames.outer),inner:col(f.inner,d.flames.inner),height:num(f.height,.25,.05,.6),visible:flag(f.visible,true)}};
+}
+export function dressHell(scene,world,T,initial=DEFAULT_HELL) {
+  let state=normalizeHell(initial),roofsVisible=true;
+  const logos=[],flames=[];
+  const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.82});
+  const wall=mat(state.walls),roof=mat(state.canopy),frame=mat(state.frames),column=mat(state.columns);
+  const canopy=world.parts.find(m=>m.name==="Pensilina");
+  if(!canopy)throw Error("Pensilina HELL non trovata");
+  const cx=canopy.position.x,cz=canopy.position.z;
+  const w=world.size.canopyWidth, d=world.size.lane+world.size.rearOverhang-(world.size.pumpZ-world.size.frontOverhang);
+  const h=world.size.canopyHeight;
+  const frontGlass=world.parts.filter(m=>m.name.startsWith("Vetrata")&&m.userData.kind==="glass");
+  for(const m of world.parts){
+    if(m.userData.kind==="roof"){
+      if(Math.abs(m.position.x-cx)<.01&&Math.abs(m.position.z-cz)<.01)m.material=roof;
+      else m.material=wall;
+    }else if(m.name.startsWith("Pilastro")||m.name==="Raccordo pilastro"||m.name==="Capitello")m.material=column;
+    else if(m.name.startsWith("Vetrata")&&m.userData.kind!=="glass")m.material=frame;
+    else if(/Stipite ingresso|Architrave ingresso/.test(m.name))m.material=frame;
+    else if(m.userData.kind==="solid"&&/Bagno|Magazzino|Divisorio|Negozio|Rimessa|lavaggio|Scarico|Accesso rimessa/.test(m.name)&&m.scale.y>1.2)m.material=wall;
+  }
+  function texture(c){const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
+  // Approved v10 outlines, without the neon figure.
+  const glyphs=[
+  ['M66 103 H94 V154 H143 V103 H171 V232 H143 V180 H94 V232 H66Z',-255,66],
+  ['M190 103 H280 V128 H218 V153 H270 V178 H218 V207 H280 V232 H190Z',-141,190],
+  ['M299 232 V94 C241 88 237 58 256 33 L243 35 L268 0 Q290 30 273 55 Q262 75 299 78 L305 32 L290 34 L313 0 L336 34 L321 32 L327 78 Q364 75 353 55 Q336 30 358 0 L383 35 L370 33 C389 58 385 88 327 94 V205 H355 V232Z',0,313],
+  ['M408 103 H436 V205 H498 V232 H408Z',51,408],
+  ['M0 123 L20 103 H105 V129 H30 V153 H85 L105 173 V212 L85 232 H0 V206 H75 V180 H20 L0 160Z',161,0],
+  ['M0 109 H13 V139 H0Z',144,0]];
+  const lc=document.createElement('canvas');lc.width=1024;lc.height=440;
+  const g=lc.getContext('2d'),logoTex=texture(lc);
+  function paintLogo(){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,lc.width,lc.height);g.scale(1.7,1.7);g.translate(290,12);g.fillStyle=state.logo;for(const [path,o,x] of glyphs){g.save();g.translate(o-x,0);g.fill(new Path2D(path));g.restore()}logoTex.needsUpdate=true}
+  const logoMat=new T.MeshBasicMaterial({map:logoTex,alphaTest:.1,side:T.FrontSide});
+  const logoW=1.65, logoH=logoW*440/1024;
+  for(const [x,z,a] of [[cx,cz+d/2+.03,0],[cx,cz-d/2-.03,Math.PI],[cx+w/2+.03,cz,Math.PI/2],[cx-w/2-.03,cz,-Math.PI/2]]){
+    const m=new T.Mesh(new T.PlaneGeometry(logoW,logoH),logoMat);
+    m.name="HELL'S · logo fascia";m.position.set(x,h+.44,z);m.rotation.y=a;
+    m.userData.skinLogo=true;scene.add(m);world.roofs.push(m);logos.push(m);
+  }
+  for(const pane of frontGlass){
+    const side=pane.scale.z>pane.scale.x, width=side?pane.scale.z:pane.scale.x;
+    const height=pane.scale.y;
+    const c=document.createElement('canvas');c.width=Math.max(128,Math.ceil(width*240));c.height=256;
+    const ctx=c.getContext('2d'), n=Math.max(1,Math.round(width/.82));
+    const tex=texture(c);
+    function paint(){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,c.width,c.height);ctx.scale(c.width/n/100,c.height/100);
+    for(let i=0;i<n;i++){
+      ctx.save();ctx.translate(i*100,0);
+      ctx.fillStyle=state.flames.outer;ctx.fill(new Path2D('M0 100 V68 C12 48 30 56 18 7 C57 25 31 65 50 72 C40 38 70 42 73 0 C108 36 77 57 88 76 C95 82 100 79 100 100 Z'));
+      ctx.fillStyle=state.flames.inner;ctx.fill(new Path2D('M7 100 V82 C20 65 38 66 29 36 C47 50 40 77 57 85 C50 59 72 61 78 28 C91 55 77 78 92 90 L100 100 Z'));
+      ctx.restore();
+    }tex.needsUpdate=true;}
+    const fm=new T.MeshBasicMaterial({map:tex,alphaTest:.15,side:T.DoubleSide});
+    const m=new T.Mesh(new T.PlaneGeometry(width-.02,height),fm);
+    m.position.copy(pane.position);m.position.y=pane.position.y-pane.scale.y/2+height/2+.012;
+    if(side){const sign=Math.sign(pane.position.x);m.position.x+=sign*.034;m.rotation.y=sign*Math.PI/2}
+    else m.position.z+=.034;
+    m.name="Vetrofania Hot Rod";scene.add(m);flames.push({m,pane,paint});
+  }
+  function apply(next){
+    const previous=state;state=normalizeHell(next);
+    wall.color.set(state.walls);roof.color.set(state.canopy);frame.color.set(state.frames);column.color.set(state.columns);
+    if(!initialized||previous.logo!==state.logo)paintLogo();
+    if(!initialized||previous.flames.outer!==state.flames.outer||previous.flames.inner!==state.flames.inner)for(const f of flames)f.paint();
+    for(const m of logos){m.scale.setScalar(state.logoScale);m.visible=roofsVisible&&state.logosVisible}
+    for(const {m,pane} of flames){m.scale.y=state.flames.height;m.position.y=pane.position.y-pane.scale.y/2+pane.scale.y*state.flames.height/2+.012;m.visible=state.flames.visible}
+    initialized=true;return get();
+  }
+  function get(){return JSON.parse(JSON.stringify(state))}
+  function showRoofs(value){roofsVisible=!!value;for(const m of world.roofs)m.visible=roofsVisible&&(!m.userData.skinLogo||state.logosVisible)}
+  let initialized=false;apply(state);
+  return {get,apply,showRoofs,reset:()=>apply(DEFAULT_HELL),counts:{logos:logos.length,flames:flames.length}};
+}
+

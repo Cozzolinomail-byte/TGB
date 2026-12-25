@@ -16,20 +16,35 @@ refs.assets=[]; // Legacy pixel-art references are not embedded in the new DAM.
 const data=JSON.parse(fs.readFileSync('cards.json'))
 const dist='../../scene/station01/dist/'
 const archive=JSON.parse(fs.readFileSync('stazioni.json'))
-for(const card of Object.values(archive).flat())card.push(fs.readFileSync('viste/'+card[0]+'.webp').toString('base64'))
+const stationThumbs=JSON.parse(fs.readFileSync('../station-preview/rendered-thumbnails.json','utf8'))
+archive.insegne=[]
+for(const card of archive.stazioni){
+ card[2]=card[0]==='04'?'Master 04 · V03':card[0]==='hell'?'Vestizione 01 · V03':'Ambiente V03';
+ if(card[0]==='04')card[3]='Base comune · proporzioni V03 approvate: autoarticolato 14,99 × 2,33 × 3,65 m; pensilina quota 4,95 m.';
+ if(card[0]==='hell'){card[1]="HELL'S";card[3]='Ambiente giocabile V03 · materiali e vetrofanie configurabili; insegna portale autonoma.'}
+ const image=stationThumbs[card[0]];if(!image?.startsWith('data:image/webp;base64,'))throw Error('Missing current station thumbnail '+card[0]);
+ card.push(image.split(',')[1])
+}
 archive.oggetti=JSON.parse(fs.readFileSync("oggetti.json"))
 for(const card of archive.oggetti)card.push(fs.readFileSync("oggetti/"+card[0]+".webp").toString("base64"))
 const game=fs.readFileSync(dist+'game.js').toString('base64')
 const page=fs.readFileSync(dist+'index.html','utf8').replace('src="game.js"','src="data:text/javascript;base64,'+game+'"')
 const pumpJS=(await build({entryPoints:['extra/hell-pump.mjs'],bundle:true,minify:true,write:false,define:{TGB_GLB_BASE64:JSON.stringify(fs.readFileSync('extra/hell-pump-04.glb').toString('base64'))}})).outputFiles[0].text
 const pumpPage=fs.readFileSync('extra/hell-pump.page.html','utf8').replace('/*APP*/',()=>pumpJS)
+const currentLogos=[
+ ['FOSSIL-FOOL-v12 Cometa','extra/FOSSIL-FOOL-v12.svg'],
+ ['GASINO-v04','loghi/GASINO-v04.svg'],
+ ['HELLS-v10 derivato dal master','extra/HELLS-v10-derivato.svg'],
+ ['EXXHAUST-v13','loghi/EXXHAUST-v13.svg']
+].map(([name,file])=>[name,fs.readFileSync(file,'utf8')])
 const latest=[
- ['insegne','FOSSIL FOOL · Rotating Sign 01','Approvato · 20 dicembre','Insegna bifacciale rotante, logo v12 Cometa. Asset autonomo.','fossil-sign.html'],
- ['insegne','GASino · Vertical Sign 05','Approvato · 21 dicembre','Sei fiches con coreografie luminose indipendenti. Asset autonomo.','gasino-sign.html'],
- ['stazioni','HELL · Vestizione 01','Studio · 24 dicembre','Ultima vestizione archiviata nello Space. Anteprima separata dal prototipo giocabile.','hell-station.html'],
- ['stazioni','HELL · Configuratore 01','Studio · 24 dicembre','Configuratore originale della vestizione in tempo reale.','hell-config.html'],
- ['oggetti','HELL · Distributore 04','In revisione · 25 dicembre','Modello GLB originale con grafica HELL e ALFA MAIL; non ancora integrato nella stazione.','pump']
-].map(([section,title,status,detail,file])=>({section,title,status,detail,html:(file==='pump'?Buffer.from(pumpPage):fs.readFileSync('extra/'+file)).toString('base64')}))
-fs.writeFileSync('CastDAM.html',fs.readFileSync('page.html','utf8').replace('/*ARCHIVE*/',()=>JSON.stringify(archive)).replace('/*LATEST_ASSETS*/',()=>JSON.stringify(latest)).replace('/*LATEST_LOGO*/',()=>JSON.stringify(fs.readFileSync('extra/FOSSIL-FOOL-v12.svg','utf8'))).replace('/*STATION_PAGE*/',Buffer.from(page).toString('base64')).replace('/*REFS*/',()=>JSON.stringify(refs)).replace('/*DEMOS*/',()=>JSON.stringify(demos)).replace('/*CARDS*/',()=>JSON.stringify(data)).replace('/*APP*/',()=>js))
+ ['insegne','FOSSIL FOOL · Rotating Sign 01','Approvato','Insegna bifacciale rotante, logo v12 Cometa.','fossil-sign.html',0],
+ ['insegne','GASino · Vertical Sign 05','Approvato','Sei fiches con coreografie luminose indipendenti.','gasino-sign.html',1],
+ ['insegne',"HELL'S · Portal Sign v10",'Approvato','Portale C04 bifacciale e neon centrale animato.','hell-portal.html',2],
+ ['insegne','EXXHAUST · Totem v14','Approvato','Totem ocra, fiori rotanti e scariche localizzate.','exx-totem.html',3],
+ ['oggetti',"HELL'S · Distributore 04",'In revisione','GLB originale con grafica HELL e ALFA MAIL; asset autonomo, non ancora inserito nella stazione.','pump',-1]
+].map(([section,title,status,detail,file,logo])=>({section,title,status,detail,html:(file==='pump'?Buffer.from(pumpPage):fs.readFileSync('extra/'+file)).toString('base64'),image:logo<0?'data:image/webp;base64,'+fs.readFileSync('extra/hell-pump-04.webp').toString('base64'):'data:image/svg+xml;base64,'+Buffer.from(currentLogos[logo][1]).toString('base64')}))
+const version=(process.env.GITHUB_SHA||'locale').slice(0,8)
+fs.writeFileSync('CastDAM.html',fs.readFileSync('page.html','utf8').replace('/*ARCHIVE*/',()=>JSON.stringify(archive)).replace('/*LATEST_ASSETS*/',()=>JSON.stringify(latest)).replace('/*CURRENT_LOGOS*/',()=>JSON.stringify(currentLogos)).replace('/*BUILD_VERSION*/',()=>version).replace('/*STATION_PAGE*/',Buffer.from(page).toString('base64')).replace('/*REFS*/',()=>JSON.stringify(refs)).replace('/*DEMOS*/',()=>JSON.stringify(demos)).replace('/*CARDS*/',()=>JSON.stringify(data)).replace('/*APP*/',()=>js))
 fs.copyFileSync('CastDAM.html',dist+'dam.html')
 }

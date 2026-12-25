@@ -38,7 +38,8 @@ export const layouts = {
     gap: 6.8,
   },
 };
-layouts["04"] = { ...layouts["03"], roadside: true };
+// Approved stylized truck V03 and lower canopy shared by Station Master 04 and all four identities.
+layouts["04"] = { ...layouts["03"], roadside: true, canopyHeight: 4.95, truckShorten: 7, truckHeight: 3.65, truckWidthScale: 0.90 };
 for (const id of ["fossil", "hell", "gasino", "exx"]) {
   layouts[id] = {
     ...layouts["04"],
