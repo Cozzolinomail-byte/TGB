@@ -1,0 +1,54 @@
+name: TGB - Build and deploy studio
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: tgb-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Prepare only compiled public previews
+        run: |
+          mkdir -p _site
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const files = {
+            'studio/home/GameStudio.html': '_site/index.html',
+            'studio/dam/CastDAM.html': '_site/dam.html'
+          };
+          for (const [source, target] of Object.entries(files)) {
+            const html = fs.readFileSync(source, 'utf8');
+            if (html.length < 1000 || !/<head(?:\s[^>]*)?>/i.test(html)) throw new Error('Invalid compiled page: ' + source);
+            fs.writeFileSync(target, html.replace(/<head(?:\s[^>]*)?>/i, tag => tag + '\n<meta name="robots" content="noindex,nofollow,noarchive">'));
+            console.log(target, fs.statSync(target).size, 'bytes');
+          }
+          fs.writeFileSync('_site/.nojekyll', '');
+          JS
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
