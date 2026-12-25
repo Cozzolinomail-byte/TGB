@@ -186,6 +186,9 @@ function mode(v) {
   ui();
 }
 $("#review").onclick = () => mode(true);
+const pumpFocus=$("#focusPump");
+pumpFocus.hidden=layout!=="hell";
+pumpFocus.onclick=()=>{mode(true);center.set(0,.92,size.pumpZ);yaw=.43;pitch=.12;distance=Math.max(3.9,2.1/perspective.aspect);};
 $("#play").onclick = () => mode(false);
 $("#home").onclick = () => {
   reset();
