@@ -25,9 +25,9 @@ archive.props=JSON.parse(fs.readFileSync(dist+'../hell-approved.json'))
 archive.thumbs=fs.existsSync('arredi-thumbs.json')?JSON.parse(fs.readFileSync('arredi-thumbs.json')):{}
 archive.insegne=[]
 for(const card of archive.stazioni){
- card[2]=card[0]==='04'?'Master 04 · V04':card[0]==='hell'?'Vestizione 23 · V04':'Ambiente V04';
+ card[2]=card[0]==='04'?'Master 04 · V04':card[0]==='hell'?'Vestizione 24 · V04':'Ambiente V04';
  if(card[0]==='04')card[3]='Base comune · proporzioni V03 approvate: autoarticolato 14,99 × 2,33 × 3,65 m; pensilina quota 4,95 m.';
- if(card[0]==='hell'){card[1]="HELL'S";card[3]='Squirt Classic e Zero Sugar v02 approvate · frigorifero 11 v03 con insegna girevole in revisione.'}
+ if(card[0]==='hell'){card[1]="HELL'S";card[3]='Squirt Classic e Zero Sugar v02 approvate · frigorifero 11 v04 con tridente ufficiale HELL’S in revisione.'}
  const updatedThumb=card[0]+'-station-thumbnail.webp';const image=fs.existsSync(updatedThumb)?'data:image/webp;base64,'+fs.readFileSync(updatedThumb).toString('base64'):stationThumbs[card[0]];if(!image?.startsWith('data:image/webp;base64,'))throw Error('Missing current station thumbnail '+card[0]);
  card.push(image.split(',')[1])
 }

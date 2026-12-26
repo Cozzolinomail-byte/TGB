@@ -95,7 +95,7 @@ function objectCards(host){
   }
   const card=document.createElement('article');
   card.innerHTML='<small></small><h2></h2><button>Apri modello 3D</button>';
-  card.querySelector('small').textContent="HELL’S · "+id.padStart(2,'0')+" · "+(id==="1"?"v03 · Approvato":id==="4"?"v05 · Approvato":id==="63"?"v02 · Approvato":id==="11"?"v03 · In revisione":"v01 · In revisione");
+  card.querySelector('small').textContent="HELL’S · "+id.padStart(2,'0')+" · "+(id==="1"?"v03 · Approvato":id==="4"?"v05 · Approvato":id==="63"?"v02 · Approvato":id==="11"?"v04 · In revisione":"v01 · In revisione");
   card.querySelector('h2').textContent=name;
   if(archive.thumbs[id]){
    const img=new Image();img.loading='lazy';img.src=archive.thumbs[id];img.alt=name;

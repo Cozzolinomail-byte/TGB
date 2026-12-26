@@ -1,3 +1,5 @@
+import {SVGLoader} from "three/addons/loaders/SVGLoader.js";
+import {trident} from "./hell-trident.js";
 import * as T from "three";
 import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";
 
@@ -111,7 +113,8 @@ export function coolerSides(){
  const flames="M0 1792V986L66 1140L109 925L77 674L135 743L187 472L151 254L237 342L299 43L319 301L391 211L357 498L447 392L420 752L506 653L464 1002L512 922V1792Z";
  fill("#ff7900",flames);
  c.save();c.translate(26,144);c.scale(.88,.93);fill("#ffce05",flames);c.restore();
- fill("#140d12","M236 883V683L127 628V496H95L149 397L204 496H171V599L236 631V426H201L256 316L311 426H276V631L341 599V496H308L363 397L417 496H385V628L276 683V883Z");
+ c.save();c.translate(256,308);c.scale(2.2,2.2);c.translate(-313,0);
+ fill("#140d12",trident+"V232Z");c.restore();
  fill("#b20c12","M0 830L512 681V975L0 1117Z");
  c.save();c.transform(1.29,-.34,-.13,1.58,49,847);lettering(c,"#140d12","#fff0bf");c.restore();
  fill("#ce1015","M0 1792V1300L69 1431L133 1195L115 1513L180 1580L262 1321L230 1422L270 1211L344 1048L326 1363L390 1486L439 1257L512 1163V1792Z");
@@ -131,12 +134,12 @@ export function coolerTop(){
  can.scale.setScalar(3.2);can.position.y=-.061*3.2;
  tilt.add(can);tilt.rotation.z=-.42;tilt.position.y=.29;rotor.add(tilt);
  const dark=new T.MeshStandardMaterial({color:0x211920,flatShading:true});
- const shaft=new T.Mesh(new T.CylinderGeometry(.017,.017,.56,8),dark);
- shaft.position.y=.28;rotor.add(shaft);
- const fork=new T.Shape();
- fork.moveTo(-.017,.51);
- for(const [x,y] of [[-.119,.553],[-.119,.654],[-.14,.654],[-.102,.739],[-.064,.654],[-.085,.654],[-.085,.578],[-.017,.55],[-.017,.692],[-.041,.692],[0,.78],[.041,.692],[.017,.692],[.017,.55],[.085,.578],[.085,.654],[.064,.654],[.102,.739],[.14,.654],[.119,.654],[.119,.553],[.017,.51]])fork.lineTo(x,y);
- const head=new T.ExtrudeGeometry(fork,{depth:.027,bevelEnabled:false});
+ // Extend only the stem of the fascia mark to reach the rotating base.
+ const path=trident.replace("M299 232","M299 390")+"V390Z";
+ const svg=new SVGLoader().parse('<svg xmlns="http://www.w3.org/2000/svg"><path d="'+path+'"/></svg>');
+ const fork=SVGLoader.createShapes(svg.paths[0])[0];
+ const outline=new T.Shape(fork.getPoints(3).map(p=>new T.Vector2(p.x-313,390-p.y).multiplyScalar(.002)));
+ const head=new T.ExtrudeGeometry(outline,{depth:.027,bevelEnabled:false});
  head.translate(0,0,-.0135);rotor.add(new T.Mesh(head,dark));
  return rotor;
 }
