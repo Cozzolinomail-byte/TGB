@@ -46,7 +46,7 @@ export function prop(id){
   box(x,y,z,w,h,.07,black);box(x,y,z+.038,w*.88,h*.75,.01,blue);
  }
  switch(id){
- case 1: register(group,add);break;
+ case 1: register(add);break;
  case 3:
   shelves(1.05,.69,.19,4,black);
   for(let j=0;j<4;j++)for(let i=0;i<12;i++){

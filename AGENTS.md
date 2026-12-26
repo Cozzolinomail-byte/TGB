@@ -58,3 +58,10 @@ Mantieni prove/parker15b separata da Prove 03. Il DAM pixel art, le vestizioni s
 ## Obiettivi futuri
 
 Concludere la revisione HELL'S e verificare le manovre. Consolidare il Master, differenziare servizi e ambienti e integrare le altre insegne originali. Portare nel gioco cast e animazioni, interazioni, dialoghi e meccaniche narrative. Ottimizzare desktop e Android mantenendo Studio e DAM allineati.
+
+## Modellazione low poly · revisione degli oggetti
+
+- Direzione dell’autore per i prossimi modelli: curve sfaccettate, con piani leggibili e normali separate sugli spigoli. Conserva la silhouette caratteristica del soggetto.
+- Privilegia proporzioni, ingombri, ritmo delle forme e campiture. Distingui i comandi con forma, dimensione e colore. Ometti minuteria, cifre e microtesti privi di funzione. Preserva i marchi approvati, gli indizi narrativi e i dettagli indispensabili al gioco.
+- Come criterio tecnico iniziale, prova un solo smusso piano sui bordi principali. Aggiungi segmenti solo dove la silhouette lo richiede. Controlla la leggibilità alla distanza di gioco e nelle viste ravvicinate del DAM, anche in formato telefono.
+- Revisiona un oggetto alla volta. Non applicare modifiche retroattive al resto del catalogo. Il registratore 01 v03 è un esempio in revisione, in attesa del riscontro dell’autore.
