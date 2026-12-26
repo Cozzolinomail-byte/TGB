@@ -2,36 +2,46 @@ import * as T from "three";
 import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";
 
 // A single wrap for both faces. Keep the name clear at inventory scale.
-function wrap(){
+function wrap(zero){
  const canvas=document.createElement("canvas");
  canvas.width=1024;canvas.height=512;
  const c=canvas.getContext("2d");
- c.fillStyle="#1ad3dc";c.fillRect(0,0,1024,512);
- const navy="#102249",pink="#ff275d",ice="#e5ffff";
- function polygon(color,points){
-  c.fillStyle=color;c.beginPath();
-  points.forEach(([x,y])=>c.lineTo(x,y));c.closePath();c.fill();
+ const ink="#100c11",cream="#fff0bf",gold="#ffcb05",red="#d51016";
+ const base=zero?"#1c1b22":red;
+ c.fillStyle=base;c.fillRect(0,0,1024,512);
+ function paint(color,d){
+  c.fillStyle=color;c.fill(new Path2D(d),"evenodd");
  }
- function sparkle(x,y,r){
-  c.save();c.translate(x,y);c.scale(r,r);
-  polygon(ice,[[0,-1.4],[.2,-.25],[1,0],[.2,.25],[0,1.4],[-.2,.25],[-1,0],[-.2,-.25]]);
-  c.restore();
- }
+ // Custom angular lettering, including the projecting tail of the Q.
+ const word=new Path2D([
+  "M58 0H15L0 16V52L34 79V96H1V121H43L58 106V67L24 42V25H58Z",
+  "M66 31L80 18H107L120 31V105L114 111L126 126L110 138L96 121H79L66 108Z M86 41H100V98H86Z",
+  "M128 18H149V98H163V18H184V107L170 121H142L128 107Z",
+  "M192 18H213V121H192Z",
+  "M221 18H264L278 32V67L263 80L282 121H258L242 82V121H221Z M242 40H257V59L242 66Z",
+  "M284 18H342V40H324V121H302V40H284Z"
+ ].join(" "));
+ c.textAlign="center";
  for(const x of [256,768]){
   c.save();c.translate(x,0);
-  polygon("#079fc4",[[-256,406],[-164,360],[-189,305],[16,369],[225,266],[186,369],[256,406],[256,512],[-256,512]]);
-  polygon(navy,[[-256,475],[-174,431],[-200,394],[-85,417],[81,393],[188,348],[153,416],[256,475],[256,512],[-256,512]]);
-  polygon(ice,[[29,25],[-107,285],[-27,282],[-78,486],[121,205],[39,211],[112,25]]);
-  polygon(pink,[[40,38],[-91,273],[-10,268],[-58,452],[103,219],[21,226],[94,38]]);
-  for(const args of [[-144,144,24],[142,315,27],[106,352,10],[-108,103,10],[123,91,14]])sparkle(...args);
-  c.save();c.translate(0,233);c.rotate(-.16);c.transform(1,0,-.17,1,0,0);
-  c.font="1000 134px Arial, sans-serif";c.textAlign="center";c.textBaseline="middle";
-  c.scale(338/c.measureText("SQUIRT").width,1.16);
-  c.lineJoin="round";
-  for(const [dy,width,color] of [[10,35,navy],[0,35,navy],[0,17,pink]]){
-   c.lineWidth=width;c.strokeStyle=color;c.strokeText("SQUIRT",0,dy);
+  paint(zero?red:"#ff9400","M-125 169L-172 104L-136 111L-107 0H114L137 60L164 47L120 165L20 425L-83 470Z");
+  paint(gold,"M-102 146L-133 67L-94 80L-75 0H78L99 51L118 41L105 157L87 439L-65 488Z");
+  paint(ink,"M-12 188V119L-65 100V58H-80L-55 18L-29 58H-42V85L-12 94V42H-26L0 0L26 42H12V94L42 85V58H29L55 18L80 58H65V100L12 119V188Z");
+  paint(zero?red:gold,"M-256 512V432L-221 466L-172 356L-180 434L-142 406L-127 320H127L148 456L195 351L185 443L217 413L256 512Z");
+  paint(base,"M-256 512L-212 487L-189 450L-186 490L-131 512L-78 438L-86 483L-21 512L20 414L27 477L52 490L105 411L88 477L134 512L215 462L205 501L256 512Z");
+  c.transform(1,-.16,-.075,1,0,0);
+  paint(ink,"M-122 304H170L140 401H-89Z");
+  paint(gold,"M-143 307H184L169 321H-125Z");
+  paint(zero?"#36343b":"#c50c14","M-191 285L-166 146L-51 152L14 134L208 144L191 305L-163 308Z");
+  c.save();c.translate(-151,158);
+  for(let i=14;i>=0;i-=2){
+   c.fillStyle=i?ink:cream;c.fill(word,"evenodd");c.translate(-1,-2);
   }
-  c.fillStyle="white";c.fillText("SQUIRT",0,0);c.restore();
+  c.restore();
+  c.fillStyle=cream;c.font="900 35px sans-serif";
+  c.fillText("ENERGY",25,356,193);
+  c.fillStyle=zero?gold:cream;
+  c.fillText(zero?"ZERO SUGAR":"DRINK",25,390,202);
   c.restore();
  }
  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
@@ -40,11 +50,11 @@ function wrap(){
 }
 
 // 66 × 122 mm. The origin is at the base for shelf and counter placement.
-export function squirtCan(){
+export function squirtCan(zero=false){
  const can=new T.Group(),sides=12,angle=-Math.PI/2;
  const label=new T.CylinderGeometry(.033,.033,.1,sides,1,true,angle).toNonIndexed();
  label.computeVertexNormals();
- const body=new T.Mesh(label,new T.MeshStandardMaterial({map:wrap(),roughness:.48}));
+ const body=new T.Mesh(label,new T.MeshStandardMaterial({map:wrap(zero),roughness:.48}));
  body.position.y=.059;can.add(body);
  const pieces=[];
  function piece(g,x,y,z,color){
@@ -60,14 +70,14 @@ export function squirtCan(){
  }
  band(0,.003,.028,.028,grey,false);
  band(.003,.006,.028,.033,alloy);
- band(.109,.009,.033,.027,alloy);
+ band(.109,.009,.033,.027,zero?0x1c1b22:0xd51016);
  band(.118,.002,.027,.028,grey,false);
  band(.120,.002,.028,.028,bright);
  band(.120,.002,.026,.026,grey);
  piece(new T.RingGeometry(.026,.028,sides).rotateX(-Math.PI/2),0,.122,0,bright);
  piece(new T.CylinderGeometry(.009,.009,.0005,8).scale(1.2,1,.77),0,.1203,.011,grey);
- piece(new T.RingGeometry(.004,.008,8).rotateX(-Math.PI/2).scale(1,1,1.4),0,.121,-.007,bright);
- piece(new T.BoxGeometry(.011,.0007,.008),0,.121,.002,bright);
+ piece(new T.RingGeometry(.004,.008,8).rotateX(-Math.PI/2).scale(1,1,1.4),0,.121,-.007,0xe01219);
+ piece(new T.BoxGeometry(.011,.0007,.008),0,.121,.002,0xe01219);
  piece(new T.CylinderGeometry(.002,.002,.001,8),0,.1213,.001,grey);
  can.add(new T.Mesh(mergeGeometries(pieces),new T.MeshStandardMaterial({vertexColors:true,metalness:.22,roughness:.53,side:T.DoubleSide})));
  for(const m of can.children)m.castShadow=m.receiveShadow=true;

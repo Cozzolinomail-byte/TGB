@@ -125,7 +125,12 @@ export function prop(id){
   card(flash,.054,.332,-.148,.008,yellow);
   sign('1 FOR 2',.054,.332,-.138,.159,.053,black,null);
   break;}
- case 63: group.add(squirtCan());break;
+ case 63:
+  for(const zero of [false,true]){
+   const can=squirtCan(zero);can.position.x=zero?.039:-.039;
+   can.rotation.y=zero?-.1:.1;group.add(can);
+  }
+  break;
  case 6:
   box(0,.065,0,.56,.13,.36,steel);
   for(let i=0;i<6;i++)round(0,.15,(i-2.5)*.052,.024,.52,chrome,Math.PI/2);
