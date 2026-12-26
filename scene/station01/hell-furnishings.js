@@ -1,4 +1,4 @@
-import {squirtCan,coolerHeader,coolerSides,coolerTop} from "./squirt.js";
+import {squirtDecal,squirtCan,coolerHeader,coolerSides,coolerTop} from "./squirt.js";
 import {SVGLoader} from "three/addons/loaders/SVGLoader.js";
 import {trident} from "./hell-trident.js";
 import {register} from "./cash-register.js";
@@ -125,6 +125,7 @@ export function prop(id){
   card(flash,.054,.332,-.148,.008,yellow);
   sign('1 FOR 2',.054,.332,-.138,.159,.053,black,null);
   break;}
+ case 64: group.add(squirtDecal());break;
  case 63:
   for(const zero of [false,true]){
    const can=squirtCan(zero);can.position.x=zero?.039:-.039;
@@ -525,6 +526,7 @@ export function furnish(scene,world){
   return m;
  }
  const stand=(id,x,z,a=0)=>put(id,x,z,floor,a,true);
+ put(64,size.entry+1.65,size.front-.057,floor+1.77);
  const desk=floor+1.03;
  put(1,5.02,-.58,desk);put(4,5.56,-.39,desk);put(63,5.96,-.48,desk);
  put(6,6.69,-.55,desk);put(8,5.91,-2.52,desk);

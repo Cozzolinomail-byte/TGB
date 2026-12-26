@@ -144,3 +144,36 @@ export function coolerTop(){
  head.translate(0,0,-.0135);rotor.add(new T.Mesh(head,dark));
  return rotor;
 }
+
+// Die-cut exterior print. Share both the Classic wrap and the angular wordmark.
+export function squirtDecal(){
+ const canvas=document.createElement("canvas");
+ canvas.width=1024;canvas.height=768;
+ const c=canvas.getContext("2d"),ink="#160f16",cream="#fff0bf",gold="#ffcb05",red="#d51016";
+ function fill(color,d){c.fillStyle=color;c.fill(new Path2D(d))}
+ const burst=new Path2D("M44 546L118 442L22 397L113 348L38 211L139 234L98 99L305 42L343 93L430 27L440 135L626 37L585 132L832 50L777 136L978 95L941 183L1002 213L971 410L908 439L973 476L946 616L876 640L911 683L663 697L688 735L383 704L289 739L232 707L70 725L100 632Z");
+ c.lineJoin="round";c.lineWidth=28;c.strokeStyle=ink;c.stroke(burst);
+ c.lineWidth=20;c.strokeStyle=cream;c.stroke(burst);c.fillStyle=gold;c.fill(burst);
+ fill(red,"M77 403L157 363L89 269L243 303L395 98L390 199L542 108L510 185L692 118L640 189L943 129L909 213L977 222L945 388L294 562Z");
+ fill(red,"M107 701L148 589L187 626L198 521L293 587L314 518L348 633L415 566L394 679L505 619L472 684L310 713L242 687Z");
+ c.save();c.translate(257,375);c.rotate(-.207);
+ fill(ink,"M-116 -271H116V-252L143 -221V218L119 256V277H-112L-137 233V-220L-116 -251Z");
+ fill("#b8bac5","M-116 -281H106V-252H-116ZM-116 239H109V263H-116Z");
+ fill(red,"M-116 -253H106L131 -219H-137ZM-137 217H131L109 245H-116Z");
+ const label=wrap(false),print=document.createElement("canvas");
+ print.width=268;print.height=512;const flat=print.getContext("2d");
+ for(let i=0;i<268;i++){
+  const u=256+Math.asin((i+.5)/134-1)*512/Math.PI;
+  flat.drawImage(label.image,u,0,2,512,i,0,1,512);
+ }
+ c.drawImage(print,-137,-220,268,440);label.dispose();
+ fill("#45001755","M-137 -220H-102V220H-137ZM103 -220H131V220H103Z");
+ c.restore();
+ c.save();c.transform(1.59,-.34,-.13,1.56,419,253);lettering(c,ink,cream);c.restore();
+ c.save();c.transform(1,-.19,-.13,1,472,493);
+ c.fillStyle=ink;c.font="italic 1000 91px sans-serif";c.fillText("FUEL YOUR",0,80,437);
+ c.font="italic 1000 152px sans-serif";c.fillText("SINS!",6,207,423);
+ fill(red,"M3 222L423 217L401 245Z");c.restore();
+ const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+ return new T.Mesh(new T.PlaneGeometry(.88,.66),new T.MeshBasicMaterial({map,alphaTest:.45,side:T.DoubleSide}));
+}

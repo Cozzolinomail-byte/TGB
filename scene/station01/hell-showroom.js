@@ -14,14 +14,14 @@ const id=Number(document.documentElement.dataset.item);
 const render=()=>renderer.render(scene,camera);
 function show(n){
  const model=prop(n);scene.add(model);
- scene.background.set([20,34,43,60].includes(n)?0x555e61:0xece7db);
+ scene.background.set([20,34,43,60,64].includes(n)?0x555e61:0xece7db);
  const bounds=new T.Box3().setFromObject(model);
  if(!Number.isFinite(bounds.min.x))throw Error('Missing prop '+n);
  const radius=bounds.getBoundingSphere(new T.Sphere()).radius;
  model.position.sub(bounds.getCenter(new T.Vector3()));
  controls.minDistance=.5*radius;controls.maxDistance=8*radius;
  const up=[43,48,60,19].includes(n)?1.65:.46;
- camera.position.set(n===63?0:n===1?-.7:.56,n===63?.36:n===1?1.06:up,n===1?-1.35:1.35).normalize().multiplyScalar((n===63?3.15:n===11?3.33:3.55)*radius/Math.min(1,camera.aspect*(n===11?2.45:1)));
+ camera.position.set((n===64||n===63)?0:n===1?-.7:.56,n===64?0:n===63?.36:n===1?1.06:up,n===1?-1.35:1.35).normalize().multiplyScalar((n===64?2.95:n===63?3.15:n===11?3.33:3.55)*radius/Math.min(1,camera.aspect*(n===11?2.45:1)));
  controls.update();render();
  return model;
 }

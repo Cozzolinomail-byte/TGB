@@ -57,3 +57,5 @@ La scheda Consuelo espone Alza il ciuffo e Prova il passo; il primo usa partFrin
 - HELL’S Vestizione 24 · V04. Frigorifero Squirt 11 v04 in revisione. Tridente ufficiale condiviso da hell-trident.js sui fianchi e sull’insegna girevole, con asta allungata fino alla base. Lattine 63 v02 invariate.
 
 - HELL’S Vestizione 25 · V04. Lattine Squirt 63 v03 e frigo 11 v05 in revisione. Entrambe le facce di Classic e Zero Sugar usano il tridente ufficiale da hell-trident.js. Stessa etichetta su banco, ripiani e insegna girevole.
+
+- HELL’S Vestizione 26 · V04. Slogan approvato **FUEL YOUR SINS!**. Vetrofania Squirt 64 v01 in revisione, 88 × 66 cm sul vetro fisso a destra dell’ingresso visto dal piazzale. Riusa etichetta Classic e lettering Squirt.
