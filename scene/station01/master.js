@@ -236,7 +236,11 @@ export function master(
     flap.position.z = 0.13 + shift;
     return flap;
   }
+  // Keep the wash bay at driveway level. Lift the complete shop with its doors.
+  const walk = layout === "hell" ? 1.2 : 0;
+  const shopLevel = walk ? pavement + 0.12 : 0;
   function architecture() {
+    const first = parts.length;
     const x = 7.5 - width / 2,
       z = front - depth / 2;
     box("Negozio", x, z, width, depth, 0.18, -0.18, "floor");
@@ -305,8 +309,60 @@ export function master(
     roof("Tetto negozio", x, z, width, depth);
     bathroom();
     storage();
+    if (!walk) {
+      garage();
+      return counter();
+    }
+    const flap = counter();
+    for (const part of parts.slice(first)) part.position.y += shopLevel;
     garage();
-    return counter();
+    return flap;
+  }
+  const slabs = [];
+  function sidewalk() {
+    const concrete = new T.MeshStandardMaterial({color:0xe1ddd3, roughness:0.94});
+    const edge = new T.MeshStandardMaterial({color:0x99978f, roughness:0.95});
+    const right = left + width, outer = right + gw;
+    function slab(l, r, back, end, top = shopLevel) {
+      const bottom = back < -6 ? -0.75 : pavement;
+      slabs.push({l,r,back,end,top});
+      const m = box("Marciapiede", (l+r)/2, (back+end)/2, r-l, end-back,
+                    top-bottom, bottom, "floor");
+      m.material = concrete;
+    }
+    slab(left-walk, right+walk, front, front+walk);
+    slab(left-walk, left, -6, front);
+    slab(right, right+walk, garageFront, front);
+    slab(outer, outer+walk, -6, garageFront);
+    // Retaining base matches the existing rear landing, leaving the ramp clear.
+    slab(left-walk, 1.3, -6-walk, -6, 0);
+    slab(3.7, right, -6-walk, -6, 0);
+    slab(outer, outer+walk, -6-walk, -6, 0);
+    // Flush border and expansion joints share a single mesh.
+    const lines = [];
+    function strip(x,z,w,d) {
+      const a=x-w/2,b=x+w/2,c=z-d/2,e=z+d/2,y=shopLevel+.001;
+      lines.push(a,y,c,a,y,e,b,y,e,a,y,c,b,y,e,b,y,c);
+    }
+    strip((left+right)/2,front+walk-.06,width+2*walk,.12);
+    strip(left-walk+.06,(front-6)/2,.12,front+6);
+    strip(right+walk-.06,(front+garageFront)/2,.12,front-garageFront);
+    strip(outer+walk-.06,(garageFront-6)/2,.12,garageFront+6);
+    for(let i=0;i<=6;i++) strip(left+i*width/6,front+walk/2,.016,walk);
+    for(let i=1;i<=5;i++) {
+      const z=front-i*depth/5;
+      strip(left-walk/2,z,.016,walk);
+      if(z> -6 && z<garageFront) strip(outer+walk/2,z,.016,walk);
+    }
+    const geometry = new T.BufferGeometry();
+    geometry.setAttribute("position",new T.Float32BufferAttribute(lines,3));
+    geometry.computeVertexNormals();
+    const joints = new T.Mesh(geometry,edge);
+    joints.name="Giunti marciapiede";
+    joints.receiveShadow=true;
+    joints.userData.kind="floor";
+    scene.add(joints);
+    parts.push(joints);
   }
   function terrain() {
     box("Piazzale", 0, 27, 120, 66, 0.25, pavement - 0.25, "floor");
@@ -351,6 +407,11 @@ export function master(
       );
   }
   function ground(x, z) {
+    if (walk) {
+      if (x >= left && x <= left+width && z >= -6 && z <= front) return shopLevel;
+      for (const s of slabs)
+        if (x>=s.l && x<=s.r && z>=s.back && z<=s.end) return s.top;
+    }
     if (z >= -6) return 0;
     if (ramp != null && Math.abs(x - ramp) < 1.8)
       return Math.max(-0.75, (z + 6) * 0.1);
@@ -544,6 +605,7 @@ export function master(
     }
   }
   terrain();
+  if (walk) sidewalk();
   const flap = architecture();
   canopy();
   let pumpReady=Promise.resolve(null);
@@ -596,6 +658,13 @@ export function master(
         const block=blocks.find(b=>b.m===proxy);block.a=extent.x/2;block.b=extent.z/2;
         return instance;
       });
+      for (const s of slabs) {
+        const x=(s.l+s.r)/2, z=(s.back+s.end)/2;
+        if (ground(x,z)!==s.top || !free(x,z,0)) throw Error("Sidewalk blocked");
+      }
+      if (ground(entry,front+.5)!==ground(entry,front-.5) ||
+          ground(ramp,garageFront+.5)!==0) throw Error("Incorrect threshold");
+      document.documentElement.dataset.hellWalk=String(slabs.length);
       document.documentElement.dataset.hellPump="11";
       document.documentElement.dataset.hellPumpCount=String(instances.length);
       document.documentElement.dataset.hellIslandCount=String(parts.filter(m=>m.userData.hellIsland).length);
@@ -745,5 +814,5 @@ export function master(
       )
     );
   }
-  return { size, blocks, parts, roofs, animate, free, ground, pumpReady };
+  return { size, walk, blocks, parts, roofs, animate, free, ground, pumpReady };
 }
