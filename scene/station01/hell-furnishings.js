@@ -238,8 +238,8 @@ export function prop(id){
    round(x,y+.073,0,.092,.146,c,0,.133);box(x,y+.02,.14,.216,.026,.155,c);
    sign("HELL’S",x,y+.068,.121,.136,.04,white,black);
   }break;
- case 19:round(0,.048,0,.67,.096,black);round(0,.109,0,.66,.026,yellow);round(0,.131,0,.65,.018,red);break;
- case 20:round(0,1.63,0,.033,3.26,chrome);for(const y of [.04,3.22])round(0,y,0,.113,.08,steel);break;
+ case 19:round(0,.035,0,.50,.07,black);round(0,.19,0,.48,.24,black);round(0,.319,0,.50,.018,yellow);round(0,.339,0,.49,.022,red);break;
+ case 20:round(0,1.525,0,.033,3.05,chrome);for(const y of [.025,3.025])round(0,y,0,.085,.05,steel);break;
  case 21:return dinerBooth(group);
  case 22:return cocktailTable(group);
  case 23:{
@@ -509,7 +509,7 @@ export function furnish(scene,world){
    if(id===21){
     m.userData.cameraBounds=boothFootprints.map(([u,v,a,b])=>{
      blocks.push({x:x+u,z:z+v,a,b,m});
-     return new T.Box3(new T.Vector3(x+u-a,y,z+v-b),new T.Vector3(x+u+a,y+1.35,z+v+b));
+     return new T.Box3(new T.Vector3(x+u-a,y,z+v-b),new T.Vector3(x+u+a,y+.95,z+v+b));
     });
    }else blocks.push({x:c.x,z:c.z,a:s.x/2,b:s.z/2,m});
    parts.push(m);
@@ -539,16 +539,18 @@ export function furnish(scene,world){
  const carousel=stand(15,1.52,1.47);
  stand(62,5.51,1.52,Math.PI);
  stand(16,6.48,1.53,Math.PI);
- stand(19,-.41,.84);put(20,-.41,.84,floor+.14);
- stand(21,-2.27,-2.82);
- const cocktailTables=[-1.63,-.50,.62].map(z=>stand(22,-1.34,z));
- // Keep stools as separate assets, relocated clear of the new continuous seating.
- for(const z of [-1.42,-.22])stand(23,-.76,z);
- put(24,-2.25,.19,floor,right);
- document.documentElement.dataset.hellDiner="L";
+ const clubX=-.57,clubZ=-.10;
+ stand(19,clubX,clubZ);put(20,clubX,clubZ,floor+.35);
+ stand(21,clubX,clubZ);
+ const cocktailTables=[Math.PI*.56,Math.PI,Math.PI*1.44].map(a=>stand(22,clubX+.91*Math.cos(a),clubZ+.91*Math.sin(a)));
+ // Stools at the open ends, outside the centre / horseshoe.
+ for(const z of [-1.67,1.40])stand(23,.18,z);
+ put(24,-2.30,-.10,floor,right);
+ document.documentElement.dataset.hellDiner="horseshoe";
+ document.documentElement.dataset.hellStageHeight="0.35";
  document.documentElement.dataset.hellCocktailTables=String(cocktailTables.length);
- put(26,-.98,-.38,floor+2.87,0,false,true);
- put(27,-.28,-1.13,floor+3.36,0,false,true);
+ put(26,-.57,-.10,floor+2.87,0,false,true);
+ put(27,-.57,-1.13,floor+3.36,0,false,true);
  stand(29,-1.72,-5.43);stand(30,-.31,-5.55);
  put(31,.29,-4.45,floor+1.17,-right);put(32,-.86,-5.69,floor+1.17);
  put(33,-2.19,-3.69,floor+1.33,right);

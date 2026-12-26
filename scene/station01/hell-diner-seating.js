@@ -1,8 +1,15 @@
 import * as T from "three";
 import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";
 // The same low-poly seating and tables are used in HELL'S and in the DAM viewer.
-// Local coordinates for the booth are measured from its rear-left corner.
-export const boothFootprints=[[.875,.31,.875,.31],[.31,2.38,.31,1.76]];
+// Local origin is the stage centre. A circular horseshoe opens toward +X.
+// Shared arc footprint, with small overlapping boxes for navigation and camera.
+export const boothArc={outer:1.75,inner:1.17,start:Math.PI*.48,end:Math.PI*1.52,segments:24};
+export const boothFootprints=Array.from({length:18},(_,i)=>{
+ const a=boothArc.start+(boothArc.end-boothArc.start)*(i+.5)/18;
+ const r=(boothArc.outer+boothArc.inner)/2;
+ const tang=r*(boothArc.end-boothArc.start)/36+.025,rad=(boothArc.outer-boothArc.inner)/2;
+ return [r*Math.cos(a),r*Math.sin(a),Math.abs(Math.cos(a))*rad+Math.abs(Math.sin(a))*tang,Math.abs(Math.sin(a))*rad+Math.abs(Math.cos(a))*tang];
+});
 const vinyl=new T.MeshPhysicalMaterial({color:0xc71b22,roughness:.22,clearcoat:.85,clearcoatRoughness:.22});
 const base=new T.MeshStandardMaterial({color:0x151519,roughness:.72});
 const lacquer=new T.MeshPhysicalMaterial({color:0x121215,roughness:.18,clearcoat:1,clearcoatRoughness:.16});
@@ -26,31 +33,42 @@ function collector(group){
  }}
  return {add,finish};
 }
+// Polygonal annular shell; circular in plan, flat-shaded on the small facets.
+function annulus(r0,r1,y0,y1,start,end,n){
+ const positions=[];
+ const p=(r,a,y)=>[Math.cos(a)*r,y,Math.sin(a)*r];
+ const quad=(a,b,c,d)=>positions.push(...a,...b,...c,...a,...c,...d);
+ for(let i=0;i<n;i++){
+  const a=start+(end-start)*i/n,b=start+(end-start)*(i+1)/n;
+  quad(p(r0,a,y1),p(r0,b,y1),p(r1,b,y1),p(r1,a,y1));
+  quad(p(r1,a,y0),p(r1,b,y0),p(r0,b,y0),p(r0,a,y0));
+  quad(p(r1,a,y0),p(r1,a,y1),p(r1,b,y1),p(r1,b,y0));
+  quad(p(r0,b,y0),p(r0,b,y1),p(r0,a,y1),p(r0,a,y0));
+ }
+ quad(p(r0,start,y0),p(r0,start,y1),p(r1,start,y1),p(r1,start,y0));
+ quad(p(r1,end,y0),p(r1,end,y1),p(r0,end,y1),p(r0,end,y0));
+ const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(positions,3));
+ g.computeVertexNormals();
+ // Standard geometries in the collector carry UV coordinates too.
+ g.setAttribute("uv",new T.Float32BufferAttribute(new Float32Array(positions.length/3*2),2));
+ return g;
+}
 export function dinerBooth(group){
  const {add,finish}=collector(group);
- // Rear length 1.75 m, left return 4.14 m; no armrests, no buttons.
- const d=.62;
- function run(length,ox,oz,yaw,corner=false){
-  function put(g,mat,x,y,z){add(g,mat,ox+x*Math.cos(yaw)+z*Math.sin(yaw),y,oz-x*Math.sin(yaw)+z*Math.cos(yaw),yaw)}
-  put(new T.BoxGeometry(length-.04,.16,d-.035),base,length/2,.08,d/2);
-  put(bevel(length,.25,d,.015),shadowRed,length/2,.285,d/2);
-  put(bevel(length,.13,d-.035,.027),vinyl,length/2,.475,d/2+.012);
-  // One backing slab and regular vertical upholstered flutes.
-  put(bevel(length,.82,.16,.02),shadowRed,length/2,.91,.08);
-  const n=Math.max(1,Math.round(length/.205)),pitch=length/n;
-  for(let i=0;i<n;i++)put(bevel(pitch-.012,.78,.12,.026),vinyl,(i+.5)*pitch,.935,.155);
+ const {outer:R,inner:r,start,end,segments:n}=boothArc;
+ const band=(a,b,y0,y1,mat)=>add(annulus(a,b,y0,y1,start,end,n),mat,0,0,0);
+ band(r+.035,R-.025,0,.15,base);
+ band(r,R,.15,.39,shadowRed);
+ band(r+.012,R-.10,.39,.50,vinyl);
+ band(R-.17,R,.43,.95,shadowRed);
+ const count=26,pitch=(end-start)/count,mid=R-.17;
+ // Individual fluted pads follow the radius continuously, not a 45-degree corner.
+ for(let i=0;i<count;i++){
+  const a=start+(i+.5)*pitch;
+  add(bevel(mid*pitch-.009,.42,.12,.021),vinyl,mid*Math.cos(a),.73,mid*Math.sin(a),Math.PI/2-a);
  }
- run(1.75,0,0,0);
- // A perpendicular run joins the first one without a gap in the seat.
- run(3.52,0,4.14,Math.PI/2);
- // Close the rear corner of the perpendicular backrest (seat/base already covered).
- add(bevel(.19,.82,.62,.018),shadowRed,.095,.91,.31);
- for(let i=0;i<3;i++)add(bevel(.12,.78,.19,.023),vinyl,.17,.935,(i+.5)*.205,0);
- // Subtle end piping, as on the photographic reference.
- add(new T.BoxGeometry(.012,.012,.48),edge,1.746,.541,.33);
- add(new T.BoxGeometry(.48,.012,.012),edge,.33,.541,4.134);
- finish();
- group.userData.boothFootprints=boothFootprints;
+ band(r+.004,r+.014,.466,.477,edge);
+ finish();group.userData.boothFootprints=boothFootprints;
  return group;
 }
 export function cocktailTable(group){
