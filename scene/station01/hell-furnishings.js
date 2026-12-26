@@ -1,3 +1,4 @@
+import {register} from "./cash-register.js";
 import * as T from "three";
 import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";
 import approved from "./hell-approved.json";
@@ -45,11 +46,7 @@ export function prop(id){
   box(x,y,z,w,h,.07,black);box(x,y,z+.038,w*.88,h*.75,.01,blue);
  }
  switch(id){
- case 1:
-  box(0,.056,0,.43,.112,.35,black);box(0,.15,-.035,.38,.095,.25,steel);
-  for(let i=0;i<5;i++)box((i-2)*.06,.204,-.09,.043,.018,.065,i===4?red:white);
-  round(.11,.26,.1,.017,.32,black);screen(.11,.41,.1,.22,.11);
-  sign('$ 6.66',.11,.41,.145,.2,.08,mint);break;
+ case 1: register(group,add);break;
  case 3:
   shelves(1.05,.69,.19,4,black);
   for(let j=0;j<4;j++)for(let i=0;i<12;i++){

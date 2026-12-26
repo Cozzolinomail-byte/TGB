@@ -21,7 +21,7 @@ function show(n){
  model.position.sub(bounds.getCenter(new T.Vector3()));
  controls.minDistance=.5*radius;controls.maxDistance=8*radius;
  const up=[43,48,60,19].includes(n)?1.65:.46;
- camera.position.set(.56,up,1.35).normalize().multiplyScalar(3.55*radius/Math.min(1,camera.aspect));
+ camera.position.set(n===1?-.7:.56,n===1?1.06:up,n===1?-1.35:1.35).normalize().multiplyScalar(3.55*radius/Math.min(1,camera.aspect));
  controls.update();render();
  return model;
 }
@@ -30,6 +30,22 @@ if(id){
  resize();window.addEventListener("resize",resize);
  const model=show(id);
  controls.addEventListener("change",render);
+ if(id===1){
+  const distance=camera.position.length();
+  const bar=document.createElement('div');
+  bar.style.cssText='position:fixed;bottom:12px;left:0;right:0;display:flex;justify-content:center;flex-wrap:wrap;gap:4px';
+  for(const [name,x,y,z] of [['Cassa',-.7,1.06,-1.35],['Tasti',0,1.8,-.52],['Cliente',0,.35,1],['Lato',1,.26,0]]){
+   const b=document.createElement('button');b.textContent=name;
+   b.style.cssText='background:#173533;color:white;border:0;border-radius:12px;padding:12px 10px;font:bold 13px system-ui';
+   b.onclick=()=>{
+    controls.target.set(0,0,0);
+    camera.position.set(x,y,z).normalize().multiplyScalar(distance*(name==='Tasti'?.76:1));
+    controls.update();render();
+   };
+   bar.append(b);
+  }
+  document.body.append(bar);
+ }
  if(id===50)renderer.setAnimationLoop(time=>{
   model.traverse(o=>{if(o.userData.rpm)o.rotation.y=time*o.userData.rpm*Math.PI/30000});
   render();
