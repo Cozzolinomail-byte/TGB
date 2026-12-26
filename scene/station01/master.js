@@ -593,8 +593,19 @@ export function master(
   // Preserve the approved truck position and original diesel lane.
   let start=parts.length;
   truck(lane);
-  for (let m of parts.slice(start)) m.position.x -= 2.95;
-  for (let b of blocks) if (parts.indexOf(b.m) >= start) b.x -= 2.95;
+  const truckParts=parts.slice(start);
+  for(const m of truckParts){
+    m.position.x-=2.95;
+    if(size.traffic){m.position.x*=-mirror;m.position.z=2*lane-m.position.z;}
+  }
+  for(const b of blocks)if(parts.indexOf(b.m)>=start){
+    b.x=b.m.position.x;b.z=b.m.position.z;
+  }
+  if(size.traffic){
+    const cab=truckParts.find(m=>m.name==="Autoarticolato"&&Math.abs(m.scale.x-2.12)<.001);
+    if(!cab||cab.position.x*mirror>=0)throw Error("Truck cab must face exit");
+    document.documentElement.dataset.trafficTruck="exit";
+  }
   if(layout!=="hell"){
     pump("Diesel",lane-2.6,{faces:[1],width:.76});
     pump("Satellite",lane+2.6,{faces:[-1],width:.56,satellite:true});
@@ -613,6 +624,62 @@ export function master(
         door.sign = -(door.sign || 1);
       }
     }
+  }
+  // Common road access for all Station Master 04 identities. Added AFTER architecture
+  // mirroring so EXX retains its mirrored building, but US traffic never reverses.
+  if(size.traffic){
+    const {roadZ,roadWidth,entryX,exitX,drivewayWidth}=size.traffic;
+    const asphalt=new T.MeshStandardMaterial({color:0x606468,roughness:.97});
+    const apron=new T.MeshStandardMaterial({color:0x777b7b,roughness:.96});
+    const shoulder=new T.MeshStandardMaterial({color:0xbab09a,roughness:1});
+    const yellow=new T.MeshBasicMaterial({color:0xd9b13f});
+    const whitePaint=new T.MeshBasicMaterial({color:0xe6e4dc});
+    function surface(label,x,z,w,d,mat,y=.003){
+      const m=box(label,x,z,w,d,.012,y-.012,"floor");m.material=mat;return m;
+    }
+    const roadNear=roadZ-roadWidth/2,roadFar=roadZ+roadWidth/2;
+    surface("Strada americana · asfalto",0,roadZ,120,roadWidth,asphalt);
+    // Dry shoulder/lot frontage broken at the two driveway openings.
+    const edgeZ=20.1,breaks=[-60,exitX-drivewayWidth/2,exitX+drivewayWidth/2,entryX-drivewayWidth/2,entryX+drivewayWidth/2,60];
+    for(let i=0;i<breaks.length;i+=2){
+      const a=breaks[i],b=breaks[i+1];
+      surface("Banchina · separazione piazzale",(a+b)/2,(edgeZ+roadNear)/2,b-a,roadNear-edgeZ,shoulder,.019);
+    }
+    for(const x of [entryX,exitX])surface(x>0?"Accesso · entrata":"Accesso · uscita",x,(edgeZ+roadNear)/2,drivewayWidth,roadNear-edgeZ,apron,.02);
+    // Continuous yellow centre lines, broken white edge line only at driveway mouths.
+    for(const offset of [-.11,.11])surface("Linea centrale gialla",0,roadZ+offset,120,.075,yellow,.026);
+    surface("Margine strada esterno",0,roadFar-.15,120,.09,whitePaint,.026);
+    for(let i=0;i<breaks.length;i+=2){
+      const a=breaks[i],b=breaks[i+1];
+      surface("Margine strada lato stazione",(a+b)/2,roadNear+.15,b-a,.09,whitePaint,.026);
+    }
+    // Painted arrows use a single ground-plane polygon and rotate to actual direction.
+    function arrow(x,z,yaw,scale=1){
+      const shape=new T.Shape();
+      for(const [i,p] of [[0,[-.10,-.72]],[1,[.10,-.72]],[2,[.10,.18]],[3,[.33,.18]],[4,[0,.82]],[5,[-.33,.18]],[6,[-.10,.18]]])i?shape.lineTo(...p):shape.moveTo(...p);
+      shape.closePath();
+      const mesh=new T.Mesh(new T.ShapeGeometry(shape).rotateX(-Math.PI/2),whitePaint);
+      // Shape points toward -Z before rotation.
+      mesh.position.set(x,.032,z);mesh.rotation.y=yaw;mesh.scale.setScalar(scale);mesh.name="Freccia senso di marcia";scene.add(mesh);
+    }
+    // -X on station-side lane, +X opposite lane.
+    for(const x of [-23,-8,8,23]){arrow(x,roadZ-1.85,Math.PI/2,1.1);arrow(x,roadZ+1.85,-Math.PI/2,1.1);}
+    // Inbound toward -Z, outbound toward +Z.
+    arrow(entryX,21.1,0,1.45);arrow(exitX,21.1,Math.PI,1.45);
+    for(const x of [-7,7]){
+      arrow(x,lane,Math.PI/2,1.25);
+      arrow(x,pumpZ-2.1,Math.PI/2,1.0);
+    }
+    function word(label,x,z,rotation){
+      const canvas=document.createElement("canvas");canvas.width=512;canvas.height=128;
+      const ctx=canvas.getContext("2d");ctx.fillStyle="#ece8de";ctx.font="900 88px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(label,256,64);
+      const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;
+      const mesh=new T.Mesh(new T.PlaneGeometry(3,.75).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,alphaTest:.1}));
+      mesh.position.set(x,.036,z);mesh.rotation.y=rotation;mesh.name="Segnaletica · "+label;scene.add(mesh);
+    }
+    word("ENTER",entryX,19,0);word("EXIT",exitX,19,Math.PI);
+    document.documentElement.dataset.trafficFlow="right-in-left-out";
+    document.documentElement.dataset.trafficAccess=[entryX,exitX,roadZ].join(",");
   }
   function animate(p, dt) {
     for (let { x, z, m, side, length, offset = 0, sign = 1 } of doors) {

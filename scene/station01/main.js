@@ -212,11 +212,11 @@ if (["alto", "orbita"].includes(query.get("modo"))) {
     yaw = 1.04 * size.sign;
     pitch = 0.43;
     distance = Math.max(32, 34 / perspective.aspect);
-    center.set(layout==="hell"?-3:2*size.sign,2,layout==="hell"?8:6);
-    if(layout==="hell"){yaw=-1.05;pitch=.47;distance=Math.max(42,34/perspective.aspect);}
+    center.set(size.traffic?0:2*size.sign,2,size.traffic?12:6);
+    if(size.traffic){yaw=.65;pitch=.56;distance=Math.max(51,42/perspective.aspect);}
   }
   if (layout === "hell" && query.get("vista") === "insegna") {
-    yaw=-Math.PI/2+.24;pitch=.12;distance=Math.max(15,9/perspective.aspect);center.set(size.entrance.x,4,size.entrance.z);
+    yaw=Math.PI/2-.24;pitch=.12;distance=Math.max(15,9/perspective.aspect);center.set(size.entrance.x,4,size.entrance.z);
   }
   const saved = query.get("camera")?.split(",").map(Number);
   if (

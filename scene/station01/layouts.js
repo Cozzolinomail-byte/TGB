@@ -39,14 +39,14 @@ export const layouts = {
   },
 };
 // Approved stylized truck V03 and lower canopy shared by Station Master 04 and all four identities.
-layouts["04"] = { ...layouts["03"], roadside: true, canopyHeight: 4.95, truckShorten: 7, truckHeight: 3.65, truckWidthScale: 0.90 };
+layouts["04"] = { ...layouts["03"], roadside: true, canopyHeight: 4.95, truckShorten: 7, truckHeight: 3.65, truckWidthScale: 0.90, traffic: { roadZ:26, roadWidth:7.4, entryX:14.5, exitX:-14.5, drivewayWidth:7, direction:-1 } };
 for (const id of ["fossil", "hell", "gasino", "exx"]) {
   layouts[id] = {
     ...layouts["04"],
     identity: id,
     sign: id === "exx" ? -1 : 1,
     ramp: id === "hell" ? 9.75 : id === "fossil" ? -4.6 : null,
-    ...(id==="hell"?{entrance:{x:-13.5,z:8.9,yaw:Math.PI/2}}:{}),
+
   };
 }
 export function dimensions(id) {
@@ -65,5 +65,6 @@ export function dimensions(id) {
     garageFront: gd - 5.5,
     pumpZ,
     lane: pumpZ + gap,
+    ...(spec.traffic?{entrance:{x:spec.traffic.entryX,z:pumpZ+gap,yaw:Math.PI/2},exit:{x:spec.traffic.exitX,z:pumpZ+gap}}:{}),
   };
 }
