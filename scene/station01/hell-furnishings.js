@@ -1,4 +1,4 @@
-import {squirtCan} from "./squirt.js";
+import {squirtCan,coolerHeader} from "./squirt.js";
 import {SVGLoader} from "three/addons/loaders/SVGLoader.js";
 import {trident} from "./hell-trident.js";
 import {register} from "./cash-register.js";
@@ -152,11 +152,43 @@ export function prop(id){
   const w=id===10?1.32:3.85,h=id===10?.35:.43;
   box(0,0,0,w,h,.09,black);
   sign(id===10?"HELL’S":"SEXY CAR WASH",0,0,.049,w*.98,h*.94,id===10?red:yellow,id===10?black:red);break;}
- case 11:case 12:
+ case 11:{
+  box(0,1.01,-.26,.652,1.46,.06,black);
+  box(0,.14,0,.74,.28,.58,red);
+  for(let i=0;i<5;i++)box(0,.065+i*.032,.293,.61,.018,.009,black);
+  box(0,1.87,0,.74,.26,.58,red);
+  const header=coolerHeader();header.position.set(0,1.87,.292);group.add(header);
+  for(const side of [-1,1]){
+   box(side*.348,1.01,0,.044,1.46,.58,red);
+   box(side*.317,1.01,.22,.014,1.4,.02,white);
+   box(side*.321,1.01,.286,.043,1.46,.032,black);
+   box(0,1.01+side*.71,.286,.61,.04,.032,black);
+   box(.32,1+side*.23,.325,.025,.03,.05,chrome);
+  }
+  box(.32,1,.352,.028,.49,.032,chrome);
+  const glass=new T.Mesh(new T.PlaneGeometry(.61,1.39),new T.MeshBasicMaterial({color:0xbceaff,transparent:true,opacity:.09,depthWrite:false}));
+  glass.position.set(0,1.01,.284);group.add(glass);
+  for(let j=0;j<7;j++){
+   box(0,.345+j*.197,0,.65,.018,.46,steel);
+   box(0,.345+j*.197,.233,.65,.02,.009,j%2?black:red);
+  }
+  // Two draw calls per flavour regardless of shelf count.
+  for(const zero of [false,true]){
+   for(const part of squirtCan(zero).children){
+    const stock=new T.InstancedMesh(part.geometry,part.material,(zero?3:4)*8);
+    let i=0;
+    for(let j=zero?1:0;j<7;j+=2)for(let k=0;k<8;k++){
+     stock.setMatrixAt(i++,new T.Matrix4().makeTranslation((k-3.5)*.075,.354+j*.197+part.position.y,.18));
+    }
+    group.add(stock);
+   }
+  }
+  break;}
+ case 12:
   box(0,1,-.24,.74,2,.1,black);shelves(.74,1.77,.57,5,steel);
-  box(0,1.88,0,.74,.24,.58,id===11?red:blue);
-  sign(id===11?'SODA':'BEER',0,1.88,.295,.67,.19,white,id===11?red:blue);
-  for(let j=0;j<5;j++)cans(.61,.13,.06+j*.342,5,id===12?(j%2?tan:blue):null);
+  box(0,1.88,0,.74,.24,.58,blue);
+  sign('BEER',0,1.88,.295,.67,.19,white,blue);
+  for(let j=0;j<5;j++)cans(.61,.13,.06+j*.342,5,j%2?tan:blue);
   box(.29,.98,.31,.025,.5,.04,black);
   {const glass=new T.Mesh(new T.PlaneGeometry(.66,1.68),new T.MeshStandardMaterial({color:0xabdcff,transparent:true,opacity:.18,depthWrite:false}));
    glass.position.set(0,.9,.29);group.add(glass)}break;

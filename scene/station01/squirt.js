@@ -1,6 +1,34 @@
 import * as T from "three";
 import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";
 
+function lettering(c,ink,cream){
+ // Custom angular lettering, including the projecting tail of the Q.
+ const word=new Path2D([
+  "M58 0H15L0 16V52L34 79V96H1V121H43L58 106V67L24 42V25H58Z",
+  "M66 31L80 18H107L120 31V105L114 111L126 126L110 138L96 121H79L66 108Z M86 41H100V98H86Z",
+  "M128 18H149V98H163V18H184V107L170 121H142L128 107Z",
+  "M192 18H213V121H192Z",
+  "M221 18H264L278 32V67L263 80L282 121H258L242 82V121H221Z M242 40H257V59L242 66Z",
+  "M284 18H342V40H324V121H302V40H284Z"
+ ].join(" "));
+  for(let i=14;i>=0;i-=2){
+   c.fillStyle=i?ink:cream;c.fill(word,"evenodd");c.translate(-1,-2);
+  }
+}
+
+export function coolerHeader(){
+ const canvas=document.createElement("canvas");
+ canvas.width=1024;canvas.height=320;
+ const c=canvas.getContext("2d");
+ c.fillStyle="#ce1015";c.fillRect(0,0,1024,320);
+ c.fillStyle="#ffcb05";
+ c.fill(new Path2D("M0 0H840L620 36L655 4L156 104L204 58L0 162Z M1024 320H165L410 270L366 311L900 198L862 242L1024 154Z"));
+ c.transform(2.24,-.24,-.18,1.56,146,101);
+ lettering(c,"#100c11","#fff0bf");
+ const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
+ return new T.Mesh(new T.PlaneGeometry(.68,.216),new T.MeshBasicMaterial({map}));
+}
+
 // A single wrap for both faces. Keep the name clear at inventory scale.
 function wrap(zero){
  const canvas=document.createElement("canvas");
@@ -12,15 +40,6 @@ function wrap(zero){
  function paint(color,d){
   c.fillStyle=color;c.fill(new Path2D(d),"evenodd");
  }
- // Custom angular lettering, including the projecting tail of the Q.
- const word=new Path2D([
-  "M58 0H15L0 16V52L34 79V96H1V121H43L58 106V67L24 42V25H58Z",
-  "M66 31L80 18H107L120 31V105L114 111L126 126L110 138L96 121H79L66 108Z M86 41H100V98H86Z",
-  "M128 18H149V98H163V18H184V107L170 121H142L128 107Z",
-  "M192 18H213V121H192Z",
-  "M221 18H264L278 32V67L263 80L282 121H258L242 82V121H221Z M242 40H257V59L242 66Z",
-  "M284 18H342V40H324V121H302V40H284Z"
- ].join(" "));
  c.textAlign="center";
  for(const x of [256,768]){
   c.save();c.translate(x,0);
@@ -34,9 +53,7 @@ function wrap(zero){
   paint(gold,"M-143 307H184L169 321H-125Z");
   paint(zero?"#36343b":"#c50c14","M-191 285L-166 146L-51 152L14 134L208 144L191 305L-163 308Z");
   c.save();c.translate(-151,158);
-  for(let i=14;i>=0;i-=2){
-   c.fillStyle=i?ink:cream;c.fill(word,"evenodd");c.translate(-1,-2);
-  }
+  lettering(c,ink,cream);
   c.restore();
   c.fillStyle=cream;c.font="900 35px sans-serif";
   c.fillText("ENERGY",25,356,193);
