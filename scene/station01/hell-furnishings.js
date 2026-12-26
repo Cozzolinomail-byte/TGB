@@ -23,11 +23,11 @@ export function prop(id){
  const round=(x,y,z,r,h,c,a=0,r2=r)=>add(new T.CylinderGeometry(r,r2,h,14),x,y,z,c,a);
  function sign(text,x,y,z,w,h,c=white,bg=black){
   const cv=document.createElement('canvas');cv.width=512;cv.height=128;
-  const ctx=cv.getContext('2d');ctx.fillStyle=bg;ctx.fillRect(0,0,512,128);
+  const ctx=cv.getContext('2d');if(bg){ctx.fillStyle=bg;ctx.fillRect(0,0,512,128);}
   ctx.fillStyle='#'+new T.Color(c).getHexString();ctx.font='900 100px Arial';
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,69,482);
   const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
-  const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map}));
+  const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,alphaTest:bg?0:.45}));
   m.position.set(x,y,z);group.add(m);
  }
  function shelves(w,h,d,n,c=steel){
@@ -47,11 +47,65 @@ export function prop(id){
  }
  switch(id){
  case 1: register(add);break;
- case 4:
+ case 4:{
+  // Same footprint. Close the risers all the way down to the counter.
   for(let j=0;j<3;j++){
-   box(0,.03+j*.04,.1-j*.1,.38,.06,.098,red);
-   for(let i=0;i<5;i++)box((i-2)*.07,.093+j*.04,.1-j*.1,.059,.073,.067,colors[(i+j)%5]);
-  }break;
+   const h=.06+j*.04;
+   box(0,h/2,.1-j*.1,.38,h,.1,red);
+  }
+  // Slim gum packs, taller folded candy bags and capped lighters.
+  let left=-.176;
+  for(const [w,h,c] of [[.078,.036,blue],[.059,.05,mint],[.072,.043,yellow],[.05,.055,velvet],[.069,.037,white]]){
+   box(left+w/2,.06+h/2,.105,w,h,.069,c);
+   box(left+w*.28,.06+h/2,.14,.012,h,.003,c===white?red:white);
+   left+=w+.006;
+  }
+  for(const [x,w,h,c] of [[-.132,.081,.087,yellow],[-.04,.086,.108,velvet],[.05,.076,.079,blue]]){
+   const bag=new T.BoxGeometry(w,h,.07),p=bag.attributes.position;
+   for(let i=0;i<p.count;i++)if(p.getY(i)>0)p.setZ(i,p.getZ(i)*.27);
+   bag.computeVertexNormals();
+   add(bag,x,.1+h/2,0,c);
+   box(x,.1+h,0,w+.006,.009,.023,white);
+  }
+  for(let i=0;i<5;i++){
+   const h=[.072,.094,.084,.103,.08][i],x=(i-2)*.049-.047;
+   box(x,.14+h/2,-.091,.033,h,.025,[mint,white,yellow,blue,velvet][i]);
+   box(x-.004,.149+h,-.091,.025,.018,.024,chrome);
+   box(x+.012,.145+h,-.091,.008,.01,.024,black);
+  }
+  for(const [x,z,r,h,c] of [[.138,0,.033,.065,mint],[.132,-.095,.043,.097,yellow]]){
+   const base=z===0?.1:.14;
+   const tin=new T.CylinderGeometry(r,r,h,8).toNonIndexed();
+   tin.computeVertexNormals();
+   tin.setIndex(Array.from({length:tin.attributes.position.count},(_,i)=>i));
+   add(tin,x,base+h/2,z,c);
+   box(x,base+h+.005,z,r*1.6,.01,r*1.6,white);
+  }
+  // Die-cut backboard and a raised sale flash, visible in profile.
+  function card(shape,x,y,z,depth,c){
+   const g=new T.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:3});
+   g.setIndex(Array.from({length:g.attributes.position.count},(_,i)=>i));
+   add(g,x,y,z,c);
+  }
+  function panel(w,h,r){
+   const s=new T.Shape();
+   s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(w/2,h-r);
+   s.quadraticCurveTo(w/2,h,w/2-r,h);s.lineTo(-w/2+r,h);
+   s.quadraticCurveTo(-w/2,h,-w/2,h-r);s.closePath();
+   return s;
+  }
+  card(panel(.38,.424,.046),0,0,-.158,.008,yellow);
+  card(panel(.364,.416,.039),0,0,-.151,.003,red);
+  const flash=new T.Shape();
+  for(let i=0;i<24;i++){
+   const a=i*Math.PI/12,r=i%2?.74:1;
+   const x=.148*r*Math.cos(a),y=.083*r*Math.sin(a);
+   if(i)flash.lineTo(x,y);else flash.moveTo(x,y);
+  }
+  flash.closePath();
+  card(flash,0,.332,-.148,.008,yellow);
+  sign('2 FOR 1',0,.332,-.138,.183,.053,black,null);
+  break;}
  case 5:
   round(0,.07,0,.11,.14,red);
   for(let i=0;i<7;i++)round(0,.18+i*.022,0,.083,.115,i%2?white:red,0,.066);break;

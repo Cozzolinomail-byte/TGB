@@ -37,3 +37,5 @@ La scheda Consuelo espone Alza il ciuffo e Prova il passo; il primo usa partFrin
 - HELL’S Vestizione 14 · V04. Registratore 01 v03 approvato dall’autore come riferimento low poly degli arredi (modello 9b6a2300). La stazione e gli altri arredi restano in revisione. Mantenuti ingombro, posizione, bianco grigio, 31 tasti e doppio display. Smussi piani e superfici senza scritte. Eliminati scontrino, serratura e minuteria. Nessun altro arredo modificato.
 
 - HELL’S Vestizione 15 · V04. Su indicazione dell’autore ritirato lo 03, espositore di sigarette a parete, recuperabile in b53b35a. Resta il distributore automatico 62. Identificativi invariati.
+
+- HELL’S Vestizione 16 · V04. Espositore 04 v02 in revisione. Stessa posizione sul banco e tre gradini rossi. Assortimento di formati e cartonato ad angoli smussati con stella gialla e offerta provvisoria 2 FOR 1.
