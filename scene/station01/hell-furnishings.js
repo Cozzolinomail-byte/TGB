@@ -1,4 +1,4 @@
-import {squirtCan,coolerHeader} from "./squirt.js";
+import {squirtCan,coolerHeader,coolerSides,coolerTop} from "./squirt.js";
 import {SVGLoader} from "three/addons/loaders/SVGLoader.js";
 import {trident} from "./hell-trident.js";
 import {register} from "./cash-register.js";
@@ -153,32 +153,44 @@ export function prop(id){
   box(0,0,0,w,h,.09,black);
   sign(id===10?"HELL’S":"SEXY CAR WASH",0,0,.049,w*.98,h*.94,id===10?red:yellow,id===10?black:red);break;}
  case 11:{
-  box(0,1.01,-.26,.652,1.46,.06,black);
-  box(0,.14,0,.74,.28,.58,red);
-  for(let i=0;i<5;i++)box(0,.065+i*.032,.293,.61,.018,.009,black);
-  box(0,1.87,0,.74,.26,.58,red);
-  const header=coolerHeader();header.position.set(0,1.87,.292);group.add(header);
+  // Faceted corners, open through the front, solid back.
+  const shell=new T.Shape();
+  shell.moveTo(-.274,.053);
+  shell.lineTo(-.274,1.947);shell.quadraticCurveTo(-.274,1.984,-.237,1.984);
+  shell.lineTo(.237,1.984);shell.quadraticCurveTo(.274,1.984,.274,1.947);
+  shell.lineTo(.274,.053);shell.quadraticCurveTo(.274,.016,.237,.016);
+  shell.lineTo(-.237,.016);shell.quadraticCurveTo(-.274,.016,-.274,.053);
+  const opening=new T.Path();
+  opening.moveTo(-.26,.256);opening.lineTo(.26,.256);opening.lineTo(.26,1.764);opening.lineTo(-.26,1.764);
+  shell.holes.push(opening);
+  const casing=new T.ExtrudeGeometry(shell,{depth:.548,curveSegments:2,bevelSize:.016,bevelThickness:.016,bevelSegments:1});
+  casing.translate(0,0,-.274);
+  group.add(new T.Mesh(casing,new T.MeshStandardMaterial({color:red,flatShading:true})));
+  box(0,1.01,-.256,.52,1.508,.05,black);
+  for(let i=0;i<5;i++)box(0,.068+i*.031,.293,.45,.016,.009,black);
+  const header=coolerHeader();header.scale.set(.74,.87,1);header.position.set(0,1.875,.292);group.add(header);
+  round(0,2.018,0,.098,.036,black);
+  const rotor=coolerTop();rotor.position.y=2.034;group.add(rotor,coolerSides());
   for(const side of [-1,1]){
-   box(side*.348,1.01,0,.044,1.46,.58,red);
-   box(side*.317,1.01,.22,.014,1.4,.02,white);
-   box(side*.321,1.01,.286,.043,1.46,.032,black);
-   box(0,1.01+side*.71,.286,.61,.04,.032,black);
-   box(.32,1+side*.23,.325,.025,.03,.05,chrome);
+   box(side*.23,1.01,.22,.012,1.42,.02,white);
+   box(side*.24,1.01,.286,.031,1.49,.032,black);
+   box(0,1.01+side*.73,.286,.45,.03,.032,black);
+   box(.24,1+side*.23,.325,.025,.03,.05,chrome);
   }
-  box(.32,1,.352,.028,.49,.032,chrome);
-  const glass=new T.Mesh(new T.PlaneGeometry(.61,1.39),new T.MeshBasicMaterial({color:0xbceaff,transparent:true,opacity:.09,depthWrite:false}));
+  round(.24,1,.352,.017,.49,chrome);
+  const glass=new T.Mesh(new T.PlaneGeometry(.46,1.44),new T.MeshBasicMaterial({color:0xbceaff,transparent:true,opacity:.09,depthWrite:false}));
   glass.position.set(0,1.01,.284);group.add(glass);
-  for(let j=0;j<7;j++){
-   box(0,.345+j*.197,0,.65,.018,.46,steel);
-   box(0,.345+j*.197,.233,.65,.02,.009,j%2?black:red);
+  for(let j=0;j<9;j++){
+   box(0,.319+j*.157,0,.48,.018,.46,steel);
+   box(0,.319+j*.157,.233,.48,.02,.009,j%2?black:red);
   }
   // Two draw calls per flavour regardless of shelf count.
   for(const zero of [false,true]){
    for(const part of squirtCan(zero).children){
-    const stock=new T.InstancedMesh(part.geometry,part.material,(zero?3:4)*8);
+    const stock=new T.InstancedMesh(part.geometry,part.material,(zero?4:5)*6);
     let i=0;
-    for(let j=zero?1:0;j<7;j+=2)for(let k=0;k<8;k++){
-     stock.setMatrixAt(i++,new T.Matrix4().makeTranslation((k-3.5)*.075,.354+j*.197+part.position.y,.18));
+    for(let j=zero?1:0;j<9;j+=2)for(let k=0;k<6;k++){
+     stock.setMatrixAt(i++,new T.Matrix4().makeTranslation((k-2.5)*.073,.328+j*.157+part.position.y,.18));
     }
     group.add(stock);
    }
@@ -519,7 +531,7 @@ export function furnish(scene,world){
  put(7,6.72,-2.81,floor+2.06);
  put(10,6,-2.83,floor+2.91);
  stand(61,.1,-2.67);
- stand(11,.97,-2.57);stand(12,1.76,-2.57);
+ stand(11,.97,-2.57).traverse(child=>{if(child.userData.rpm)moving.push(child)});stand(12,1.76,-2.57);
  stand(14,4.11,-2.64);stand(13,1.25,-1.03);
  const carousel=stand(15,1.52,1.47);
  stand(62,5.51,1.52,Math.PI);
@@ -562,7 +574,7 @@ export function furnish(scene,world){
   const mesh=new T.Mesh(mergeGeometries(geometries),paint);
   mesh.name=name;mesh.receiveShadow=mesh.castShadow=true;scene.add(mesh);
  }
- if(templates.size!==Object.keys(approved).length||moving.length!==3)throw Error('Incomplete HELL furnishings');
+ if(templates.size!==Object.keys(approved).length||moving.length!==4)throw Error('Incomplete HELL furnishings');
  document.documentElement.dataset.hellProps=String(templates.size);
  return dt=>{
   carousel.rotation.y+=dt*.32;

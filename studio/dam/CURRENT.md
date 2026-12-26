@@ -51,3 +51,5 @@ La scheda Consuelo espone Alza il ciuffo e Prova il passo; il primo usa partFrin
 - HELL’S Vestizione 21 · V04. Squirt 63 v02 in revisione. Due varianti richieste, Classic rossa e Zero Sugar nera, con tridente, fiamme e linguetta rossa. Unica scheda DAM. La proposta turchese resta in 8f439da.
 
 - HELL’S Vestizione 22 · V04. Lattine Squirt 63 v02 Classic e Zero Sugar approvate dall’autore (84507703). Frigorifero bibite 11 v02 dedicato a Squirt in revisione, nella posizione originale. Porta statica. Seguirà l’espositore «Prova lo Squirt ghiacciato».
+
+- HELL’S Vestizione 23 · V04. Frigorifero Squirt 11 v03 in revisione. Larghezza 58 cm, nove file da sei, smussi sfaccettati, grafiche laterali e Classic inclinata sul tridente rotante a 4 giri/min. Porta statica. Lattine 63 v02 invariate.

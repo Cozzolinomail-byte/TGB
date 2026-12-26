@@ -100,3 +100,43 @@ export function squirtCan(zero=false){
  for(const m of can.children)m.castShadow=m.receiveShadow=true;
  return can;
 }
+
+// One print shared by both outward-facing side panels.
+export function coolerSides(){
+ const canvas=document.createElement("canvas");
+ canvas.width=512;canvas.height=1792;
+ const c=canvas.getContext("2d");
+ function fill(color,path){c.fillStyle=color;c.fill(new Path2D(path))}
+ c.fillStyle="#ce1015";c.fillRect(0,0,512,1792);
+ const flames="M0 1792V986L66 1140L109 925L77 674L135 743L187 472L151 254L237 342L299 43L319 301L391 211L357 498L447 392L420 752L506 653L464 1002L512 922V1792Z";
+ fill("#ff7900",flames);
+ c.save();c.translate(26,144);c.scale(.88,.93);fill("#ffce05",flames);c.restore();
+ fill("#140d12","M236 883V683L127 628V496H95L149 397L204 496H171V599L236 631V426H201L256 316L311 426H276V631L341 599V496H308L363 397L417 496H385V628L276 683V883Z");
+ fill("#b20c12","M0 830L512 681V975L0 1117Z");
+ c.save();c.transform(1.29,-.34,-.13,1.58,49,847);lettering(c,"#140d12","#fff0bf");c.restore();
+ fill("#ce1015","M0 1792V1300L69 1431L133 1195L115 1513L180 1580L262 1321L230 1422L270 1211L344 1048L326 1363L390 1486L439 1257L512 1163V1792Z");
+ fill("#ffca05","M50 1792L76 1638L125 1711L218 1514L188 1708L266 1792M322 1792L441 1455L420 1682L483 1627L466 1792Z");
+ const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+ const panel=new T.Mesh(new T.PlaneGeometry(.536,1.87),new T.MeshStandardMaterial({map}));
+ const sides=new T.Group();
+ for(const sign of [-1,1]){
+  const m=panel.clone();m.rotation.y=sign*Math.PI/2;m.position.set(sign*.291,1,0);sides.add(m);
+ }
+ return sides;
+}
+
+export function coolerTop(){
+ const rotor=new T.Group();rotor.userData.rpm=4;
+ const can=squirtCan(),tilt=new T.Group();
+ can.scale.setScalar(3.2);can.position.y=-.061*3.2;
+ tilt.add(can);tilt.rotation.z=-.42;tilt.position.y=.29;rotor.add(tilt);
+ const dark=new T.MeshStandardMaterial({color:0x211920,flatShading:true});
+ const shaft=new T.Mesh(new T.CylinderGeometry(.017,.017,.56,8),dark);
+ shaft.position.y=.28;rotor.add(shaft);
+ const fork=new T.Shape();
+ fork.moveTo(-.017,.51);
+ for(const [x,y] of [[-.119,.553],[-.119,.654],[-.14,.654],[-.102,.739],[-.064,.654],[-.085,.654],[-.085,.578],[-.017,.55],[-.017,.692],[-.041,.692],[0,.78],[.041,.692],[.017,.692],[.017,.55],[.085,.578],[.085,.654],[.064,.654],[.102,.739],[.14,.654],[.119,.654],[.119,.553],[.017,.51]])fork.lineTo(x,y);
+ const head=new T.ExtrudeGeometry(fork,{depth:.027,bevelEnabled:false});
+ head.translate(0,0,-.0135);rotor.add(new T.Mesh(head,dark));
+ return rotor;
+}
