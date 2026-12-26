@@ -1,3 +1,4 @@
+import {hellRed} from "./hell-palette.js";
 import preset from "./skins/hell.json";
 import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
 const DEFAULT_HELL=preset;
@@ -12,9 +13,11 @@ export function dressHell(scene,world,T,initial=DEFAULT_HELL) {
   let state=normalizeHell(initial),roofsVisible=true;
   const logos=[],flames=[];
   const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.82});
-  const wall=mat(state.walls),roof=mat(state.canopy),frame=mat(state.frames),column=mat(state.columns),trim=mat("#d71920");
+  const wall=mat(state.walls),roof=mat(state.canopy),frame=mat(state.frames),column=mat(state.columns),trim=mat(hellRed);
   roof.roughness=.85;
   const metal=new T.MeshStandardMaterial({color:0x444e54,metalness:.28,roughness:.65});
+  const lacquer=new T.MeshStandardMaterial({color:hellRed,roughness:.34});
+  const black=mat("#272328"), brass=mat("#ffe000"), chrome=mat("#91999c");
   const plinth=mat("#444e54");
   const tile=document.createElement("canvas");
   tile.width=tile.height=128;
@@ -32,7 +35,15 @@ export function dressHell(scene,world,T,initial=DEFAULT_HELL) {
   const h=world.size.canopyHeight;
   const frontGlass=world.parts.filter(m=>m.name.startsWith("Vetrata")&&m.userData.kind==="glass");
   for(const m of world.parts){
-    if(m.userData.corrugated) m.material=metal;
+    if(["Bancone","Retrobanco","Doghe banco"].includes(m.name)) m.material=lacquer;
+    else if(["Piano banco","Zoccolo banco","Ribalta"].includes(m.name)) m.material=black;
+    else if(m.name==="Profilo banco") m.material=brass;
+    else if(m.name==="Caffè") m.material=m.scale.y>.2?lacquer:black;
+    else if(["Gruppo caffè","Scaldavivande"].includes(m.name)) m.material=chrome;
+    else if(m.name==="Marciapiede" || m.userData.hellIsland ||
+      /^(Gradino |Pianerottolo|Rampa carrabile|Bordo rampa|Dislivello|Architrave lavaggio|Portale lavaggio|Architrave rimessa)/.test(m.name) ||
+      (m.name==="Rimessa" && m.userData.kind==="floor")) m.material=wall;
+    else if(m.userData.corrugated) m.material=metal;
     else if(m.name==="Zoccolo opaco") m.material=plinth;
     else if(m.name==="Negozio" && m.userData.kind==="floor") m.material=floor;
     else if(m.userData.hellIslandColumn){

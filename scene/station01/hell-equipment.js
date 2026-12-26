@@ -1,10 +1,11 @@
+import {hellRed} from "./hell-palette.js";
 import * as T from "three";
 import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";
 
 // Static fittings share one draw per visibility group.
 export function fitHell(scene,size,roofs,blocks,parts){
   const steel=0x768086, dark=0x343d43, zinc=0xb9c0bf, ivory=0xdedbd0;
-  const red=0xb92927, yellow=0xffc526;
+  const red=hellRed, yellow=0xffc526;
   const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.72});
   let batch=[];
   function add(g,color,x,y,z){

@@ -2,14 +2,14 @@
   "schema": 1,
   "station": "hell",
   "canopy": "#ffe000",
-  "logo": "#c52323",
+  "logo": "#d71920",
   "walls": "#bcb8b0",
-  "columns": "#444e54",
+  "columns": "#bcb8b0",
   "frames": "#424448",
   "logoScale": 1,
   "logosVisible": true,
   "flames": {
-    "outer": "#c52323",
+    "outer": "#d71920",
     "inner": "#efc500",
     "height": 0.25,
     "visible": true

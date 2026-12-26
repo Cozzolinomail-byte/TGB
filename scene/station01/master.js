@@ -1,3 +1,4 @@
+import {hellRed,pumpGraphics} from "./hell-palette.js";
 import { fitHell } from "./hell-equipment.js";
 import { column, pedestal, spine, pavement } from "./supports.js";
 import { signatureRoof, forks } from "./identities.js";
@@ -204,6 +205,36 @@ export function master(
   function counter() {
     function fixture(name, x, z, ...args) {
       return box(name, x, z + shift, ...args);
+    }
+    if (layout==="hell") {
+      // One operator. Leave 1.20 m between the edges of the two worktops.
+      const x=5.94, width=2.64, front=.43, rear=-1.55;
+      for(const [name,z] of [["Bancone",front],["Retrobanco",rear]]){
+        fixture(name,x,z,width-.08,.68,.85,.11);
+        fixture("Zoccolo banco",x,z,width-.16,.60,.11);
+        fixture("Profilo banco",x,z,width-.03,.72,.035,.905,"trim");
+        fixture("Piano banco",x,z,width,.78,.07,.96);
+      }
+      // Short upholstered ribs on the public face, in a single instanced draw.
+      const ribs=new T.InstancedMesh(cube,white,16);
+      for(let i=0;i<16;i++){
+        const matrix=new T.Matrix4().makeScale(.145,.735,.04);
+        matrix.setPosition((i-7.5)*.158,0,0);
+        ribs.setMatrixAt(i,matrix);
+      }
+      ribs.position.set(x,.51,front+.345+shift);
+      ribs.name="Doghe banco";ribs.userData.kind="trim";
+      scene.add(ribs);parts.push(ribs);
+      fixture("Scaldavivande",6.60,rear,1,.49,.5,1.03);
+      fixture("Sportello scaldavivande",6.60,rear+.27,.83,.04,.37,1.09,"glass");
+      fixture("Caffè",5.27,rear-.16,.87,.27,.68,1.03);
+      for(const y of [1.03,1.53])fixture("Caffè",5.27,rear+.09,.87,.46,.09,y);
+      for(const dx of [-.2,.2])fixture("Gruppo caffè",5.27+dx,rear+.15,.11,.11,.13,1.41);
+      const hinge=front-.39, span=front-rear-.78-.02;
+      const flap=fixture("Ribalta",4.92,hinge-span/2,.6,span,.07,.96);
+      flap.geometry=cube.clone().translate(0,0,-.5);
+      flap.position.z=hinge+shift;
+      return flap;
     }
     function bench(name, x, z, w, d) {
       fixture(name, x, z, w, d, 0.96);
@@ -627,7 +658,7 @@ export function master(
     s.lineTo(x,z-r);s.quadraticCurveTo(x,z,x-r,z);s.lineTo(-x+r,z);
     s.quadraticCurveTo(-x,z,-x,z-r);s.lineTo(-x,-z+r);s.quadraticCurveTo(-x,-z,-x+r,-z);
     const islandGeo=new T.ExtrudeGeometry(s,{depth:islandH,bevelEnabled:false,curveSegments:5}).rotateX(-Math.PI/2);
-    const guardMat=new T.MeshStandardMaterial({color:0xd71920,roughness:.65,metalness:.1});
+    const guardMat=new T.MeshStandardMaterial({color:hellRed,roughness:.65,metalness:.1});
     const baseMat=new T.MeshStandardMaterial({color:0x687278,roughness:.85});
     function guard(x,z,label){
       const top=pavement+islandH,bot=top+.025,high=top+.78,half=.34,bend=.13;
@@ -655,6 +686,7 @@ export function master(
     pumpReady=new Promise((resolve,reject)=>new GLTFLoader().parse(bytes.buffer,"",g=>{
       const root=g.scene,bounds=new T.Box3().setFromObject(root),extent=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
       if(extent.x>islandW||extent.z>islandD)throw Error("Pump exceeds island footprint");
+      pumpGraphics(root);
       root.traverse(m=>{
         if(m.material?.map && m.material.alphaTest>0){
           Object.assign(m.material,{polygonOffset:true,polygonOffsetUnits:-3,alphaToCoverage:true});
@@ -801,7 +833,7 @@ export function master(
       );
     flap.rotation.x = T.MathUtils.damp(
       flap.rotation.x,
-      Math.hypot(p.x - mirror * 4.12, p.z + 0.49 - shift) < 1.55 ? 1.57 : 0,
+      Math.hypot(p.x - flap.position.x, p.z - flap.position.z + flap.scale.z/2) < 1.55 ? 1.57 : 0,
       9,
       dt,
     );
