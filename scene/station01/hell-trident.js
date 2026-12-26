@@ -1,0 +1,2 @@
+// Shared outline in the approved fascia logo's SVG coordinates.
+export const trident = 'M299 232 V94 C241 88 237 58 256 33 L243 35 L268 0 Q290 30 273 55 Q262 75 299 78 L305 32 L290 34 L313 0 L336 34 L321 32 L327 78 Q364 75 353 55 Q336 30 358 0 L383 35 L370 33 C389 58 385 88 327 94 ';

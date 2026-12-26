@@ -1,3 +1,5 @@
+import {SVGLoader} from "three/addons/loaders/SVGLoader.js";
+import {trident} from "./hell-trident.js";
 import {register} from "./cash-register.js";
 import * as T from "three";
 import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";
@@ -96,15 +98,20 @@ export function prop(id){
   }
   card(panel(.38,.424,.046),0,0,-.158,.008,yellow);
   card(panel(.364,.416,.039),0,0,-.151,.003,red);
+  // Close the shaft without the letter L foot. Keep the three points above the card.
+  const svg=new SVGLoader().parse('<svg xmlns="http://www.w3.org/2000/svg"><path d="'+trident+'V232Z"/></svg>');
+  const fork=SVGLoader.createShapes(svg.paths[0])[0];
+  const outline=new T.Shape(fork.getPoints(3).map(p=>new T.Vector2((p.x-313)*.00081,(232-p.y)*.00081)));
+  card(outline,-.122,.263,-.148,.008,yellow);
   const flash=new T.Shape();
   for(let i=0;i<24;i++){
    const a=i*Math.PI/12,r=i%2?.74:1;
-   const x=.148*r*Math.cos(a),y=.083*r*Math.sin(a);
+   const x=.121*r*Math.cos(a),y=.083*r*Math.sin(a);
    if(i)flash.lineTo(x,y);else flash.moveTo(x,y);
   }
   flash.closePath();
-  card(flash,0,.332,-.148,.008,yellow);
-  sign('1 FOR 2',0,.332,-.138,.183,.053,black,null);
+  card(flash,.054,.332,-.148,.008,yellow);
+  sign('1 FOR 2',.054,.332,-.138,.159,.053,black,null);
   break;}
  case 5:
   round(0,.07,0,.11,.14,red);

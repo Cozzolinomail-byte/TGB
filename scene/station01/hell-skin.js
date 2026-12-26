@@ -1,3 +1,4 @@
+import {trident} from "./hell-trident.js";
 import {hellRed} from "./hell-palette.js";
 import preset from "./skins/hell.json";
 import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
@@ -79,7 +80,7 @@ export function dressHell(scene,world,T,initial=DEFAULT_HELL) {
   const glyphs=[
   ['M66 103 H94 V154 H143 V103 H171 V232 H143 V180 H94 V232 H66Z',-255,66],
   ['M190 103 H280 V128 H218 V153 H270 V178 H218 V207 H280 V232 H190Z',-141,190],
-  ['M299 232 V94 C241 88 237 58 256 33 L243 35 L268 0 Q290 30 273 55 Q262 75 299 78 L305 32 L290 34 L313 0 L336 34 L321 32 L327 78 Q364 75 353 55 Q336 30 358 0 L383 35 L370 33 C389 58 385 88 327 94 V205 H355 V232Z',0,313],
+  [trident+'V205 H355 V232Z',0,313],
   ['M408 103 H436 V205 H498 V232 H408Z',51,408],
   ['M0 123 L20 103 H105 V129 H30 V153 H85 L105 173 V212 L85 232 H0 V206 H75 V180 H20 L0 160Z',161,0],
   ['M0 109 H13 V139 H0Z',144,0]];
