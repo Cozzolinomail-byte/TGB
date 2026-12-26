@@ -377,16 +377,12 @@ export function master(
     }
     const support = layout === "hell" ? 2.3 : Math.min(5, canopyWidth / 2 - 1);
     for (const x of [-support, support])
-      for (const z of [pumpZ + Math.min(4, size.gap - 2.9), lane + 2.9]) {
-        column(
-          box,
-          "Pilastro",
-          x,
-          z,
-          0.46,
-          0.46,
-          canopyHeight - (size.roadside ? 0.78 : 0.32),
-        );
+      for (const z of (layout==="hell"?[lane-2.6,lane+2.6]:[pumpZ + Math.min(4, size.gap - 2.9), lane + 2.9])) {
+        const columnTop=canopyHeight-(size.roadside?.78:.32);
+        if(layout==="hell"){
+          const m=box("Pilastro",x,z,.46,.46,columnTop-pavement-.12,pavement+.12);
+          m.userData.hellIslandColumn=true;
+        }else column(box,"Pilastro",x,z,.46,.46,columnTop);
         if (size.roadside) {
           const collar = box(
             "Raccordo pilastro",
@@ -555,17 +551,33 @@ export function master(
     const positions=[{z:pumpZ,label:"Auto"},{z:lane-2.6,label:"Diesel"},{z:lane+2.6,label:"Satellite"}];
     const curbMaterial=new T.MeshStandardMaterial({color:0xb6b8b8,roughness:.92});
     const proxyMaterial=new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false});
-    // 3.00 x 1.00 m islands, 0.12 m above the forecourt; long axis follows vehicle lanes.
-    const islandW=3,islandD=1,islandH=.12,r=.20;
+    // Long shared pump / column islands, with sufficient width for six impact guards.
+    const islandW=6.4,islandD=1.1,islandH=.12,r=.24;
     const s=new T.Shape(),x=islandW/2,z=islandD/2;
     s.moveTo(-x+r,-z);s.lineTo(x-r,-z);s.quadraticCurveTo(x,-z,x,-z+r);
     s.lineTo(x,z-r);s.quadraticCurveTo(x,z,x-r,z);s.lineTo(-x+r,z);
     s.quadraticCurveTo(-x,z,-x,z-r);s.lineTo(-x,-z+r);s.quadraticCurveTo(-x,-z,-x+r,-z);
     const islandGeo=new T.ExtrudeGeometry(s,{depth:islandH,bevelEnabled:false,curveSegments:5}).rotateX(-Math.PI/2);
+    const guardMat=new T.MeshStandardMaterial({color:0xd71920,roughness:.65,metalness:.1});
+    const baseMat=new T.MeshStandardMaterial({color:0x687278,roughness:.85});
+    function guard(x,z,label){
+      const top=pavement+islandH,bot=top+.025,high=top+.78,half=.34,bend=.13;
+      const v=(y,d)=>new T.Vector3(x,y,z+d),path=new T.CurvePath();
+      path.add(new T.LineCurve3(v(bot,-half),v(high-bend,-half)));
+      path.add(new T.QuadraticBezierCurve3(v(high-bend,-half),v(high,-half),v(high,-half+bend)));
+      path.add(new T.LineCurve3(v(high,-half+bend),v(high,half-bend)));
+      path.add(new T.QuadraticBezierCurve3(v(high,half-bend),v(high,half),v(high-bend,half)));
+      path.add(new T.LineCurve3(v(high-bend,half),v(bot,half)));
+      const m=new T.Mesh(new T.TubeGeometry(path,24,.048,8,false),guardMat);
+      m.name="Protezione antiurto U · "+label;m.castShadow=true;m.receiveShadow=true;m.userData.kind="trim";m.userData.hellGuard=true;
+      scene.add(m);parts.push(m);
+      for(const d of [-half,half]){const foot=box("Piastra protezione U",x,z+d,.15,.15,.032,top,"trim");foot.material=baseMat;}
+    }
     const proxies=positions.map(({z,label})=>{
       const island=box("Isola rifornimento · "+label,0,z,islandW,islandD,islandH,pavement);
       island.geometry=islandGeo;island.scale.set(1,1,1);island.position.y=pavement;island.material=curbMaterial;
       island.userData.hellIsland=true;
+      for(const side of [-1,1])guard(side*1.17,z,label);
       const proxy=box("HELL'S Pump 11 · "+label,0,z,1.412,.755,2.205,pavement+islandH);
       proxy.material=proxyMaterial;proxy.castShadow=false;proxy.receiveShadow=false;
       return proxy;
@@ -587,6 +599,10 @@ export function master(
       document.documentElement.dataset.hellPump="11";
       document.documentElement.dataset.hellPumpCount=String(instances.length);
       document.documentElement.dataset.hellIslandCount=String(parts.filter(m=>m.userData.hellIsland).length);
+      document.documentElement.dataset.hellGuardCount=String(parts.filter(m=>m.userData.hellGuard).length);
+      const columns=parts.filter(m=>m.userData.hellIslandColumn);
+      if(columns.length!==4||columns.some(c=>!positions.some(p=>Math.abs(p.z-c.position.z)+.23<=islandD/2&&Math.abs(c.position.x)+.23<=islandW/2)))throw Error("Canopy column outside its island");
+      document.documentElement.dataset.hellIslandColumns=String(columns.length);
       resolve(instances);
     },reject));
   }else pump("Bifacciale auto", pumpZ);

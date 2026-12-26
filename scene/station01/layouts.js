@@ -65,6 +65,6 @@ export function dimensions(id) {
     garageFront: gd - 5.5,
     pumpZ,
     lane: pumpZ + gap,
-    ...(spec.traffic?{entrance:{x:spec.traffic.entryX,z:pumpZ+gap,yaw:Math.PI/2},exit:{x:spec.traffic.exitX,z:pumpZ+gap}}:{}),
+    ...(spec.traffic?{entrance:{x:spec.traffic.entryX+(id==="hell"?6:0),z:id==="hell"?spec.traffic.roadZ-spec.traffic.roadWidth/2-3.5:pumpZ+gap,yaw:Math.PI/2},exit:{x:spec.traffic.exitX,z:pumpZ+gap}}:{}),
   };
 }

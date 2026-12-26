@@ -1,4 +1,5 @@
 import preset from "./skins/hell.json";
+import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
 const DEFAULT_HELL=preset;
 function normalizeHell(x={}){
  const d=DEFAULT_HELL,f=x?.flames||{};
@@ -35,16 +36,25 @@ export function dressHell(scene,world,T,initial=DEFAULT_HELL) {
   ['M408 103 H436 V205 H498 V232 H408Z',51,408],
   ['M0 123 L20 103 H105 V129 H30 V153 H85 L105 173 V212 L85 232 H0 V206 H75 V180 H20 L0 160Z',161,0],
   ['M0 109 H13 V139 H0Z',144,0]];
-  const lc=document.createElement('canvas');lc.width=1024;lc.height=440;
-  const g=lc.getContext('2d'),logoTex=texture(lc);
-  function paintLogo(){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,lc.width,lc.height);g.scale(1.7,1.7);g.translate(290,12);g.fillStyle=state.logo;for(const [path,o,x] of glyphs){g.save();g.translate(o-x,0);g.fill(new Path2D(path));g.restore()}logoTex.needsUpdate=true}
-  const logoMat=new T.MeshBasicMaterial({map:logoTex,alphaTest:.1,side:T.FrontSide});
-  const logoW=1.55, logoH=logoW*440/1024;
-  for(const [x,z,a] of [[cx,cz+d/2+.03,0],[cx,cz-d/2-.03,Math.PI],[cx+w/2+.03,cz,Math.PI/2],[cx-w/2-.03,cz,-Math.PI/2]]){
-    const m=new T.Mesh(new T.PlaneGeometry(logoW,logoH),logoMat);
-    m.name="HELL'S · logo fascia";m.position.set(x,h+.46,z);m.rotation.y=a;
-    m.userData.skinLogo=true;scene.add(m);world.roofs.push(m);logos.push(m);
+  // Preserve the approved glyph outlines; extrude the actual lettering in metres.
+  // Normal letter height .645 m fills the .73 m yellow fascia. The trident rises above it.
+  const xml='<svg xmlns="http://www.w3.org/2000/svg">'+glyphs.map(([path,o,x])=>'<path transform="translate('+(o-x)+' 0)" d="'+path+'"/>').join('')+'</svg>';
+  const svg=new SVGLoader().parse(xml);
+  const shapes=svg.paths.flatMap(path=>SVGLoader.createShapes(path));
+  if(shapes.length<6)throw Error("Missing approved HELL logo glyphs");
+  const logoGeo=new T.ExtrudeGeometry(shapes,{depth:.065,bevelEnabled:false,curveSegments:8});
+  logoGeo.scale(.005,-.005,1);
+  logoGeo.translate(0,232*.005,0);
+  logoGeo.computeVertexNormals();
+  const logoMat=new T.MeshStandardMaterial({color:state.logo,roughness:.65,side:T.DoubleSide});
+  function paintLogo(){logoMat.color.set(state.logo);}
+  for(const [x,z,a] of [[cx,cz+d/2+.018,0],[cx,cz-d/2-.018,Math.PI],[cx+w/2+.018,cz,Math.PI/2],[cx-w/2-.018,cz,-Math.PI/2]]){
+    const m=new T.Mesh(logoGeo,logoMat);
+    m.name="HELL'S · lettering 3D fascia";m.position.set(x,h+.11,z);m.rotation.y=a;
+    m.userData.skinLogo=true;m.userData.hellRaisedLogo=true;m.castShadow=true;
+    scene.add(m);world.roofs.push(m);logos.push(m);
   }
+  document.documentElement.dataset.hellRaisedLogos=String(logos.length);
   for(const pane of frontGlass){
     const side=pane.scale.z>pane.scale.x, width=side?pane.scale.z:pane.scale.x;
     const height=pane.scale.y;
