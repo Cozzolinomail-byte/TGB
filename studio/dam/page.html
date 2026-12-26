@@ -37,7 +37,7 @@ function latestCards(host,section){
 }
 function collection(host,signs){
  const title=signs?'Insegne':'Stazioni e ambienti 3D';
- const intro=signs?'4 insegne 3D approvate · Versioni attuali. I loghi vettoriali sono nella sezione Loghi.':'Station Master 04 · proporzioni V03 approvate. Esplora con Parker o ruota il modello.';
+ const intro=signs?'4 insegne 3D approvate + variante HELL’S Goalpost v2 in revisione. I loghi vettoriali sono nella sezione Loghi.':'Station Master 04 · proporzioni V03 approvate. Esplora con Parker o ruota il modello.';
  host.innerHTML='<h1>'+title+'</h1><p>'+intro+'</p><div class="views"></div>';
  for(const [key,name,status,detail,img] of signs?[]:archive.stazioni){
   const card=document.createElement('article');
@@ -49,7 +49,7 @@ function collection(host,signs){
    btn.onclick=()=>{
     const params=new URLSearchParams({pianta:signs?'hell':key,modo:label==='Esplora'?'gioco':'orbita',tetti:'1',vista:signs?'insegna':label==='Esplora'?'interno':'esterno'});
     if(label==='Interni'){params.set('vista','arredi');params.set('tetti','0')}
-    params.set('insegna',key==='hell'||signs?'10':'0');
+    params.set('insegna',key==='hell'||signs?'2':'0');
     frame.title=name+' · '+label;
     frame.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(stationPage),c=>c.charCodeAt(0))).replace('<html lang="it"', '<html lang="it" data-params="'+params.toString().replaceAll('&','&amp;')+'"');
     demo.showModal();

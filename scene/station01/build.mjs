@@ -9,7 +9,7 @@ writeFileSync("dist/index.html",page);
 const ids=["04","fossil","hell","gasino","exx"];
 const safeScript=code.replace(/<\/script/gi,"<\\/script");
 for(const id of ids){
- const html=page.replace('<html lang="it">','<html lang="it" data-params="pianta='+id+'&amp;modo=orbita&amp;tetti=1&amp;vista=esterno&amp;insegna=10">').replace('<script src="game.js"></script>',()=>'<script>'+safeScript+'</script>');
+ const html=page.replace('<html lang="it">','<html lang="it" data-params="pianta='+id+'&amp;modo=orbita&amp;tetti=1&amp;vista=esterno&amp;insegna=2">').replace('<script src="game.js"></script>',()=>'<script>'+safeScript+'</script>');
  writeFileSync("dist/stations/"+id+".html",html);
 }
 writeFileSync("dist/stations/index.json",JSON.stringify(ids.map(id=>({id,file:id+".html"})),null,2));

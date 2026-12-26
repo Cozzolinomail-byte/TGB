@@ -61,7 +61,7 @@ const reflect = layout === "hell" ? mirrorPanes(scene, world) : null;
 const skin=layout==="hell"?dressHell(scene,world,T):null;
 scene.add(actor.root);
 const animateProps=layout==="hell"?furnish(scene,world):null;
-const sign=layout==="hell"?portal10(scene,world):null;
+const sign=layout==="hell"?portal10(scene,world,{variant:query.get("insegna")==="10"?"10":"2"}):null;
 world.pumpReady.catch(e=>{document.documentElement.dataset.hellPump="error";console.error(e);});
 p.set(size.sign, 0, layout === "01" ? 2.4 : size.front - 1.6);
 const initialYaw = layout === "01" ? -0.36 : -1.55 * size.sign;

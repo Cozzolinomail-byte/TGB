@@ -171,6 +171,20 @@ export function signatureRoof(box, id, name, x, z, w, d, y) {
       m.geometry=new T.ExtrudeGeometry(s,{depth:thickness,bevelEnabled:false,curveSegments:8}).rotateX(-Math.PI/2);
       m.userData.hellRoofTrim=isTrim;
       m.userData.hellSmoothRoof=true;
+      if(!isTrim){
+        const g=m.geometry, normals=g.attributes.normal;
+        g.clearGroups();
+        let start=0,previous=-1;
+        for(let i=0;i<normals.count;i+=3){
+          const material=normals.getY(i)>.95?1:0;
+          if(material!==previous){
+            if(i>start)g.addGroup(start,i-start,previous);
+            start=i;previous=material;
+          }
+        }
+        g.addGroup(start,normals.count-start,previous);
+        m.userData.hellBitumen=true;
+      }
     }
     band(name+" · fascia rossa",y,trim,true);
     band(name,y+trim,height-trim);

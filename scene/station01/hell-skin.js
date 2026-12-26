@@ -17,6 +17,7 @@ export function dressHell(scene,world,T,initial=DEFAULT_HELL) {
   const wall=mat(state.walls),roof=mat(state.canopy),frame=mat(state.frames),column=mat(state.columns),trim=mat(hellRed);
   roof.roughness=.85;
   const metal=new T.MeshStandardMaterial({color:0x444e54,metalness:.28,roughness:.65});
+  const bitumen=new T.MeshStandardMaterial({color:0x414345,roughness:1,metalness:0});
   const lacquer=new T.MeshStandardMaterial({color:hellRed,roughness:.34});
   const black=mat("#272328"), brass=mat("#ffe000"), chrome=mat("#91999c");
   const plinth=mat("#444e54");
@@ -69,7 +70,7 @@ export function dressHell(scene,world,T,initial=DEFAULT_HELL) {
       m.geometry=shaft;
       m.material=[trim,roof,column];
     } else if(m.userData.kind==="roof"){
-      m.material=m.userData.hellRoofTrim?trim:roof;
+      m.material=m.userData.hellRoofTrim?trim:m.userData.hellBitumen?[roof,bitumen]:roof;
     }else if(m.name.startsWith("Pilastro")||m.name==="Raccordo pilastro"||m.name==="Capitello")m.material=column;
     else if(m.name.startsWith("Vetrata")&&m.userData.kind!=="glass")m.material=frame;
     else if(/Stipite ingresso|Architrave ingresso/.test(m.name))m.material=frame;
@@ -163,6 +164,7 @@ export function dressHell(scene,world,T,initial=DEFAULT_HELL) {
   let initialized=false;apply(state);
   document.documentElement.dataset.hellSmoothRoofs=String(world.roofs.filter(m=>m.userData.hellSmoothRoof&&!m.userData.hellRoofTrim).length);
   document.documentElement.dataset.hellRedTrim=String(world.roofs.filter(m=>m.userData.hellRoofTrim).length);
+  document.documentElement.dataset.hellBitumen=String(world.roofs.filter(m=>m.userData.hellBitumen).length);
   return {get,apply,showRoofs,reset:()=>apply(DEFAULT_HELL),counts:{logos:logos.length,flames:flames.length}};
 }
 
