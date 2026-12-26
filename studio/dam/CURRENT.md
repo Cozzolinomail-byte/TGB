@@ -39,3 +39,5 @@ La scheda Consuelo espone Alza il ciuffo e Prova il passo; il primo usa partFrin
 - HELL’S Vestizione 15 · V04. Su indicazione dell’autore ritirato lo 03, espositore di sigarette a parete, recuperabile in b53b35a. Resta il distributore automatico 62. Identificativi invariati.
 
 - HELL’S Vestizione 16 · V04. Espositore 04 v02 in revisione. Stessa posizione sul banco e tre gradini rossi. Assortimento di formati e cartonato ad angoli smussati con stella gialla e offerta provvisoria 2 FOR 1.
+
+- HELL’S Vestizione 17 · V04. Espositore 04 v03 in revisione. Il cartonato riporta volutamente **1 FOR 2**. Conservare l’inversione per la [gag al bancone](../../narrativa/hell-dialoghi.md).

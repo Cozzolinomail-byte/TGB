@@ -104,7 +104,7 @@ export function prop(id){
   }
   flash.closePath();
   card(flash,0,.332,-.148,.008,yellow);
-  sign('2 FOR 1',0,.332,-.138,.183,.053,black,null);
+  sign('1 FOR 2',0,.332,-.138,.183,.053,black,null);
   break;}
  case 5:
   round(0,.07,0,.11,.14,red);
