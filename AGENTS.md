@@ -19,3 +19,42 @@ Quando una scena richiede un comportamento che manca a Scout 03F (commessa), rec
 ## Oggetti e interazioni
 
 Nel DAM mantieni una scheda per ogni oggetto corrente, con modello e prova dell’interazione. Per le nuove interazioni separa la proprietà e la zona di contatto dell’oggetto dalla reazione del personaggio. Il motore rileva il contatto e comunica l’effetto. Per esempio, la cacca sporca la scarpa e Parker decide come controllarla e pulirla. La prova originale di questa interazione è ancora in personaggi/parker/world.js e main.js. Quando occorre in un’altra scena, estrai le parti riutilizzabili e verifica la prova originale.
+
+# The Great Bluff · Continuità tecnica
+
+L’autore dirige arte, personaggi e narrativa nel progetto ChatGPT dedicato. Codex cura sviluppo, modellazione 3D e collaudo. Conserva la satira grottesca e metanarrativa del viaggio americano verso Las Vegas. Applica il feedback al modello reale. Proponi separatamente eventuali cambiamenti artistici e lascia all’autore l’approvazione. Procedi autonomamente nelle operazioni tecniche ordinarie.
+
+Usa il repository ufficiale https://github.com/Cozzolinomail-byte/TGB, il [Game Studio](https://cozzolinomail-byte.github.io/TGB/) per le prove e il [DAM](https://cozzolinomail-byte.github.io/TGB/dam.html) per il catalogo. Non creare copie indipendenti o infrastrutture parallele senza autorizzazione. Prima di intervenire confronta main, cronologia, studio/dam/CURRENT.md, studio/dam/build.mjs e i sorgenti interessati. Le note seguenti fotografano d9a5aed e vanno aggiornate con le revisioni successive.
+
+## Decisioni approvate e vincoli
+
+- Low poly 3D caricaturale, geometrie espressive, colori distintivi, dettaglio selettivo e prestazioni Android. Preserva proporzioni, materiali, rig e animazioni originali. Vietate sostituzioni generiche e reinterpretazioni arbitrarie.
+- Parker v14 Prove 03 e Consuelo Passerella 04 sono i riferimenti. Rispetta il mistero di Consuelo e il ciuffo che rivela un solo occhio. Conserva partFringe e le camminate Fluida e Decisa. Mano e soffio non risultano implementati in v23.
+- Rispetta i marchi anche quando i nomi interni differiscono. Insegne approvate FOSSIL FOOL Rotating Sign 01, HELL'S Portal Sign v10, GASino Vertical Sign 05 ed EXXHAUST Totem v14. Solo il portale è integrato nella relativa stazione.
+- Conserva le proporzioni V03 approvate. Usa scene/station01 come base modulare, con geometrie e materiali condivisi, dimensioni coerenti, collisioni sincronizzate e animazioni indipendenti. Riusa i modelli tra viewer e scene.
+
+## Lavori in revisione
+
+- Station Master 04 · V04, base e quattro identità. Mantieni interni ed esterni esplorabili, porte, piazzale e pensilina. Dalla strada si entra a destra e si esce a sinistra. Corsia diesel esterna e TIR rivolto all’uscita anche con architettura specchiata.
+- HELL'S Vestizione 05 · V04 e Pump 11 sono correnti e in revisione. Tre istanze dello stesso GLB, testate gialle con lettering rosso, bordo rosso sottile, fiamme Hot Rod avvolgenti, tubi naturali, pistole in sede e base grigia. Tre isole rialzate da 6,4 × 1,1 × 0,12 m, quattro pilastri integrati e due protezioni a U per pompa.
+- Tetti e pensilina lisci arrotondati con fascia rossa inferiore a filo, vetri fumé con fiamme, lettering estruso e tridente sporgente. Portale v10 luminoso laterale presso l’ingresso, fuori dalla traiettoria del TIR. La pubblicazione non implica approvazione artistica.
+
+## Problemi tecnici e controlli aperti
+
+Verifica sul layout corrente l’ingombro in curva dell’intero autoarticolato e le collisioni durante ingresso, rifornimento e uscita. I controlli di orientamento da soli non dimostrano la manovrabilità. paths.mjs usa di default il layout 01. Sui cinque layout correnti richiede il DOM o la costante GLB iniettata dalla build. Ripristina la compatibilità del test prima di usare i risultati per V04. Misura la fluidità su Android reale. verifica.py presuppone otto anteprime e va riallineato alla build corrente. Controlla le miniature delle insegne, attualmente basate sui loghi SVG.
+
+## Esperimenti e storico
+
+Mantieni prove/parker15b separata da Prove 03. Il DAM pixel art, le vestizioni superate e le vecchie pompe sono storici. Conserva la recuperabilità tramite Git. Non promuovere prove, file numerati o varianti senza riscontro nel catalogo e nelle decisioni dell’autore.
+
+## Consegna degli asset
+
+1. Modifica i sorgenti originali e aggiorna tutte le scene interessate. Gli HTML compilati sono prodotti della build.
+2. Esegui npm ci e npm run build dalla radice, poi i test pertinenti di navigazione, interazione e rendering. Confronta laboratorio e scene su desktop e mobile.
+3. Genera le anteprime dal modello pubblicato nel renderer effettivo, con geometria, colori e materiali fedeli. Per pompa e stazioni segui studio/dam/render-pump.py e ricompila DAM e Studio come in Actions.
+4. Aggiorna schede e CURRENT.md. Una sola versione identificabile per asset salvo varianti autorizzate. Ricompila e controlla i collegamenti.
+5. Integra secondo il workflow ufficiale. Controlla build e deploy GitHub Pages del commit, poi apri Studio e DAM e verifica versione e prova pubblica. Comunica link diretti utilizzabili da Android senza download, versione, limiti, modifiche extra e verifiche pendenti. Dichiara riuscita la pubblicazione solo dopo riscontro.
+
+## Obiettivi futuri
+
+Concludere la revisione HELL'S e verificare le manovre. Consolidare il Master, differenziare servizi e ambienti e integrare le altre insegne originali. Portare nel gioco cast e animazioni, interazioni, dialoghi e meccaniche narrative. Ottimizzare desktop e Android mantenendo Studio e DAM allineati.
