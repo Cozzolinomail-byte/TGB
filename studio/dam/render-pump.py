@@ -22,7 +22,7 @@ with sync_playwright() as pw:
     showroom=browser.new_page()
     showroom.goto((root / "arredi-render.html").as_uri())
     thumbs=showroom.evaluate("window.thumbnails()")
-    assert len(thumbs)==52 and "61" in thumbs and all(v.startswith("data:image/webp") for v in thumbs.values())
+    assert len(thumbs)==53 and "62" in thumbs and all(v.startswith("data:image/webp") for v in thumbs.values())
     (root / "arredi-thumbs.json").write_text(json.dumps(thumbs))
     showroom.close()
     station = browser.new_page(viewport={"width": 1050, "height": 720}, device_scale_factor=1)
@@ -30,14 +30,14 @@ with sync_playwright() as pw:
     station.on("pageerror", lambda e: (errors.append(str(e)), print("Station page error:", e, flush=True)))
     station.on("console", lambda m: print("Station console:", m.text, flush=True) if m.type == "error" else None)
     station.goto((root.parent.parent / "scene/station01/dist/stations/hell.html").as_uri())
-    station.wait_for_function("document.documentElement.dataset.hellProps === '52' && document.documentElement.dataset.hellWalk === '7' && document.documentElement.dataset.hellPump === '11' && document.documentElement.dataset.hellPumpCount === '3' && document.documentElement.dataset.hellIslandCount === '3' && document.documentElement.dataset.hellPortal === '10' && document.documentElement.dataset.hellShopSigns === '4' && document.documentElement.dataset.hellSmoothRoofs === '2' && document.documentElement.dataset.hellRedTrim === '2' && document.documentElement.dataset.trafficTruck === 'exit' && document.documentElement.dataset.trafficFlow === 'right-in-left-out' && document.documentElement.dataset.hellGuardCount === '6' && document.documentElement.dataset.hellIslandColumns === '4' && document.documentElement.dataset.hellRaisedLogos === '4'", timeout=30000)
+    station.wait_for_function("document.documentElement.dataset.hellProps === '53' && document.documentElement.dataset.hellWalk === '7' && document.documentElement.dataset.hellPump === '11' && document.documentElement.dataset.hellPumpCount === '3' && document.documentElement.dataset.hellIslandCount === '3' && document.documentElement.dataset.hellPortal === '10' && document.documentElement.dataset.hellShopSigns === '4' && document.documentElement.dataset.hellSmoothRoofs === '2' && document.documentElement.dataset.hellRedTrim === '2' && document.documentElement.dataset.trafficTruck === 'exit' && document.documentElement.dataset.trafficFlow === 'right-in-left-out' && document.documentElement.dataset.hellGuardCount === '6' && document.documentElement.dataset.hellIslandColumns === '4' && document.documentElement.dataset.hellRaisedLogos === '4'", timeout=30000)
     station.wait_for_timeout(600)
     from PIL import Image
     from io import BytesIO
     png = station.locator("canvas").first.screenshot()
     Image.open(BytesIO(png)).convert("RGB").save(root / "hell-station-thumbnail.webp", "WEBP", quality=88)
     assert not errors, errors
-    print("HELL Vestizione 11: walkable sidewalk, three Pump 11 instances, three long islands, four columns integrated, six U guards, four extruded fascia logos, entrance-side portal; actual scene rendered.")
+    print("HELL Vestizione 12: walkable sidewalk, three Pump 11 instances, three long islands, four columns integrated, six U guards, four extruded fascia logos, entrance-side portal; actual scene rendered.")
     station.close()
     for identity in ("04","fossil","gasino","exx"):
         station = browser.new_page(viewport={"width":1050,"height":720},device_scale_factor=1)

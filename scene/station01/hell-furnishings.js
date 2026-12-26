@@ -274,6 +274,40 @@ export function prop(id){
  case 59:
   box(0,0,0,.09,.12,.36,steel);box(0,.1,.193,.18,.17,.36,white);
   add(new T.CylinderGeometry(.058,.058,.068,10).rotateX(Math.PI/2),0,.1,.39,black);break;
+ case 62:{
+  // Vintage pull-knob cigarette machine, front towards local +Z.
+  box(0,.08,0,.78,.16,.42,black);
+  box(0,.94,0,.88,1.58,.46,red);
+  box(0,1.743,0,.89,.032,.472,chrome);
+  box(0,1.574,.237,.845,.265,.033,black);
+  sign('CIGARETTES',0,1.576,.258,.804,.209,yellow,red);
+  box(0,1.091,.235,.834,.661,.037,chrome);
+  box(-.076,1.178,.256,.64,.423,.023,black);
+  const packs=[red,blue,velvet,mint,black,yellow];
+  for(let i=0;i<6;i++){
+   const x=(i-2.5)*.103-.076;
+   for(let j=0;j<2;j++){
+    const y=1.08+j*.193;
+    box(x,y,.27,.088,.158,.025,white);
+    box(x,y+.031,.285,.089,.073,.009,packs[(i+j*3)%6]);
+    box(x,y-.025,.286,.043,.027,.009,tan,Math.PI/4);
+    box(x,y-.059,.285,.072,.009,.009,steel);
+   }
+   box(x,.87,.258,.081,.117,.014,black);
+   add(new T.CylinderGeometry(.018,.018,.064,10).rotateX(Math.PI/2),x,.87,.29,steel);
+   add(new T.CylinderGeometry(.033,.033,.031,12).rotateX(Math.PI/2),x,.87,.328,white);
+  }
+  box(.326,1.09,.256,.143,.59,.029,steel);
+  box(.326,1.259,.275,.023,.114,.015,black);
+  box(.326,1.108,.28,.099,.042,.023,yellow);
+  box(.326,.893,.278,.106,.107,.026,black);
+  sign('PULL',0,.704,.235,.231,.062,white,red);
+  box(0,.512,.24,.591,.206,.041,chrome);
+  box(0,.51,.265,.548,.164,.021,black);
+  box(0,.429,.293,.578,.026,.109,steel);
+  sign("HELL’S",0,.283,.237,.336,.085,yellow,red);
+  for(const s of [-1,1])box(s*.445,.622,0,.014,.049,.46,yellow);
+  break;}
  case 61:{
   // Compact adult rack. All six print covers share one texture atlas.
   const pink=0xff5795, plum=0x45102f;
@@ -389,6 +423,7 @@ export function furnish(scene,world){
  stand(11,.97,-2.57);stand(12,1.76,-2.57);
  stand(14,4.11,-2.64);stand(13,1.25,-1.03);
  const carousel=stand(15,1.52,1.47);
+ stand(62,5.51,1.52,Math.PI);
  stand(16,6.48,1.53,Math.PI);
  stand(19,-.41,.84);put(20,-.41,.84,floor+.14);
  stand(21,-1.94,.04,right);
