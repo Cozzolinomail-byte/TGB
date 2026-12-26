@@ -3,6 +3,7 @@ import { signatureRoof, forks } from "./identities.js";
 import { roadsideRoof } from "./roadside.js";
 import { dimensions } from "./layouts.js";
 import * as T from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 export const variants = {
   "FOSSIL FOOL": ["Ristoro", "Gommista"],
   HELL: ["Lap dance", "Sexy car wash"],
@@ -44,6 +45,7 @@ export function master(
       opacity: 0.32,
       depthWrite: false,
       roughness: 0.08,
+      ...(layout==="hell"?{color:0x626267,opacity:0.5}:{}),
     });
   function box(name, x, z, w, d, height, y = 0, kind = "solid") {
     let m = new T.Mesh(cube, kind === "glass" ? glass : white);
@@ -548,7 +550,24 @@ export function master(
   terrain();
   const flap = architecture();
   canopy();
-  pump("Bifacciale auto", pumpZ);
+  let pumpReady=Promise.resolve(null);
+  if(layout==="hell"){
+    const proxy=box("HELL'S Pump 11",0,pumpZ,1.58,.82,2.4);
+    proxy.material=new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false});
+    proxy.castShadow=false;proxy.receiveShadow=false;
+    const bytes=Uint8Array.from(atob(TGB_HELL_PUMP_BASE64),c=>c.charCodeAt(0));
+    pumpReady=new Promise((resolve,reject)=>new GLTFLoader().parse(bytes.buffer,"",g=>{
+      const root=g.scene;
+      const bounds=new T.Box3().setFromObject(root),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
+      root.name="HELL'S Pump 11 · original GLB";
+      root.position.set(-center.x,-bounds.min.y,pumpZ-center.z);
+      root.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});
+      scene.add(root);
+      proxy.scale.set(size.x,size.y,size.z);proxy.position.y=size.y/2;
+      const block=blocks.find(b=>b.m===proxy);block.a=size.x/2;block.b=size.z/2;
+      document.documentElement.dataset.hellPump="11";resolve(root);
+    },reject));
+  }else pump("Bifacciale auto", pumpZ);
   // Align the tractor tanks with both diesel pumps.
   let start = parts.length;
   truck(lane);
@@ -619,5 +638,5 @@ export function master(
       )
     );
   }
-  return { size, blocks, parts, roofs, animate, free, ground };
+  return { size, blocks, parts, roofs, animate, free, ground, pumpReady };
 }

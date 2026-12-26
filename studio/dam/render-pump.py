@@ -16,4 +16,17 @@ with sync_playwright() as pw:
     page.wait_for_timeout(150)
     assert not errors, errors
     print("Pump viewer loaded and rendered; front/rear controls passed.")
+    page.close()
+    station = browser.new_page(viewport={"width": 1050, "height": 720}, device_scale_factor=1)
+    errors = []
+    station.on("pageerror", lambda e: errors.append(str(e)))
+    station.goto((root.parent.parent / "scene/station01/dist/stations/hell.html").as_uri())
+    station.wait_for_function("document.documentElement.dataset.hellPump === '11' && document.documentElement.dataset.hellPortal === '10'", timeout=30000)
+    station.wait_for_timeout(600)
+    from PIL import Image
+    from io import BytesIO
+    png = station.locator("canvas").first.screenshot()
+    Image.open(BytesIO(png)).convert("RGB").save(root / "hell-station-thumbnail.webp", "WEBP", quality=88)
+    assert not errors, errors
+    print("HELL station: Pump 11 and Portal v10 loaded; actual scene rendered.")
     browser.close()

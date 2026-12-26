@@ -20,8 +20,8 @@ export function dressHell(scene,world,T,initial=DEFAULT_HELL) {
   const frontGlass=world.parts.filter(m=>m.name.startsWith("Vetrata")&&m.userData.kind==="glass");
   for(const m of world.parts){
     if(m.userData.kind==="roof"){
-      if(Math.abs(m.position.x-cx)<.01&&Math.abs(m.position.z-cz)<.01)m.material=roof;
-      else m.material=wall;
+      if(m.name==="Tetto rimessa")m.material=wall;
+      else m.material=roof;
     }else if(m.name.startsWith("Pilastro")||m.name==="Raccordo pilastro"||m.name==="Capitello")m.material=column;
     else if(m.name.startsWith("Vetrata")&&m.userData.kind!=="glass")m.material=frame;
     else if(/Stipite ingresso|Architrave ingresso/.test(m.name))m.material=frame;

@@ -48,7 +48,7 @@ function collection(host,signs){
    btn.textContent=label;
    btn.onclick=()=>{
     const params=new URLSearchParams({pianta:signs?'hell':key,modo:label==='Esplora'?'gioco':'orbita',tetti:'1',vista:signs?'insegna':label==='Esplora'?'interno':'esterno'});
-    params.set('insegna','0');
+    params.set('insegna',key==='hell'||signs?'10':'0');
     frame.title=name+' · '+label;
     frame.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(stationPage),c=>c.charCodeAt(0))).replace('<html lang="it"', '<html lang="it" data-params="'+params.toString().replaceAll('&','&amp;')+'"');
     demo.showModal();

@@ -1,7 +1,6 @@
 import { dressHell } from "./hell-skin.js";
 import { mountSkinConfigurator } from "./configurator-ui.js";
-import { forkSign } from "./hell-fork.js";
-import { hellSign } from "./hell-sign.js";
+import { portal10 } from "./hell-portal-v10.js";
 import { mirrorPanes } from "./identities.js";
 import { gestures, eyes } from "../../personaggi/parker/gestures.js";
 import { followCamera } from "./camera.js";
@@ -60,27 +59,8 @@ const world = master(scene, { layout }),
 const reflect = layout === "hell" ? mirrorPanes(scene, world) : null;
 const skin=layout==="hell"?dressHell(scene,world,T):null;
 scene.add(actor.root);
-const fused = !["0", "1", "2", "3", "4"].includes(query.get("insegna"));
-const sign =
-  layout === "hell" && query.get("insegna") !== "0"
-    ? hellSign(
-        scene,
-        world,
-        query.get("luce") === "sera",
-        !["1", "2"].includes(query.get("insegna")),
-        fused,
-      )
-    : null;
-const fork =
-  sign && query.get("insegna") !== "1"
-    ? forkSign(
-        scene,
-        world,
-        query.get("luce") === "sera",
-        !["2", "3"].includes(query.get("insegna")),
-        fused,
-      )
-    : null;
+const sign=layout==="hell"?portal10(scene,world):null;
+world.pumpReady.catch(e=>{document.documentElement.dataset.hellPump="error";console.error(e);});
 p.set(size.sign, 0, layout === "01" ? 2.4 : size.front - 1.6);
 const initialYaw = layout === "01" ? -0.36 : -1.55 * size.sign;
 actor.root.rotation.y = initialYaw - 0.34;
@@ -189,7 +169,7 @@ function mode(v) {
 $("#review").onclick = () => mode(true);
 const pumpFocus=$("#focusPump");
 pumpFocus.hidden=layout!=="hell";
-pumpFocus.onclick=()=>{mode(true);center.set(0,.92,size.pumpZ);yaw=.43;pitch=.12;distance=Math.max(3.9,2.1/perspective.aspect);};
+pumpFocus.onclick=()=>{mode(true);center.set(0,1.15,size.pumpZ);yaw=.43;pitch=.12;distance=Math.max(3.9,2.1/perspective.aspect);};
 $("#play").onclick = () => mode(false);
 $("#home").onclick = () => {
   reset();
@@ -232,25 +212,10 @@ if (["alto", "orbita"].includes(query.get("modo"))) {
     yaw = 1.04 * size.sign;
     pitch = 0.43;
     distance = Math.max(32, 34 / perspective.aspect);
-    center.set(2 * size.sign, 2, 6);
+    center.set(2 * size.sign, 2, layout==="hell"?9:6);
   }
   if (layout === "hell" && query.get("vista") === "insegna") {
-    yaw = 0.38;
-    pitch = -0.42;
-    distance = 9.6;
-    center.set(2.94, 5.04, 1.94);
-    if (fork) {
-      yaw = 0.19;
-      pitch = 0.47;
-      distance = 13.7;
-      center.set(
-        fused ? 1.97 : 3.32,
-        query.get("insegna") === "2" || query.get("insegna") === "3"
-          ? 7.36
-          : 8.42,
-        2,
-      );
-    }
+    yaw=.28;pitch=.12;distance=Math.max(15,9/perspective.aspect);center.set(8.5,4,19.5);
   }
   const saved = query.get("camera")?.split(",").map(Number);
   if (
@@ -734,8 +699,7 @@ function draw() {
   disc.position.y += 0.009;
   if (pov) actor.joints.head.visible = false;
   fill.visible = review && roofs;
-  sign?.(!review || roofs);
-  fork?.(!review || roofs, performance.now() / 1000);
+  sign?.(true, performance.now() / 1000);
   reflect?.(camera,cameraInteracting||mobile);
   r.shadowMap.autoUpdate=!cameraInteracting;
   r.render(scene, camera);

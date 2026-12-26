@@ -205,7 +205,7 @@ export function mirrorPanes(scene, world) {
         textureWidth: 384,
         textureHeight: 384,
         multisample: 0,
-        color: 0xaaaaaa,
+        color: 0x55555b,
         clipBias: 0.003,
       },
     );

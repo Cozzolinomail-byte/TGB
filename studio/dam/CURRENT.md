@@ -9,3 +9,5 @@ Il DAM attivo mostra una sola versione per asset. Varianti esplicitamente approv
 
 ## Consuelo · accesso alle animazioni
 La scheda Consuelo espone Alza il ciuffo e Prova il passo; il primo usa partFringe originale con apertura, un solo occhio visibile e ricaduta. Le camminate Fluida e Decisa restano quelle di walk.js. Il gesto della mano e il soffio non risultano implementati nei sorgenti v23; non attribuirli a versioni approvate.
+
+- HELL'S Vestizione 02: Pump 11 shared GLB (lower housing #69747a), replaces bifacciale auto; diesel/satellite retain dedicated shapes. Original Portal v10 geometry ported to Three.js, at x=8.5 z=19.5 beside the forecourt; original dimensions and four-phase neon. Cornice and canopy share yellow material; mirrors smoked. Station and pump previews rendered from actual assets in CI. Verification pending deployment.
