@@ -43,3 +43,5 @@ La scheda Consuelo espone Alza il ciuffo e Prova il passo; il primo usa partFrin
 - HELL’S Vestizione 17 · V04. Espositore 04 v03 in revisione. Il cartonato riporta volutamente **1 FOR 2**. Conservare l’inversione per la [gag al bancone](../../narrativa/hell-dialoghi.md).
 
 - HELL’S Vestizione 18 · V04. Espositore 04 v04 in revisione. Forcone giallo ricavato dal marchio della pensilina sul lato sinistro del cartonato. Offerta 1 FOR 2 invariata.
+
+- HELL’S Vestizione 19 · V04. Espositore 04 v05 in revisione. Base nera e tridente nero inclinato con asta dietro i prodotti. Rettangoli al posto dei testi secondari. Conservare la gag 1 FOR 2.

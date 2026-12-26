@@ -53,13 +53,14 @@ export function prop(id){
   // Same footprint. Close the risers all the way down to the counter.
   for(let j=0;j<3;j++){
    const h=.06+j*.04;
-   box(0,h/2,.1-j*.1,.38,h,.1,red);
+   box(0,h/2,.1-j*.1,.38,h,.1,black);
   }
   // Slim gum packs, taller folded candy bags and capped lighters.
   let left=-.176;
   for(const [w,h,c] of [[.078,.036,blue],[.059,.05,mint],[.072,.043,yellow],[.05,.055,velvet],[.069,.037,white]]){
    box(left+w/2,.06+h/2,.105,w,h,.069,c);
    box(left+w*.28,.06+h/2,.14,.012,h,.003,c===white?red:white);
+   box(left+w*.64,.06+h*.56,.141,w*.36,.006,.003,c===white?black:white);
    left+=w+.006;
   }
   for(const [x,w,h,c] of [[-.132,.081,.087,yellow],[-.04,.086,.108,velvet],[.05,.076,.079,blue]]){
@@ -67,6 +68,11 @@ export function prop(id){
    for(let i=0;i<p.count;i++)if(p.getY(i)>0)p.setZ(i,p.getZ(i)*.27);
    bag.computeVertexNormals();
    add(bag,x,.1+h/2,0,c);
+   // Flat graphic bars follow the taper of the packet.
+   for(const [t,length] of [[.62,.65],[.46,.42]]){
+    const bar=new T.BoxGeometry(w*length,.007,.002).rotateX(-Math.atan(.02555/h));
+    add(bar,x,.1+t*h,.036-.02555*t,c===yellow?black:white);
+   }
    box(x,.1+h,0,w+.006,.009,.023,white);
   }
   for(let i=0;i<5;i++){
@@ -98,11 +104,16 @@ export function prop(id){
   }
   card(panel(.38,.424,.046),0,0,-.158,.008,yellow);
   card(panel(.364,.416,.039),0,0,-.151,.003,red);
-  // Close the shaft without the letter L foot. Keep the three points above the card.
-  const svg=new SVGLoader().parse('<svg xmlns="http://www.w3.org/2000/svg"><path d="'+trident+'V232Z"/></svg>');
+  // Lengthen only the shaft, rotating the whole fork about the centre tine.
+  const path=trident.replace('M299 232','M299 390')+'V390Z';
+  const svg=new SVGLoader().parse('<svg xmlns="http://www.w3.org/2000/svg"><path d="'+path+'"/></svg>');
   const fork=SVGLoader.createShapes(svg.paths[0])[0];
-  const outline=new T.Shape(fork.getPoints(3).map(p=>new T.Vector2((p.x-313)*.00081,(232-p.y)*.00081)));
-  card(outline,-.122,.263,-.148,.008,yellow);
+  const pivot=new T.Vector2();
+  const outline=new T.Shape(fork.getPoints(3).map(p=>
+   new T.Vector2(p.x-313,-p.y).multiplyScalar(.00081).rotateAround(pivot,.19)));
+  card(outline,-.128,.451,-.148,.008,black);
+  box(.009,.239,-.145,.126,.008,.004,white);
+  box(-.011,.224,-.145,.086,.005,.004,white);
   const flash=new T.Shape();
   for(let i=0;i<24;i++){
    const a=i*Math.PI/12,r=i%2?.74:1;
