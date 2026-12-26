@@ -21,7 +21,7 @@ function show(n){
  model.position.sub(bounds.getCenter(new T.Vector3()));
  controls.minDistance=.5*radius;controls.maxDistance=8*radius;
  const up=[43,48,60,19].includes(n)?1.65:.46;
- camera.position.set((n===64||n===63)?0:n===1?-.7:.56,n===64?0:n===63?.36:n===1?1.06:up,n===1?-1.35:1.35).normalize().multiplyScalar((n===64?2.95:n===63?3.15:n===11?3.33:3.55)*radius/Math.min(1,camera.aspect*(n===11?2.45:1)));
+ camera.position.set((n===64||n===63)?0:n===1?-.7:n===21?1.1:.56,n===64?0:n===63?.36:n===1?1.06:n===21?1.15:up,n===1?-1.35:1.35).normalize().multiplyScalar((n===64?2.95:n===63?3.15:n===11?3.33:3.55)*radius/Math.min(1,camera.aspect*(n===11?2.45:1)));
  controls.update();render();
  return model;
 }

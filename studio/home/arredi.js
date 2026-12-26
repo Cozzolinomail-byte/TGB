@@ -2,7 +2,7 @@ function arredi(root){
  const groups=[
  ['Bancone e retrobanco','Registratore di cassa con display cliente','POS per carte',null,'Gomme, caramelle e accendini',null,'Macchina per hot dog','Monitor di sorveglianza','Telefono con cavo a spirale','Cestino sotto il banco','Insegna luminosa rossa HELL’S'],
  ['Area vendita','Frigorifero Squirt','Frigorifero birre','Scaffale basso per snack','Scaffale oli e prodotti auto','Espositore girevole di occhiali','Cappellini e merchandising','Granite rosse e gialle','Bancomat ATM'],
- ['Nightclub','Pedana circolare','Palo cromato','Divanetto rosso capitonné','Due tavolini rotondi','Sgabelli cromati','Tenda in velluto rosso','Specchi fumé','Sfera da discoteca','Faretti orientabili','Jukebox'],
+ ['Nightclub','Pedana circolare','Palo cromato','Banquette diner ad angolo · vinile rosso','Tavolini cocktail · nero lucido','Sgabelli cromati','Tenda in velluto rosso','Specchi fumé','Sfera da discoteca','Faretti orientabili','Jukebox'],
  ['Bagno','WC con scarico a vista','Lavandino e specchio','Asciugamani elettrico','Dispenser di sapone e carta','Distributore di preservativi','Piastrelle bianche con fascia rossa','Graffiti satirici da scrivere insieme'],
  ['Magazzino e personale','Scaffali industriali','Scatoloni e casse di bibite','Armadietto del personale','Secchio, mocio e detergenti','Scrivania amministrativa','Calendario HELL’S','Orologio timbracartellini'],
  ['Autolavaggio','Guide per le ruote','Semaforo di avanzamento','Consolle di comando','Bidoni di detergente','Tubi e lance','Griglie di scolo','Insegna SEXY CAR WASH','Animazione dei tre rulli'],

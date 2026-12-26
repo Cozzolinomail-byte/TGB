@@ -2,6 +2,7 @@ import {squirtDecal,squirtCan,coolerHeader,coolerSides,coolerTop} from "./squirt
 import {SVGLoader} from "three/addons/loaders/SVGLoader.js";
 import {trident} from "./hell-trident.js";
 import {register} from "./cash-register.js";
+import {dinerBooth,cocktailTable,boothFootprints} from "./hell-diner-seating.js";
 import * as T from "three";
 import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";
 import approved from "./hell-approved.json";
@@ -239,17 +240,12 @@ export function prop(id){
   }break;
  case 19:round(0,.048,0,.67,.096,black);round(0,.109,0,.66,.026,yellow);round(0,.131,0,.65,.018,red);break;
  case 20:round(0,1.63,0,.033,3.26,chrome);for(const y of [.04,3.22])round(0,y,0,.113,.08,steel);break;
- case 21:
-  box(0,.23,0,1.63,.37,.59,velvet);box(0,.63,-.245,1.64,.72,.16,velvet);
-  for(const x of [-.74,.74])box(x,.46,0,.15,.44,.62,red);
-  for(let i=-2;i<=2;i++){
-   box(i*.264,.438,.03,.256,.11,.46,red);
-   for(let j=0;j<2;j++)box(i*.264+j*.05,.65+.21*j,-.15,.034,.034,.034,yellow,Math.PI/4);
-  }break;
- case 22:case 23:{
-  const table=id===22,h=table?.52:.72;
+ case 21:return dinerBooth(group);
+ case 22:return cocktailTable(group);
+ case 23:{
+  const h=.72;
   round(0,.027,0,.18,.054,steel);round(0,h/2,0,.035,h,chrome);
-  round(0,h,0,table?.26:.18,.053,chrome);round(0,h+.053,0,table?.25:.18,.073,table?black:red);break;}
+  round(0,h,0,.18,.053,chrome);round(0,h+.053,0,.18,.073,red);break;}
  case 24:
   for(let i=0;i<13;i++)round((i-6)*.115,1.48,i%2?.03:0,.076,2.93,i%2?velvet:red);
   box(0,2.97,0,1.59,.08,.15,yellow);break;
@@ -510,7 +506,12 @@ export function furnish(scene,world){
   if(ceiling)roofs.push(m);
   if(solid){
    const b=new T.Box3().setFromObject(m), c=b.getCenter(new T.Vector3()),s=b.getSize(new T.Vector3());
-   blocks.push({x:c.x,z:c.z,a:s.x/2,b:s.z/2,m});
+   if(id===21){
+    m.userData.cameraBounds=boothFootprints.map(([u,v,a,b])=>{
+     blocks.push({x:x+u,z:z+v,a,b,m});
+     return new T.Box3(new T.Vector3(x+u-a,y,z+v-b),new T.Vector3(x+u+a,y+1.35,z+v+b));
+    });
+   }else blocks.push({x:c.x,z:c.z,a:s.x/2,b:s.z/2,m});
    parts.push(m);
   }
   // Batch static painted surfaces by zone. Keep individual collision boxes.
@@ -539,10 +540,13 @@ export function furnish(scene,world){
  stand(62,5.51,1.52,Math.PI);
  stand(16,6.48,1.53,Math.PI);
  stand(19,-.41,.84);put(20,-.41,.84,floor+.14);
- stand(21,-1.94,.04,right);
- for(const z of [-1.57,1.32])stand(22,-1.84,z);
- for(const x of [-1.95,-.41])stand(23,x,-1.03);
- put(24,-2.16,.19,floor,right);
+ stand(21,-2.27,-2.82);
+ for(const z of [-1.42,.02])stand(22,-1.25,z);
+ // Keep stools as separate assets, relocated clear of the new continuous seating.
+ for(const z of [-1.42,-.22])stand(23,-.76,z);
+ put(24,-2.25,.19,floor,right);
+ document.documentElement.dataset.hellDiner="L";
+ document.documentElement.dataset.hellCocktailTables="2";
  put(26,-.98,-.38,floor+2.87,0,false,true);
  put(27,-.28,-1.13,floor+3.36,0,false,true);
  stand(29,-1.72,-5.43);stand(30,-.31,-5.55);
