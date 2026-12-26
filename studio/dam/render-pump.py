@@ -22,7 +22,7 @@ with sync_playwright() as pw:
     showroom=browser.new_page()
     showroom.goto((root / "arredi-render.html").as_uri())
     thumbs=showroom.evaluate("window.thumbnails()")
-    assert len(thumbs)==52 and "3" not in thumbs and "62" in thumbs and all(v.startswith("data:image/webp") for v in thumbs.values())
+    assert len(thumbs)==52 and "5" not in thumbs and "63" in thumbs and "3" not in thumbs and "62" in thumbs and all(v.startswith("data:image/webp") for v in thumbs.values())
     (root / "arredi-thumbs.json").write_text(json.dumps(thumbs))
     showroom.close()
     station = browser.new_page(viewport={"width": 1050, "height": 720}, device_scale_factor=1)
@@ -37,7 +37,7 @@ with sync_playwright() as pw:
     png = station.locator("canvas").first.screenshot()
     Image.open(BytesIO(png)).convert("RGB").save(root / "hell-station-thumbnail.webp", "WEBP", quality=88)
     assert not errors, errors
-    print("HELL Vestizione 19: walkable sidewalk, three Pump 11 instances, three long islands, four columns integrated, six U guards, four extruded fascia logos, entrance-side portal; actual scene rendered.")
+    print("HELL Vestizione 20: walkable sidewalk, three Pump 11 instances, three long islands, four columns integrated, six U guards, four extruded fascia logos, entrance-side portal; actual scene rendered.")
     station.close()
     for identity in ("04","fossil","gasino","exx"):
         station = browser.new_page(viewport={"width":1050,"height":720},device_scale_factor=1)

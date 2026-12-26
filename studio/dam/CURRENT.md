@@ -45,3 +45,5 @@ La scheda Consuelo espone Alza il ciuffo e Prova il passo; il primo usa partFrin
 - HELL’S Vestizione 18 · V04. Espositore 04 v04 in revisione. Forcone giallo ricavato dal marchio della pensilina sul lato sinistro del cartonato. Offerta 1 FOR 2 invariata.
 
 - HELL’S Vestizione 19 · V04. Espositore 04 v05 approvato dall’autore (modello 0f53e04b). Base nera e tridente nero inclinato con asta dietro i prodotti. Rettangoli al posto dei testi secondari. Conservare la gag 1 FOR 2.
+
+- HELL’S Vestizione 20 · V04. Ritirato il dispenser 05 (recuperabile in 80e184c). Lattina Squirt 63 v01 sul bancone in revisione, turchese con fulmine rosa. Nessuna interazione di gioco implementata. Dopo la revisione della lattina seguono frigo dedicato ed espositore «Prova lo Squirt ghiacciato».

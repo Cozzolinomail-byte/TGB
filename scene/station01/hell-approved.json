@@ -7,10 +7,6 @@
   "Bancone e retrobanco",
   "Gomme, caramelle e accendini"
  ],
- "5": [
-  "Bancone e retrobanco",
-  "Bicchieri HELL’S con dispenser"
- ],
  "6": [
   "Bancone e retrobanco",
   "Macchina per hot dog"
@@ -206,5 +202,9 @@
  "62": [
   "Area vendita",
   "Distributore automatico di sigarette"
+ ],
+ "63": [
+  "Bancone e retrobanco",
+  "Squirt · Lattina"
  ]
 }

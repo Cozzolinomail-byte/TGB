@@ -1,3 +1,4 @@
+import {squirtCan} from "./squirt.js";
 import {SVGLoader} from "three/addons/loaders/SVGLoader.js";
 import {trident} from "./hell-trident.js";
 import {register} from "./cash-register.js";
@@ -124,9 +125,7 @@ export function prop(id){
   card(flash,.054,.332,-.148,.008,yellow);
   sign('1 FOR 2',.054,.332,-.138,.159,.053,black,null);
   break;}
- case 5:
-  round(0,.07,0,.11,.14,red);
-  for(let i=0;i<7;i++)round(0,.18+i*.022,0,.083,.115,i%2?white:red,0,.066);break;
+ case 63: group.add(squirtCan());break;
  case 6:
   box(0,.065,0,.56,.13,.36,steel);
   for(let i=0;i<6;i++)round(0,.15,(i-2.5)*.052,.024,.52,chrome,Math.PI/2);
@@ -478,7 +477,7 @@ export function furnish(scene,world){
  }
  const stand=(id,x,z,a=0)=>put(id,x,z,floor,a,true);
  const desk=floor+1.03;
- put(1,5.02,-.58,desk);put(4,5.56,-.39,desk);put(5,5.96,-.63,desk);
+ put(1,5.02,-.58,desk);put(4,5.56,-.39,desk);put(63,5.96,-.48,desk);
  put(6,6.69,-.55,desk);put(8,5.91,-2.52,desk);
  put(7,6.72,-2.81,floor+2.06);
  put(10,6,-2.83,floor+2.91);

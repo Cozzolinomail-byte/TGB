@@ -1,6 +1,6 @@
 function arredi(root){
  const groups=[
- ['Bancone e retrobanco','Registratore di cassa con display cliente','POS per carte',null,'Gomme, caramelle e accendini','Bicchieri HELL’S con dispenser','Macchina per hot dog','Monitor di sorveglianza','Telefono con cavo a spirale','Cestino sotto il banco','Insegna luminosa rossa HELL’S'],
+ ['Bancone e retrobanco','Registratore di cassa con display cliente','POS per carte',null,'Gomme, caramelle e accendini',null,'Macchina per hot dog','Monitor di sorveglianza','Telefono con cavo a spirale','Cestino sotto il banco','Insegna luminosa rossa HELL’S'],
  ['Area vendita','Frigorifero bibite','Frigorifero birre','Scaffale basso per snack','Scaffale oli e prodotti auto','Espositore girevole di occhiali','Cappellini e merchandising','Granite rosse e gialle','Bancomat ATM'],
  ['Nightclub','Pedana circolare','Palo cromato','Divanetto rosso capitonné','Due tavolini rotondi','Sgabelli cromati','Tenda in velluto rosso','Specchi fumé','Sfera da discoteca','Faretti orientabili','Jukebox'],
  ['Bagno','WC con scarico a vista','Lavandino e specchio','Asciugamani elettrico','Dispenser di sapone e carta','Distributore di preservativi','Piastrelle bianche con fascia rossa','Graffiti satirici da scrivere insieme'],
