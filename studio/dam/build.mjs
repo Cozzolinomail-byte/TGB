@@ -19,9 +19,9 @@ const archive=JSON.parse(fs.readFileSync('stazioni.json'))
 const stationThumbs=JSON.parse(fs.readFileSync('../station-preview/rendered-thumbnails.json','utf8'))
 archive.insegne=[]
 for(const card of archive.stazioni){
- card[2]=card[0]==='04'?'Master 04 · V04':card[0]==='hell'?'Vestizione 06 · V04':'Ambiente V04';
+ card[2]=card[0]==='04'?'Master 04 · V04':card[0]==='hell'?'Vestizione 07 · V04':'Ambiente V04';
  if(card[0]==='04')card[3]='Base comune · proporzioni V03 approvate: autoarticolato 14,99 × 2,33 × 3,65 m; pensilina quota 4,95 m.';
- if(card[0]==='hell'){card[1]="HELL'S";card[3]='Marciapiede perimetrale in cemento · tre isole lunghe, pilastri integrati, sei protezioni a U, lettering 3D a tutta fascia e portale v10 accanto all’ingresso.'}
+ if(card[0]==='hell'){card[1]="HELL'S";card[3]='Lamiera grecata, marchi Pump 11, pilastri tricolori, pavimento a scacchi e zoccolo opaco da 35 cm.'}
  const updatedThumb=card[0]+'-station-thumbnail.webp';const image=fs.existsSync(updatedThumb)?'data:image/webp;base64,'+fs.readFileSync(updatedThumb).toString('base64'):stationThumbs[card[0]];if(!image?.startsWith('data:image/webp;base64,'))throw Error('Missing current station thumbnail '+card[0]);
  card.push(image.split(',')[1])
 }

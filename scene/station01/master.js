@@ -107,7 +107,8 @@ export function master(
     }
     const full = layout === "hell" && type !== "high";
     const top = full ? h : 2.94;
-    const base =
+    const skirt = layout==="hell" && type==="window";
+    const base = skirt ? .35 :
       type === "high"
         ? 2.15
         : full || type === "entry"
@@ -115,7 +116,10 @@ export function master(
           : size.identity
             ? 1.45
             : 0.32;
-    if (base) piece(length, 0, base);
+    if (base) {
+      const lower = piece(length, 0, base);
+      if (skirt) lower.name="Zoccolo opaco";
+    }
     if (top < h) piece(length, 0, h - top, top, "trim");
     if (type === "entry") {
       for (let sign of [-1, 1]) {

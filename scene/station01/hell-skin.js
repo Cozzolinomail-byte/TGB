@@ -13,6 +13,18 @@ export function dressHell(scene,world,T,initial=DEFAULT_HELL) {
   const logos=[],flames=[];
   const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.82});
   const wall=mat(state.walls),roof=mat(state.canopy),frame=mat(state.frames),column=mat(state.columns),trim=mat("#d71920");
+  roof.roughness=.85;
+  const metal=new T.MeshStandardMaterial({color:0x444e54,metalness:.28,roughness:.65});
+  const plinth=mat("#444e54");
+  const tile=document.createElement("canvas");
+  tile.width=tile.height=128;
+  const ctx=tile.getContext("2d");
+  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,128,128);
+  ctx.fillStyle="#cdd1d3";ctx.fillRect(0,0,64,64);ctx.fillRect(64,64,64,64);
+  const pattern=texture(tile);
+  pattern.wrapS=pattern.wrapT=T.RepeatWrapping;
+  pattern.repeat.set(world.size.width,world.size.depth);
+  const floor=new T.MeshStandardMaterial({map:pattern,roughness:.72});
   const canopy=world.parts.find(m=>m.name==="Pensilina");
   if(!canopy)throw Error("Pensilina HELL non trovata");
   const cx=canopy.position.x,cz=canopy.position.z;
@@ -20,7 +32,20 @@ export function dressHell(scene,world,T,initial=DEFAULT_HELL) {
   const h=world.size.canopyHeight;
   const frontGlass=world.parts.filter(m=>m.name.startsWith("Vetrata")&&m.userData.kind==="glass");
   for(const m of world.parts){
-    if(m.userData.kind==="roof"){
+    if(m.userData.corrugated) m.material=metal;
+    else if(m.name==="Zoccolo opaco") m.material=plinth;
+    else if(m.name==="Negozio" && m.userData.kind==="floor") m.material=floor;
+    else if(m.userData.hellIslandColumn){
+      // Keep the full collision volume. Paint the lower 1.20 m and a 14 cm band.
+      m.material=column;
+      for(const [offset,height,paint] of [[0,1.2,roof],[1.2,.14,trim]]){
+        const band=new T.Mesh(m.geometry,paint);
+        band.scale.set(1.005,height/m.scale.y,1.005);
+        band.position.y=-.5+(offset+height/2)/m.scale.y;
+        band.receiveShadow=true;
+        m.add(band);
+      }
+    } else if(m.userData.kind==="roof"){
       m.material=m.userData.hellRoofTrim?trim:roof;
     }else if(m.name.startsWith("Pilastro")||m.name==="Raccordo pilastro"||m.name==="Capitello")m.material=column;
     else if(m.name.startsWith("Vetrata")&&m.userData.kind!=="glass")m.material=frame;
@@ -55,6 +80,31 @@ export function dressHell(scene,world,T,initial=DEFAULT_HELL) {
     scene.add(m);world.roofs.push(m);logos.push(m);
   }
   document.documentElement.dataset.hellRaisedLogos=String(logos.length);
+  // Reuse Pump 11's unlit wordmark, including its original alpha mask.
+  world.pumpReady.then(([root])=>{
+    let ink;
+    root.traverse(m=>{if(m.material?.name==="HELLS_horizontal_wordmark") ink=m.material;});
+    if(!ink) throw Error("Pump 11 wordmark missing");
+    const panel=new T.PlaneGeometry(3.0,3*239/1024);
+    const uv=panel.attributes.uv;
+    for(let i=0;i<uv.count;i++) uv.setY(i,1-uv.getY(i));
+    const shop=world.parts.find(m=>m.name==="Tetto negozio");
+    const {entry,left,front}=world.size;
+    const signs=[[entry,front+.29,0],[left+1.6,front+.29,0],
+      [left-.29,front-1.6,-Math.PI/2],[left-.29,front-6.4,-Math.PI/2],
+      [entry,-6.29,Math.PI]];
+    for(const [x,z,angle] of signs){
+      const sign=new T.Mesh(panel,ink);
+      sign.name="HELL'S · marchio Pump 11";
+      sign.position.set(x,shop.position.y+.365,z);
+      sign.rotation.y=angle;
+      sign.userData.skinLogo=true;
+      sign.visible=roofsVisible&&state.logosVisible;
+      sign.scale.setScalar(state.logoScale);
+      scene.add(sign);world.roofs.push(sign);logos.push(sign);
+    }
+    document.documentElement.dataset.hellShopSigns=String(signs.length);
+  });
   for(const pane of frontGlass){
     const side=pane.scale.z>pane.scale.x, width=side?pane.scale.z:pane.scale.x;
     const height=pane.scale.y;
@@ -78,6 +128,7 @@ export function dressHell(scene,world,T,initial=DEFAULT_HELL) {
   function apply(next){
     const previous=state;state=normalizeHell(next);
     wall.color.set(state.walls);roof.color.set(state.canopy);frame.color.set(state.frames);column.color.set(state.columns);
+    roof.emissive.setRGB(.18,.13,0).multiplyScalar(state.canopy.toLowerCase()==="#ffe000"?1:0);
     if(!initialized||previous.logo!==state.logo)paintLogo();
     if(!initialized||previous.flames.outer!==state.flames.outer||previous.flames.inner!==state.flames.inner)for(const f of flames)f.paint();
     for(const m of logos){m.scale.setScalar(state.logoScale);m.visible=roofsVisible&&state.logosVisible}

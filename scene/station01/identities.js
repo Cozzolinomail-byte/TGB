@@ -141,8 +141,26 @@ export function signatureRoof(box, id, name, x, z, w, d, y) {
       }
     }
   } else if (id === "hell") {
-    const garage=name==="Tetto rimessa",a=w/2+(shop?.28:0),b=d/2+(shop?.28:0);
-    const r=Math.min(.68,a*.35,b*.35),height=garage?.26:.815,trim=garage?.055:.085;
+    if (name==="Tetto rimessa") {
+      // Continuous trapezoidal metal profile running along the wash lane.
+      const width=w+.12, depth=d+.36, pitch=width/16;
+      const profile=new T.Shape();
+      profile.moveTo(-width/2,0);
+      profile.lineTo(-width/2,.12);
+      for(let i=0;i<16;i++){
+        const start=-width/2+i*pitch;
+        for(const [u,v] of [[.28,.12],[.4,.19],[.6,.19],[.72,.12],[1,.12]])
+          profile.lineTo(start+u*pitch,v);
+      }
+      profile.lineTo(width/2,0);
+      profile.closePath();
+      const sheet=slab(name,1,1,1,y-.5);
+      sheet.geometry=new T.ExtrudeGeometry(profile,{depth,bevelEnabled:false}).translate(0,0,-depth/2);
+      sheet.userData.corrugated=true;
+      return true;
+    }
+    const a=w/2+(shop?.28:0),b=d/2+(shop?.28:0);
+    const r=Math.min(.68,a*.35,b*.35),height=.815,trim=.085;
     const s=new T.Shape();
     s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.quadraticCurveTo(a,-b,a,-b+r);
     s.lineTo(a,b-r);s.quadraticCurveTo(a,b,a-r,b);

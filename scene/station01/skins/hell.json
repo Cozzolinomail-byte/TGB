@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "station": "hell",
-  "canopy": "#efc500",
+  "canopy": "#ffe000",
   "logo": "#c52323",
   "walls": "#bcb8b0",
-  "columns": "#bcb8b0",
+  "columns": "#444e54",
   "frames": "#424448",
   "logoScale": 1,
   "logosVisible": true,
