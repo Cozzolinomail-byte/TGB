@@ -19,9 +19,9 @@ const archive=JSON.parse(fs.readFileSync('stazioni.json'))
 const stationThumbs=JSON.parse(fs.readFileSync('../station-preview/rendered-thumbnails.json','utf8'))
 archive.insegne=[]
 for(const card of archive.stazioni){
- card[2]=card[0]==='04'?'Master 04 · V03':card[0]==='hell'?'Vestizione 02 · V03':'Ambiente V03';
+ card[2]=card[0]==='04'?'Master 04 · V03':card[0]==='hell'?'Vestizione 03 · V03':'Ambiente V03';
  if(card[0]==='04')card[3]='Base comune · proporzioni V03 approvate: autoarticolato 14,99 × 2,33 × 3,65 m; pensilina quota 4,95 m.';
- if(card[0]==='hell'){card[1]="HELL'S";card[3]='Ambiente giocabile V03 · pompa 11 originale, portale v10 animato, cornicione giallo e vetri fumé.'}
+ if(card[0]==='hell'){card[1]="HELL'S";card[3]='Ambiente giocabile V03 · tre pompe 11 su isole separacorsie, portale v10 all’ingresso, tetti lisci gialli con fascia rossa e vetri fumé.'}
  const image=card[0]==='hell'&&fs.existsSync('hell-station-thumbnail.webp')?'data:image/webp;base64,'+fs.readFileSync('hell-station-thumbnail.webp').toString('base64'):stationThumbs[card[0]];if(!image?.startsWith('data:image/webp;base64,'))throw Error('Missing current station thumbnail '+card[0]);
  card.push(image.split(',')[1])
 }
@@ -44,7 +44,7 @@ const latest=[
  ['insegne','GASino · Vertical Sign 05','Approvato','Sei fiches con coreografie luminose indipendenti.','gasino-sign.html',1],
  ['insegne',"HELL'S · Portal Sign v10",'Approvato','Portale C04 bifacciale e neon centrale animato.','hell-portal.html',2],
  ['insegne','EXXHAUST · Totem v14','Approvato','Totem ocra, fiori rotanti e scariche localizzate.','exx-totem.html',3],
- ['oggetti',"HELL'S · Distributore 11",'In revisione',"Piede grigio più chiaro, fiamme avvolgenti, testata gialla e bordo rosso. Modello originale integrato nella stazione HELL’S.",'pump',-1]
+ ['oggetti',"HELL'S · Distributore 11",'In revisione',"Piede grigio più chiaro, fiamme avvolgenti, testata gialla e bordo rosso. Modello originale presente su tutte e tre le isole della stazione HELL’S.",'pump',-1]
 ].map(([section,title,status,detail,file,logo])=>({section,title,status,detail,html:(file==='pump'?Buffer.from(pumpPage):fs.readFileSync('extra/'+file)).toString('base64'),image:logo<0?pumpThumb:'data:image/svg+xml;base64,'+Buffer.from(currentLogos[logo][1]).toString('base64')}))
 const version=(process.env.GITHUB_SHA||'locale').slice(0,8)
 fs.writeFileSync('CastDAM.html',fs.readFileSync('page.html','utf8').replace('/*ARCHIVE*/',()=>JSON.stringify(archive)).replace('/*LATEST_ASSETS*/',()=>JSON.stringify(latest)).replace('/*CURRENT_LOGOS*/',()=>JSON.stringify(currentLogos)).replace('/*BUILD_VERSION*/',()=>version).replace('/*STATION_PAGE*/',Buffer.from(page).toString('base64')).replace('/*REFS*/',()=>JSON.stringify(refs)).replace('/*DEMOS*/',()=>JSON.stringify(demos)).replace('/*CARDS*/',()=>JSON.stringify(data)).replace('/*APP*/',()=>js))

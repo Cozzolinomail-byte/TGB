@@ -552,29 +552,53 @@ export function master(
   canopy();
   let pumpReady=Promise.resolve(null);
   if(layout==="hell"){
-    const proxy=box("HELL'S Pump 11",0,pumpZ,1.58,.82,2.4);
-    proxy.material=new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false});
-    proxy.castShadow=false;proxy.receiveShadow=false;
+    const positions=[{z:pumpZ,label:"Auto"},{z:lane-2.6,label:"Diesel"},{z:lane+2.6,label:"Satellite"}];
+    const curbMaterial=new T.MeshStandardMaterial({color:0xb6b8b8,roughness:.92});
+    const proxyMaterial=new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false});
+    // 3.00 x 1.00 m islands, 0.12 m above the forecourt; long axis follows vehicle lanes.
+    const islandW=3,islandD=1,islandH=.12,r=.20;
+    const s=new T.Shape(),x=islandW/2,z=islandD/2;
+    s.moveTo(-x+r,-z);s.lineTo(x-r,-z);s.quadraticCurveTo(x,-z,x,-z+r);
+    s.lineTo(x,z-r);s.quadraticCurveTo(x,z,x-r,z);s.lineTo(-x+r,z);
+    s.quadraticCurveTo(-x,z,-x,z-r);s.lineTo(-x,-z+r);s.quadraticCurveTo(-x,-z,-x+r,-z);
+    const islandGeo=new T.ExtrudeGeometry(s,{depth:islandH,bevelEnabled:false,curveSegments:5}).rotateX(-Math.PI/2);
+    const proxies=positions.map(({z,label})=>{
+      const island=box("Isola rifornimento · "+label,0,z,islandW,islandD,islandH,pavement);
+      island.geometry=islandGeo;island.scale.set(1,1,1);island.position.y=pavement;island.material=curbMaterial;
+      island.userData.hellIsland=true;
+      const proxy=box("HELL'S Pump 11 · "+label,0,z,1.412,.755,2.205,pavement+islandH);
+      proxy.material=proxyMaterial;proxy.castShadow=false;proxy.receiveShadow=false;
+      return proxy;
+    });
     const bytes=Uint8Array.from(atob(TGB_HELL_PUMP_BASE64),c=>c.charCodeAt(0));
     pumpReady=new Promise((resolve,reject)=>new GLTFLoader().parse(bytes.buffer,"",g=>{
-      const root=g.scene;
-      const bounds=new T.Box3().setFromObject(root),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
-      root.name="HELL'S Pump 11 · original GLB";
-      root.position.set(-center.x,-bounds.min.y,pumpZ-center.z);
-      root.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});
-      scene.add(root);
-      proxy.scale.set(size.x,size.y,size.z);proxy.position.y=size.y/2;
-      const block=blocks.find(b=>b.m===proxy);block.a=size.x/2;block.b=size.z/2;
-      document.documentElement.dataset.hellPump="11";resolve(root);
+      const root=g.scene,bounds=new T.Box3().setFromObject(root),extent=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
+      if(extent.x>islandW||extent.z>islandD)throw Error("Pump exceeds island footprint");
+      const instances=positions.map(({z,label},i)=>{
+        const instance=i===0?root:root.clone(true);
+        instance.name="HELL'S Pump 11 · "+label;instance.userData.hellPumpInstance=true;
+        instance.position.set(-center.x,pavement+islandH-bounds.min.y,z-center.z);
+        instance.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});
+        scene.add(instance);
+        const proxy=proxies[i];proxy.scale.copy(extent);proxy.position.y=pavement+islandH+extent.y/2;
+        const block=blocks.find(b=>b.m===proxy);block.a=extent.x/2;block.b=extent.z/2;
+        return instance;
+      });
+      document.documentElement.dataset.hellPump="11";
+      document.documentElement.dataset.hellPumpCount=String(instances.length);
+      document.documentElement.dataset.hellIslandCount=String(parts.filter(m=>m.userData.hellIsland).length);
+      resolve(instances);
     },reject));
   }else pump("Bifacciale auto", pumpZ);
-  // Align the tractor tanks with both diesel pumps.
-  let start = parts.length;
+  // Preserve the approved truck position and original diesel lane.
+  let start=parts.length;
   truck(lane);
   for (let m of parts.slice(start)) m.position.x -= 2.95;
   for (let b of blocks) if (parts.indexOf(b.m) >= start) b.x -= 2.95;
-  pump("Diesel", lane - 2.6, { faces: [1], width: 0.76 });
-  pump("Satellite", lane + 2.6, { faces: [-1], width: 0.56, satellite: true });
+  if(layout!=="hell"){
+    pump("Diesel",lane-2.6,{faces:[1],width:.76});
+    pump("Satellite",lane+2.6,{faces:[-1],width:.56,satellite:true});
+  }
   if (mirror < 0) {
     for (const m of parts) {
       m.position.x *= -1;

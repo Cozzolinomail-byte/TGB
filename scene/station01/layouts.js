@@ -46,6 +46,7 @@ for (const id of ["fossil", "hell", "gasino", "exx"]) {
     identity: id,
     sign: id === "exx" ? -1 : 1,
     ramp: id === "hell" ? 9.75 : id === "fossil" ? -4.6 : null,
+    ...(id==="hell"?{entrance:{x:-13.5,z:8.9,yaw:Math.PI/2}}:{}),
   };
 }
 export function dimensions(id) {

@@ -169,7 +169,7 @@ function mode(v) {
 $("#review").onclick = () => mode(true);
 const pumpFocus=$("#focusPump");
 pumpFocus.hidden=layout!=="hell";
-pumpFocus.onclick=()=>{mode(true);center.set(0,1.15,size.pumpZ);yaw=.43;pitch=.12;distance=Math.max(3.9,2.1/perspective.aspect);};
+pumpFocus.onclick=()=>{mode(true);center.set(0,1.27,size.pumpZ);yaw=.43;pitch=.12;distance=Math.max(3.9,2.1/perspective.aspect);};
 $("#play").onclick = () => mode(false);
 $("#home").onclick = () => {
   reset();
@@ -212,10 +212,11 @@ if (["alto", "orbita"].includes(query.get("modo"))) {
     yaw = 1.04 * size.sign;
     pitch = 0.43;
     distance = Math.max(32, 34 / perspective.aspect);
-    center.set(2 * size.sign, 2, layout==="hell"?9:6);
+    center.set(layout==="hell"?-3:2*size.sign,2,layout==="hell"?8:6);
+    if(layout==="hell"){yaw=-1.05;pitch=.47;distance=Math.max(42,34/perspective.aspect);}
   }
   if (layout === "hell" && query.get("vista") === "insegna") {
-    yaw=.28;pitch=.12;distance=Math.max(15,9/perspective.aspect);center.set(8.5,4,19.5);
+    yaw=-Math.PI/2+.24;pitch=.12;distance=Math.max(15,9/perspective.aspect);center.set(size.entrance.x,4,size.entrance.z);
   }
   const saved = query.get("camera")?.split(",").map(Number);
   if (

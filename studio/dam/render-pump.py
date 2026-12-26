@@ -23,12 +23,12 @@ with sync_playwright() as pw:
     station.on("pageerror", lambda e: (errors.append(str(e)), print("Station page error:", e, flush=True)))
     station.on("console", lambda m: print("Station console:", m.text, flush=True) if m.type == "error" else None)
     station.goto((root.parent.parent / "scene/station01/dist/stations/hell.html").as_uri())
-    station.wait_for_function("document.documentElement.dataset.hellPump === '11' && document.documentElement.dataset.hellPortal === '10'", timeout=30000)
+    station.wait_for_function("document.documentElement.dataset.hellPump === '11' && document.documentElement.dataset.hellPumpCount === '3' && document.documentElement.dataset.hellIslandCount === '3' && document.documentElement.dataset.hellPortal === '10' && document.documentElement.dataset.hellSmoothRoofs === '3' && document.documentElement.dataset.hellRedTrim === '3'", timeout=30000)
     station.wait_for_timeout(600)
     from PIL import Image
     from io import BytesIO
     png = station.locator("canvas").first.screenshot()
     Image.open(BytesIO(png)).convert("RGB").save(root / "hell-station-thumbnail.webp", "WEBP", quality=88)
     assert not errors, errors
-    print("HELL station: Pump 11 and Portal v10 loaded; actual scene rendered.")
+    print("HELL station: three Pump 11 instances, three islands, three smooth roofs and matching red bands, Portal v10 at entrance; actual scene rendered.")
     browser.close()

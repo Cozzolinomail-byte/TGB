@@ -11,7 +11,7 @@ export function dressHell(scene,world,T,initial=DEFAULT_HELL) {
   let state=normalizeHell(initial),roofsVisible=true;
   const logos=[],flames=[];
   const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.82});
-  const wall=mat(state.walls),roof=mat(state.canopy),frame=mat(state.frames),column=mat(state.columns);
+  const wall=mat(state.walls),roof=mat(state.canopy),frame=mat(state.frames),column=mat(state.columns),trim=mat("#d71920");
   const canopy=world.parts.find(m=>m.name==="Pensilina");
   if(!canopy)throw Error("Pensilina HELL non trovata");
   const cx=canopy.position.x,cz=canopy.position.z;
@@ -20,8 +20,7 @@ export function dressHell(scene,world,T,initial=DEFAULT_HELL) {
   const frontGlass=world.parts.filter(m=>m.name.startsWith("Vetrata")&&m.userData.kind==="glass");
   for(const m of world.parts){
     if(m.userData.kind==="roof"){
-      if(m.name==="Tetto rimessa")m.material=wall;
-      else m.material=roof;
+      m.material=m.userData.hellRoofTrim?trim:roof;
     }else if(m.name.startsWith("Pilastro")||m.name==="Raccordo pilastro"||m.name==="Capitello")m.material=column;
     else if(m.name.startsWith("Vetrata")&&m.userData.kind!=="glass")m.material=frame;
     else if(/Stipite ingresso|Architrave ingresso/.test(m.name))m.material=frame;
@@ -40,10 +39,10 @@ export function dressHell(scene,world,T,initial=DEFAULT_HELL) {
   const g=lc.getContext('2d'),logoTex=texture(lc);
   function paintLogo(){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,lc.width,lc.height);g.scale(1.7,1.7);g.translate(290,12);g.fillStyle=state.logo;for(const [path,o,x] of glyphs){g.save();g.translate(o-x,0);g.fill(new Path2D(path));g.restore()}logoTex.needsUpdate=true}
   const logoMat=new T.MeshBasicMaterial({map:logoTex,alphaTest:.1,side:T.FrontSide});
-  const logoW=1.65, logoH=logoW*440/1024;
+  const logoW=1.55, logoH=logoW*440/1024;
   for(const [x,z,a] of [[cx,cz+d/2+.03,0],[cx,cz-d/2-.03,Math.PI],[cx+w/2+.03,cz,Math.PI/2],[cx-w/2-.03,cz,-Math.PI/2]]){
     const m=new T.Mesh(new T.PlaneGeometry(logoW,logoH),logoMat);
-    m.name="HELL'S · logo fascia";m.position.set(x,h+.44,z);m.rotation.y=a;
+    m.name="HELL'S · logo fascia";m.position.set(x,h+.46,z);m.rotation.y=a;
     m.userData.skinLogo=true;scene.add(m);world.roofs.push(m);logos.push(m);
   }
   for(const pane of frontGlass){
@@ -78,6 +77,8 @@ export function dressHell(scene,world,T,initial=DEFAULT_HELL) {
   function get(){return JSON.parse(JSON.stringify(state))}
   function showRoofs(value){roofsVisible=!!value;for(const m of world.roofs)m.visible=roofsVisible&&(!m.userData.skinLogo||state.logosVisible)}
   let initialized=false;apply(state);
+  document.documentElement.dataset.hellSmoothRoofs=String(world.roofs.filter(m=>m.userData.hellSmoothRoof&&!m.userData.hellRoofTrim).length);
+  document.documentElement.dataset.hellRedTrim=String(world.roofs.filter(m=>m.userData.hellRoofTrim).length);
   return {get,apply,showRoofs,reset:()=>apply(DEFAULT_HELL),counts:{logos:logos.length,flames:flames.length}};
 }
 

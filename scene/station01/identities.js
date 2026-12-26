@@ -141,34 +141,21 @@ export function signatureRoof(box, id, name, x, z, w, d, y) {
       }
     }
   } else if (id === "hell") {
-    const r = shop ? 0.68 : Math.min(w, d) * 0.33;
-    function rounded(label, base, h, inset) {
-      const a = w / 2 - inset,
-        b = d / 2 - inset;
-      const s = new T.Shape();
-      s.moveTo(-a + r, -b);
-      s.lineTo(a - r, -b);
-      s.quadraticCurveTo(a, -b, a, -b + r);
-      s.lineTo(a, b - r);
-      s.quadraticCurveTo(a, b, a - r, b);
-      s.lineTo(-a + r, b);
-      s.quadraticCurveTo(-a, b, -a, b - r);
-      s.lineTo(-a, -b + r);
-      s.quadraticCurveTo(-a, -b, -a + r, -b);
-      slab(label, 1, 1, 1, base - 0.5).geometry = new T.ExtrudeGeometry(s, {
-        depth: h,
-        bevelEnabled: true,
-        bevelSegments: 3,
-        bevelThickness: 0.065,
-        bevelSize: 0.065,
-      }).rotateX(-Math.PI / 2);
+    const garage=name==="Tetto rimessa",a=w/2+(shop?.28:0),b=d/2+(shop?.28:0);
+    const r=Math.min(.68,a*.35,b*.35),height=garage?.26:.815,trim=garage?.055:.085;
+    const s=new T.Shape();
+    s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.quadraticCurveTo(a,-b,a,-b+r);
+    s.lineTo(a,b-r);s.quadraticCurveTo(a,b,a-r,b);
+    s.lineTo(-a+r,b);s.quadraticCurveTo(-a,b,-a,b-r);
+    s.lineTo(-a,-b+r);s.quadraticCurveTo(-a,-b,-a+r,-b);
+    function band(label,base,thickness,isTrim=false){
+      const m=slab(label,1,1,1,base-.5);
+      m.geometry=new T.ExtrudeGeometry(s,{depth:thickness,bevelEnabled:false,curveSegments:8}).rotateX(-Math.PI/2);
+      m.userData.hellRoofTrim=isTrim;
+      m.userData.hellSmoothRoof=true;
     }
-    if (name === "Tetto rimessa") slab(name, w, d, 0.26, y);
-    else {
-      rounded(name, y + 0.065, 0.23, shop ? -0.28 : 0.06);
-      rounded("Raccordo", y + 0.425, 0.1, shop ? 0 : 0.32);
-      rounded("Fascia curva", y + 0.655, 0.16, shop ? -0.28 : 0.06);
-    }
+    band(name+" · fascia rossa",y,trim,true);
+    band(name,y+trim,height-trim);
   } else return false;
   return true;
 }

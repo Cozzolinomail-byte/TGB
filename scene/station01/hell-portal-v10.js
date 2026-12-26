@@ -21,7 +21,8 @@ for(const x of [-half,-half/3,half/3,half]){beam([x,top,-dep],[x,top,dep],.043);
 function tube(path,kind,r=.018){let pts=sample(path).map(([x,y])=>[(500-x)*.00345,6.30+(1017-y)*.00285,0]),rings=pts.map((p,i)=>{let a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return Array.from({length:6},(_,j)=>{let t=j*Math.PI/3;return[p[0]-dy/l*r*Math.cos(t),p[1]+dx/l*r*Math.cos(t),p[2]+r*Math.sin(t)]})});for(let i=0;i<rings.length-1;i++)for(let j=0;j<6;j++){let k=(j+1)%6;face([rings[i][j],rings[i][k],rings[i+1][k],rings[i+1][j]],'#ffdb3c',kind,[.90,1,.85,.90,1,.85][j])}face(rings[0],'#ffdb3c',kind);face(rings.at(-1),'#ffdb3c',kind)}core.forEach(v=>tube(v,'body'));tube(hair,'hair');legs.forEach((v,i)=>tube(v,'leg'+i));beam([0,6.27,-.065],[0,6.27,.065],.018);
 
  svg.remove();
- const group=new T.Group();group.name="HELL'S · Portal Sign v10";group.position.set(8.5,0,19.5);scene.add(group);
+ const entry=world.size.entrance;
+ const group=new T.Group();group.name="HELL'S · Portal Sign v10";group.position.set(entry.x,0,entry.z);group.rotation.y=entry.yaw;scene.add(group);
  const batches=new Map();
  for(const f of mesh){
    const key=f.col+"|"+f.kind+"|"+f.shade;
@@ -44,11 +45,12 @@ function tube(path,kind,r=.018){let pts=sample(path).map(([x,y])=>[(500-x)*.0034
    if(batch.kind) animated.push({mat,...batch});
  }
  for(const side of [-1,1]){
-  const m=new T.Mesh(new T.BoxGeometry(.62,3.98,1.48),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false}));
-  m.position.set(8.5+side*2.76,1.99,19.5);m.name="Portale HELL · pilastro";m.userData.kind="solid";scene.add(m);world.parts.push(m);
-  world.blocks.push({x:m.position.x,z:m.position.z,a:.31,b:.74,m});
+  const m=new T.Mesh(new T.BoxGeometry(1.48,3.98,.62),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false}));
+  m.position.set(entry.x,1.99,entry.z-side*2.76);m.name="Portale HELL · pilastro";m.userData.kind="solid";scene.add(m);world.parts.push(m);
+  world.blocks.push({x:m.position.x,z:m.position.z,a:.74,b:.31,m});
  }
  document.documentElement.dataset.hellPortal="10";
+ document.documentElement.dataset.hellEntrance=[entry.x,entry.z,entry.yaw].join(",");
  return (on,seconds=performance.now()/1000)=>{
   group.visible=on;
   const phase=Math.floor(seconds/.85)%4;
