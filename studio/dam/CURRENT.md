@@ -34,4 +34,4 @@ La scheda Consuelo espone Alza il ciuffo e Prova il passo; il primo usa partFrin
 
 - HELL’S Vestizione 13 · V04. Unica modifica agli arredi per la scheda 01, registratore di cassa v02 in revisione. Bianco grigio, bordi arrotondati, 31 tasti, stampante e due display. Posizione sul banco invariata. Viste Cassa, Tasti, Cliente e Lato su #oggetti/1. Attendere il riscontro dell’autore prima di passare al prossimo oggetto.
 
-- HELL’S Vestizione 14 · V04. Registratore 01 v03 in revisione. Mantenuti ingombro, posizione, bianco grigio, 31 tasti e doppio display. Smussi piani e superfici senza scritte. Eliminati scontrino, serratura e minuteria. Nessun altro arredo modificato.
+- HELL’S Vestizione 14 · V04. Registratore 01 v03 approvato dall’autore come riferimento low poly degli arredi (modello 9b6a2300). La stazione e gli altri arredi restano in revisione. Mantenuti ingombro, posizione, bianco grigio, 31 tasti e doppio display. Smussi piani e superfici senza scritte. Eliminati scontrino, serratura e minuteria. Nessun altro arredo modificato.
