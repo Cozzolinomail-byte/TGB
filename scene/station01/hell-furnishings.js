@@ -541,12 +541,12 @@ export function furnish(scene,world){
  stand(16,6.48,1.53,Math.PI);
  stand(19,-.41,.84);put(20,-.41,.84,floor+.14);
  stand(21,-2.27,-2.82);
- for(const z of [-1.42,.02])stand(22,-1.25,z);
+ const cocktailTables=[-1.63,-.50,.62].map(z=>stand(22,-1.34,z));
  // Keep stools as separate assets, relocated clear of the new continuous seating.
  for(const z of [-1.42,-.22])stand(23,-.76,z);
  put(24,-2.25,.19,floor,right);
  document.documentElement.dataset.hellDiner="L";
- document.documentElement.dataset.hellCocktailTables="2";
+ document.documentElement.dataset.hellCocktailTables=String(cocktailTables.length);
  put(26,-.98,-.38,floor+2.87,0,false,true);
  put(27,-.28,-1.13,floor+3.36,0,false,true);
  stand(29,-1.72,-5.43);stand(30,-.31,-5.55);
