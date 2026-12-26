@@ -7,3 +7,4 @@ node_modules/
 .env*
 !/studio/dam/viste/*.webp
 !/studio/dam/oggetti/*.webp
+/studio/dam/arredi-thumbs.json

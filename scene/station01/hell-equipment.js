@@ -1,11 +1,11 @@
-import {hellRed} from "./hell-palette.js";
+
 import * as T from "three";
 import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";
 
 // Static fittings share one draw per visibility group.
 export function fitHell(scene,size,roofs,blocks,parts){
   const steel=0x768086, dark=0x343d43, zinc=0xb9c0bf, ivory=0xdedbd0;
-  const red=hellRed, yellow=0xffc526;
+  const yellow=0xffc526;
   const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.72});
   let batch=[];
   function add(g,color,x,y,z){
@@ -95,21 +95,8 @@ export function fitHell(scene,size,roofs,blocks,parts){
       tube([x,b,z],[x,y,z],.034,steel);
     obstacles.push([x,-8.53,.045,1.22]);
   }
-  // Parked wash brushes leave a 2.24 m vehicle opening and side aisles.
-  for(const s of [-1,1]){
-    const x=ramp+s*1.52;
-    tube([x,.08,-2.5],[x,2.78,-2.5],.1,steel);
-    for(let i=0;i<24;i++){
-      const y=.16+i*.1;
-      tube([x,y,-2.5],[x,y+.095,-2.5],i%2?.4:.37,i%12<3?yellow:red);
-    }
-    obstacles.push([x,-2.5,.4,.4]);
-  }
-  tube([ramp-1.8,2.35,-.4],[ramp+1.8,2.35,-.4],.09,steel);
-  for(let i=0;i<26;i++){
-    const x=ramp-1.3+i*.1;
-    tube([x,2.35,-.4],[x+.095,2.35,-.4],i%2?.39:.36,i%13<3?yellow:red);
-  }
+  // Keep the swept footprint blocked while the brushes rotate.
+  for(const s of [-1,1]) obstacles.push([ramp+s*1.52,-2.5,.4,.4]);
   const fittings=finish("Impianti, corrimano e rulli");
   fittings.userData.cameraBounds=[];
   for(const [x,z,a,b] of obstacles){

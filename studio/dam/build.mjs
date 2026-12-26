@@ -17,11 +17,17 @@ const data=JSON.parse(fs.readFileSync('cards.json'))
 const dist='../../scene/station01/dist/'
 const archive=JSON.parse(fs.readFileSync('stazioni.json'))
 const stationThumbs=JSON.parse(fs.readFileSync('../station-preview/rendered-thumbnails.json','utf8'))
+const showroom=(await build({entryPoints:[dist+'../hell-showroom.js'],bundle:true,minify:true,write:false})).outputFiles[0].text
+const showroomPage='<!doctype html><html lang="it"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;overflow:hidden}</style><body><script>'+showroom.replaceAll('</script','<\\/script')+'</script></body></html>'
+fs.writeFileSync('arredi-render.html',showroomPage)
+archive.showroom=Buffer.from(showroomPage).toString('base64')
+archive.props=JSON.parse(fs.readFileSync(dist+'../hell-approved.json'))
+archive.thumbs=fs.existsSync('arredi-thumbs.json')?JSON.parse(fs.readFileSync('arredi-thumbs.json')):{}
 archive.insegne=[]
 for(const card of archive.stazioni){
- card[2]=card[0]==='04'?'Master 04 · V04':card[0]==='hell'?'Vestizione 09 · V04':'Ambiente V04';
+ card[2]=card[0]==='04'?'Master 04 · V04':card[0]==='hell'?'Vestizione 10 · V04':'Ambiente V04';
  if(card[0]==='04')card[3]='Base comune · proporzioni V03 approvate: autoarticolato 14,99 × 2,33 × 3,65 m; pensilina quota 4,95 m.';
- if(card[0]==='hell'){card[1]="HELL'S";card[3]='Banco compatto rosso e antracite per un addetto, cemento coordinato e rosso Pump 11.'}
+ if(card[0]==='hell'){card[1]="HELL'S";card[3]='51 voci di arredo in sette zone · rulli animati e nuova area nightclub.'}
  const updatedThumb=card[0]+'-station-thumbnail.webp';const image=fs.existsSync(updatedThumb)?'data:image/webp;base64,'+fs.readFileSync(updatedThumb).toString('base64'):stationThumbs[card[0]];if(!image?.startsWith('data:image/webp;base64,'))throw Error('Missing current station thumbnail '+card[0]);
  card.push(image.split(',')[1])
 }

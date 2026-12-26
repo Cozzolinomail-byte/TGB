@@ -1,3 +1,4 @@
+import {furnish} from "./hell-furnishings.js";
 import { dressHell } from "./hell-skin.js";
 import { mountSkinConfigurator } from "./configurator-ui.js";
 import { portal10 } from "./hell-portal-v10.js";
@@ -59,6 +60,7 @@ const world = master(scene, { layout }),
 const reflect = layout === "hell" ? mirrorPanes(scene, world) : null;
 const skin=layout==="hell"?dressHell(scene,world,T):null;
 scene.add(actor.root);
+const animateProps=layout==="hell"?furnish(scene,world):null;
 const sign=layout==="hell"?portal10(scene,world):null;
 world.pumpReady.catch(e=>{document.documentElement.dataset.hellPump="error";console.error(e);});
 p.set(size.sign, 0, layout === "01" ? 2.4 : size.front - 1.6);
@@ -214,6 +216,10 @@ if (["alto", "orbita"].includes(query.get("modo"))) {
     distance = Math.max(32, 34 / perspective.aspect);
     center.set(size.traffic?0:2*size.sign,2,size.traffic?12:6);
     if(size.traffic){yaw=.65;pitch=.56;distance=Math.max(51,42/perspective.aspect);}
+  }
+  if(layout==="hell" && query.get("vista")==="arredi"){
+    yaw=0;pitch=1.14;distance=Math.max(14,14.4/perspective.aspect);
+    center.set(2.5,.65,-2);
   }
   if (layout === "hell" && query.get("vista") === "insegna") {
     yaw=Math.PI/2-.24;pitch=.12;distance=Math.max(15,9/perspective.aspect);center.set(size.entrance.x,4,size.entrance.z);
@@ -602,6 +608,7 @@ function draw() {
   const cameraInteracting=review&&(pointers.size>0||performance.now()<reviewGestureUntil);
   let dt = Math.min(0.09, clock.getDelta());
   const elapsed = dt;
+  animateProps?.(dt);
   while (dt > 0) {
     walk(Math.min(dt, 0.02));
     dt -= 0.02;
