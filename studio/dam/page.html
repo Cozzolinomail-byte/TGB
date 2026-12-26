@@ -106,16 +106,30 @@ function objectCards(host){
    frame.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(archive.showroom),c=>c.charCodeAt(0))).replace('<html lang="it"', '<html lang="it" data-item="'+id+'"');
    demo.showModal();
   };
+  card.id='arredo-'+id;
   zones.get(zone).append(card);
  }
  host.prepend(heading);
 }
 function area(k=location.hash.slice(1)){
+ const direct=/^oggetti\/(\d+)$/.exec(k);
+ if(direct)k='oggetti';
  const host=document.getElementById('refs'),stations=k==='stazioni',show=k==='oggetti'||stations||k==='insegne'||k==='loghi';
  document.getElementById('actors').hidden=show;host.hidden=!show;
  document.querySelectorAll('#areas a').forEach(a=>a.classList.toggle('selected',a.hash===(show?'#'+k:'#personaggi')));
  if(!show)return;
- if(k==='oggetti')return objectCards(host);
+ if(k==='oggetti'){
+  objectCards(host);
+  if(direct){
+   const item=document.getElementById('arredo-'+direct[1]);
+   if(item){
+    item.closest('details').open=true;
+    item.scrollIntoView();
+    requestAnimationFrame(()=>{if(item.isConnected)item.querySelector('button').click()});
+   }
+  }
+  return;
+ }
  if(stations||k==='insegne')return collection(host,k==='insegne');
  host.innerHTML='<h1>Loghi</h1><p>'+logoAssets.length+' vettoriali archiviati · Sorgenti SVG scaricabili.</p><div class="views">'+logoAssets.map(([name,svg])=>{const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);return '<article><small>Approvato</small><h2>'+name+'</h2><img style="background:'+(name.startsWith('HELL')?'#29251e':'#f9f6ec')+';height:220px;object-fit:contain" src="'+url+'" alt="'+name+'"><p><a download="'+name+'.svg" href="'+url+'">Scarica SVG</a></p></article>'}).join('')+'</div>';
 }

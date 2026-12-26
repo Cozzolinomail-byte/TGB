@@ -27,3 +27,5 @@ La scheda Consuelo espone Alza il ciuffo e Prova il passo; il primo usa partFrin
 - HELL'S Vestizione 09 · V04 in revisione. Rosso Pump 11 #d71920 condiviso dalle finiture e dalla stampa nel renderer, GLB originale conservato. Neon animato con sfumature proprie. Cemento #bcb8b0 come i muri, fasce rosse e gialle conservate. Banco da 2,64 m, spazio operativo netto 1,20 m e ribalta attiva. Nuovi arredi da scegliere con l’autore.
 
 - HELL’S Vestizione 10 · V04, Arredi v01. L’autore ha scelto le 51 voci di `scene/station01/hell-approved.json`. Restano da discutere 02, 09, 17, 18, 25, 28, 54, 55 e 58. La selezione riguarda le proposte. Modelli, collocazioni, scritte provvisorie e graffito sono in revisione. Nel DAM usare Stazioni → HELL’S → Interni e Oggetti → HELL’S per le schede individuali. I rulli sostituiscono le istanze statiche. Sono animati, come l’espositore di occhiali. L’interazione con i nuovi oggetti e il ciclo di lavaggio non sono implementati.
+
+- HELL’S Vestizione 11 · V04. Arredo 61 v01 in revisione, angolo sexy-shop tra bagno e frigoriferi con gadget e sei riviste XXX di fantasia. 52 schede in tutto. Apertura diretta nel DAM tramite #oggetti/61.

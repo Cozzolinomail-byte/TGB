@@ -274,6 +274,74 @@ export function prop(id){
  case 59:
   box(0,0,0,.09,.12,.36,steel);box(0,.1,.193,.18,.17,.36,white);
   add(new T.CylinderGeometry(.058,.058,.068,10).rotateX(Math.PI/2),0,.1,.39,black);break;
+ case 61:{
+  // Compact adult rack. All six print covers share one texture atlas.
+  const pink=0xff5795, plum=0x45102f;
+  box(0,1.04,-.155,.88,2.08,.055,plum);
+  for(const s of [-1,1]) {
+   box(s*.423,1.04,0,.034,2.08,.35,black);
+   box(s*.423,1.04,.179,.018,2.08,.012,pink);
+  }
+  box(0,.12,0,.82,.24,.34,black);
+  box(0,1.966,.018,.82,.225,.32,red);
+  sign('SEX SHOP',0,1.969,.184,.77,.186,white,red);
+  sign('XXX    •    18+',0,.125,.176,.61,.112,pink,black);
+  for(const y of [.25,.606,.962,1.375,1.84]){
+   box(0,y,0,.814,.024,.35,black);
+   box(0,y,.178,.81,.015,.009,yellow);
+  }
+  const cv=document.createElement('canvas');cv.width=768;cv.height=704;
+  const ctx=cv.getContext('2d');
+  const titles=['HOT ROD','BUSTED','XXX','FILL UP','LUST','SIN CITY'];
+  for(let i=0;i<6;i++){
+   const x=(i%3-1)*.26,y=.432+Math.floor(i/3)*.356;
+   box(x,y,.066,.235,.32,.11,white);
+   ctx.save();ctx.translate(i%3*256,i<3?352:0);
+   ctx.fillStyle=['#a40024','#381456','#171424','#842754','#161526','#cb192e'][i];
+   ctx.fillRect(0,0,256,352);
+   ctx.fillStyle=i%2?'#ffe600':'#ffb6ce';ctx.textAlign='center';
+   ctx.font='italic 1000 65px sans-serif';ctx.fillText(titles[i],128,65,240);
+   ctx.font='bold 174px sans-serif';ctx.fillText(['♥','♠','⚡','♦','♥','♣'][i],128,238,216);
+   ctx.fillStyle='#100c19';ctx.fillRect(16,151,224,43);
+   ctx.fillStyle='white';ctx.font='bold 27px sans-serif';ctx.fillText('ADULTS ONLY',128,182);
+   ctx.font='bold 34px sans-serif';ctx.fillText('XXX   $6.66',118,313);
+   ctx.restore();
+  }
+  const atlas=new T.CanvasTexture(cv);atlas.colorSpace=T.SRGBColorSpace;atlas.anisotropy=4;
+  const print=new T.MeshBasicMaterial({map:atlas});
+  for(let i=0;i<6;i++){
+   const g=new T.PlaneGeometry(.236,.321),uv=g.attributes.uv;
+   for(let j=0;j<uv.count;j++)uv.setXY(j,(uv.getX(j)+i%3)/3,(uv.getY(j)+Math.floor(i/3))/2);
+   const cover=new T.Mesh(g,print);
+   cover.position.set((i%3-1)*.26,.432+Math.floor(i/3)*.356,.126);group.add(cover);
+  }
+  for(const y of [.283,.639])box(0,y,.155,.81,.026,.018,red);
+  // Massage wands, pocket gels, pink cuffs, blindfold, novelty dice.
+  for(let i=0;i<3;i++){
+   const x=-.313+i*.124,c=[pink,velvet,pink][i];
+   round(x,1.09,.035,.04,.22,c);
+   round(x,1.201,.035,.026,.045,chrome);
+   add(new T.SphereGeometry(.056,10,7),x,1.27,.035,c);
+   box(x,1.12,.074,.021,.036,.008,white);
+  }
+  for(let i=0;i<3;i++){
+   const x=.067+i*.125;
+   round(x,1.082,.04,.047,.213,i%2?velvet:red);
+   round(x,1.207,.04,.03,.044,black);
+   round(x,1.092,.04,.049,.083,pink);
+  }
+  for(const x of [-.298,-.105]){
+   add(new T.TorusGeometry(.079,.022,6,16),x,1.585,.035,pink);
+   box(x,1.728,.035,.013,.124,.014,chrome);
+  }
+  box(-.202,1.585,.035,.058,.032,.02,chrome);
+  box(.205,1.673,0,.34,.085,.042,red);
+  for(const x of [.13,.28]){
+   add(new T.CylinderGeometry(.076,.076,.05,12).rotateX(Math.PI/2),x,1.668,.04,black);
+   box(x,1.454,.04,.13,.13,.13,pink);
+   for(const dx of [-.035,0,.035])box(x+dx,1.454+dx,.108,.018,.018,.01,black);
+  }
+  break;}
  case 60:
   for(let i=-2;i<=2;i++)box(i*2.7,.003,0,.099,.006,5.1,white);
   box(0,.003,-2.61,10.9,.006,.12,white);break;
@@ -317,6 +385,7 @@ export function furnish(scene,world){
  put(6,6.69,-.55,desk);put(8,5.91,-2.52,desk);
  put(3,5.29,-2.79,floor+1.81);put(7,6.72,-2.81,floor+2.06);
  put(10,6,-2.83,floor+2.91);
+ stand(61,.1,-2.67);
  stand(11,.97,-2.57);stand(12,1.76,-2.57);
  stand(14,4.11,-2.64);stand(13,1.25,-1.03);
  const carousel=stand(15,1.52,1.47);
