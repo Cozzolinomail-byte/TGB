@@ -47,12 +47,6 @@ export function prop(id){
  }
  switch(id){
  case 1: register(add);break;
- case 3:
-  shelves(1.05,.69,.19,4,black);
-  for(let j=0;j<4;j++)for(let i=0;i<12;i++){
-   const x=(i-5.5)*.081,y=.12+j*.1575;
-   box(x,y,0,.073,.12,.12,white);box(x,y+.018,.062,.073,.053,.01,colors[(j+Math.floor(i/4))%5]);
-  }break;
  case 4:
   for(let j=0;j<3;j++){
    box(0,.03+j*.04,.1-j*.1,.38,.06,.098,red);
@@ -414,7 +408,7 @@ export function furnish(scene,world){
  const desk=floor+1.03;
  put(1,5.02,-.58,desk);put(4,5.56,-.39,desk);put(5,5.96,-.63,desk);
  put(6,6.69,-.55,desk);put(8,5.91,-2.52,desk);
- put(3,5.29,-2.79,floor+1.81);put(7,6.72,-2.81,floor+2.06);
+ put(7,6.72,-2.81,floor+2.06);
  put(10,6,-2.83,floor+2.91);
  stand(61,.1,-2.67);
  stand(11,.97,-2.57);stand(12,1.76,-2.57);
