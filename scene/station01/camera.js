@@ -2,7 +2,9 @@ import { Box3, Ray, Vector3, MathUtils } from "three";
 
 // Keep the azimuth fixed so walking relative to the camera stays predictable.
 export function followCamera(parts) {
-  const obstacles = parts.map((mesh) => ({ mesh, box: new Box3() }));
+  const obstacles = parts.flatMap(mesh => mesh.userData.cameraBounds
+    ? mesh.userData.cameraBounds.map(bounds=>({box:bounds.clone().expandByScalar(.105)}))
+    : [{mesh,box:new Box3()}]);
   const ray = new Ray(),
     hit = new Vector3();
   let radius = Infinity,
@@ -17,7 +19,7 @@ export function followCamera(parts) {
   }
   return function position(camera, focus, yaw, pitch, distance, dt) {
     for (const { mesh, box } of obstacles) {
-      box.setFromObject(mesh).expandByScalar(0.105);
+      if(mesh) box.setFromObject(mesh).expandByScalar(0.105);
     }
     ray.origin.copy(focus);
     // Near a vertical surface raise the boom instead of pushing into Parker.

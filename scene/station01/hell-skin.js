@@ -36,15 +36,26 @@ export function dressHell(scene,world,T,initial=DEFAULT_HELL) {
     else if(m.name==="Zoccolo opaco") m.material=plinth;
     else if(m.name==="Negozio" && m.userData.kind==="floor") m.material=floor;
     else if(m.userData.hellIslandColumn){
-      // Keep the full collision volume. Paint the lower 1.20 m and a 14 cm band.
-      m.material=column;
-      for(const [offset,height,paint] of [[0,1.2,roof],[1.2,.14,trim]]){
-        const band=new T.Mesh(m.geometry,paint);
-        band.scale.set(1.005,height/m.scale.y,1.005);
-        band.position.y=-.5+(offset+height/2)/m.scale.y;
-        band.receiveShadow=true;
-        m.add(band);
+      // Three contiguous bands on one surface, no overlapping paint shells.
+      const shaft=new T.BoxGeometry(1,1,1,1,3,1);
+      const points=shaft.attributes.position;
+      const bands=[[],[],[]];
+      shaft.clearGroups();
+      for(let i=0;i<points.count;i++){
+        const row=Math.round((points.getY(i)+.5)*3);
+        points.setY(i, [0,1.2,1.34,m.scale.y][row]/m.scale.y-.5);
       }
+      for(let i=0;i<shaft.index.count;i+=6){
+        let y=0;
+        for(let j=0;j<6;j++) y+=points.getY(shaft.index.getX(i+j));
+        const level=(y/6+.5)*m.scale.y;
+        bands[level<1.2?0:level<1.34?1:2].push(...shaft.index.array.slice(i,i+6));
+      }
+      shaft.setIndex(bands.flat());
+      let first=0;
+      bands.forEach((indices,k)=>{shaft.addGroup(first,indices.length,k);first+=indices.length});
+      m.geometry=shaft;
+      m.material=[trim,roof,column];
     } else if(m.userData.kind==="roof"){
       m.material=m.userData.hellRoofTrim?trim:roof;
     }else if(m.name.startsWith("Pilastro")||m.name==="Raccordo pilastro"||m.name==="Capitello")m.material=column;
@@ -90,9 +101,9 @@ export function dressHell(scene,world,T,initial=DEFAULT_HELL) {
     for(let i=0;i<uv.count;i++) uv.setY(i,1-uv.getY(i));
     const shop=world.parts.find(m=>m.name==="Tetto negozio");
     const {entry,left,front}=world.size;
-    const signs=[[entry,front+.29,0],[left+1.6,front+.29,0],
-      [left-.29,front-1.6,-Math.PI/2],[left-.29,front-6.4,-Math.PI/2],
-      [entry,-6.29,Math.PI]];
+    const rear=front-world.size.depth, right=left+world.size.width;
+    const signs=[[entry,front+.29,0],[left-.29,front-1.85,-Math.PI/2],
+      [right+.29,rear+1.85,Math.PI/2],[left+1.85,rear-.29,Math.PI]];
     for(const [x,z,angle] of signs){
       const sign=new T.Mesh(panel,ink);
       sign.name="HELL'S · marchio Pump 11";

@@ -615,6 +615,8 @@ function draw() {
     manualYaw = null;
     $("#lenses").hidden = $("#remove").hidden = !pov;
   }
+  // Increase depth precision for distant decals without clipping first-person views.
+  perspective.near = review && layout==="hell" ? T.MathUtils.clamp(distance*.012,.04,.65) : .04;
   if (pov) {
     camera.fov = 78;
     camera.updateProjectionMatrix();

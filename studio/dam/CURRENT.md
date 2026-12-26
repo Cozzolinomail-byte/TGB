@@ -21,3 +21,5 @@ La scheda Consuelo espone Alza il ciuffo e Prova il passo; il primo usa partFrin
 - HELL'S Vestizione 06 · V04 in revisione. Marciapiede da 1,20 m intorno al corpo centrale, rialzo 12 cm sul piazzale a filo del negozio, raccordo al pianerottolo posteriore e varchi carrabili liberi.
 
 - HELL'S Vestizione 07 · V04 in revisione. Lavaggio con copertura grecata grigio scuro. Giallo Pump 11 #ffe000 con emissione originale su pensilina e fascia negozio. Cinque marchi dalla texture del GLB, tridente prima della H. Colonne gialle per 1,20 m, banda rossa 14 cm e parte superiore #444e54. Scacchi da 50 cm. Zoccolo opaco grigio scuro da 35 cm concordato per le vetrine fisse, fiamme sopra lo zoccolo e porta libera.
+
+- HELL'S Vestizione 08 · V04 in revisione. Quattro marchi sul negozio, uno sulla porta e gli altri a destra per chi guarda. Colonne rosse con striscia gialla e fusto scuro. Intradosso dogato con sei plafoni statici. Climatizzatori, cisterna, impianti e corrimano. Lavaggio largo 6,50 m, rampa centrata a X 10,75 m, tre rulli statici e passaggi laterali. Correzioni di profondità per portale, colonne e grafiche delle pompe. Verificare su Android reale.

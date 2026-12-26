@@ -1,3 +1,4 @@
+import { fitHell } from "./hell-equipment.js";
 import { column, pedestal, spine, pavement } from "./supports.js";
 import { signatureRoof, forks } from "./identities.js";
 import { roadsideRoof } from "./roadside.js";
@@ -178,10 +179,11 @@ export function master(
     const x = 7.5 + gw / 2,
       z = garageFront - gd / 2;
     box("Rimessa", x, z, gw, gd, 0.18, -0.18, "floor");
+    const opening=layout==="hell" ? gw-.6 : 4;
     if (layout === "hell") {
       for (const sign of [-1, 1])
-        wall("Uscita lavaggio", x + sign * 2.125, -5.4, 0.25);
-      box("Architrave lavaggio", x, -5.4, 4, 0.2, 0.3, 3.1, "trim");
+        wall("Uscita lavaggio", x + sign * (gw+opening)/4, -5.4, (gw-opening)/2);
+      box("Architrave lavaggio", x, -5.4, opening, 0.2, 0.3, 3.1, "trim");
       for (const depth of [-4.6, -2.5, -0.4]) {
         box("Portale lavaggio", x, depth, 4, 0.32, 0.23, 2.77, "trim");
         for (const s of [-1, 1])
@@ -192,11 +194,11 @@ export function master(
     for (const sign of [-1, 1])
       wall(
         "Rimessa · portale",
-        x + (sign * (gw + 4)) / 4,
+        x + (sign * (gw + opening)) / 4,
         garageFront - 0.1,
-        (gw - 4) / 2,
+        (gw - opening) / 2,
       );
-    box("Architrave rimessa", x, garageFront - 0.1, 4, t, 0.3, 3.1, "trim");
+    box("Architrave rimessa", x, garageFront - 0.1, opening, t, 0.3, 3.1, "trim");
     roof("Tetto rimessa", x, z, gw, gd);
   }
   function counter() {
@@ -612,6 +614,7 @@ export function master(
   if (walk) sidewalk();
   const flap = architecture();
   canopy();
+  if (walk) fitHell(scene, size, roofs, blocks, parts);
   let pumpReady=Promise.resolve(null);
   if(layout==="hell"){
     const positions=[{z:pumpZ,label:"Auto"},{z:lane-2.6,label:"Diesel"},{z:lane+2.6,label:"Satellite"}];
@@ -652,6 +655,11 @@ export function master(
     pumpReady=new Promise((resolve,reject)=>new GLTFLoader().parse(bytes.buffer,"",g=>{
       const root=g.scene,bounds=new T.Box3().setFromObject(root),extent=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
       if(extent.x>islandW||extent.z>islandD)throw Error("Pump exceeds island footprint");
+      root.traverse(m=>{
+        if(m.material?.map && m.material.alphaTest>0){
+          Object.assign(m.material,{polygonOffset:true,polygonOffsetUnits:-3,alphaToCoverage:true});
+        }
+      });
       const instances=positions.map(({z,label},i)=>{
         const instance=i===0?root:root.clone(true);
         instance.name="HELL'S Pump 11 · "+label;instance.userData.hellPumpInstance=true;
