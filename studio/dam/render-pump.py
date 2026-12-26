@@ -37,7 +37,7 @@ with sync_playwright() as pw:
     png = station.locator("canvas").first.screenshot()
     Image.open(BytesIO(png)).convert("RGB").save(root / "hell-station-thumbnail.webp", "WEBP", quality=88)
     assert not errors, errors
-    print("HELL Vestizione 24: walkable sidewalk, three Pump 11 instances, three long islands, four columns integrated, six U guards, four extruded fascia logos, entrance-side portal; actual scene rendered.")
+    print("HELL Vestizione 25: walkable sidewalk, three Pump 11 instances, three long islands, four columns integrated, six U guards, four extruded fascia logos, entrance-side portal; actual scene rendered.")
     station.close()
     for identity in ("04","fossil","gasino","exx"):
         station = browser.new_page(viewport={"width":1050,"height":720},device_scale_factor=1)

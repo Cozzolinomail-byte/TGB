@@ -55,3 +55,5 @@ La scheda Consuelo espone Alza il ciuffo e Prova il passo; il primo usa partFrin
 - HELL’S Vestizione 23 · V04. Frigorifero Squirt 11 v03 in revisione. Larghezza 58 cm, nove file da sei, smussi sfaccettati, grafiche laterali e Classic inclinata sul tridente rotante a 4 giri/min. Porta statica. Lattine 63 v02 invariate.
 
 - HELL’S Vestizione 24 · V04. Frigorifero Squirt 11 v04 in revisione. Tridente ufficiale condiviso da hell-trident.js sui fianchi e sull’insegna girevole, con asta allungata fino alla base. Lattine 63 v02 invariate.
+
+- HELL’S Vestizione 25 · V04. Lattine Squirt 63 v03 e frigo 11 v05 in revisione. Entrambe le facce di Classic e Zero Sugar usano il tridente ufficiale da hell-trident.js. Stessa etichetta su banco, ripiani e insegna girevole.
