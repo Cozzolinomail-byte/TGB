@@ -46,7 +46,8 @@ if(id){
   }
   document.body.append(bar);
  }
- if(id===50||id===11)renderer.setAnimationLoop(time=>{
+ if(id===50||id===11||id===63||id===10)renderer.setAnimationLoop(time=>{
+  model.userData.animateNeon?.(true,time/1000);
   model.traverse(o=>{if(o.userData.rpm)o.rotation.y=time*o.userData.rpm*Math.PI/30000});
   render();
  });

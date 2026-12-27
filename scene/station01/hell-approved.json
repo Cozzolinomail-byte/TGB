@@ -21,7 +21,7 @@
  ],
  "10": [
   "Bancone e retrobanco",
-  "Insegna luminosa rossa HELL’S"
+  "Mini insegna HELL’S · lettere scatolate e neon animato"
  ],
  "11": [
   "Area vendita",
@@ -33,7 +33,7 @@
  ],
  "14": [
   "Area vendita",
-  "Gondola bifacciale auto · vuota"
+  "Gondola auto bifacciale · merce varia"
  ],
  "15": [
   "Area vendita",
@@ -193,7 +193,7 @@
  ],
  "63": [
   "Bancone e retrobanco",
-  "Squirt · Classic & Zero Sugar"
+  "Squirt Classic & Zero Sugar · espositore rotante con ghiaccio finto"
  ],
  "64": [
   "Area vendita",
@@ -201,7 +201,7 @@
  ],
  "65": [
   "Area vendita",
-  "Scaffale a parete auto · vuoto"
+  "Scaffale a parete su misura · merce varia"
  ],
  "66": [
   "Bagno",
@@ -226,5 +226,9 @@
  "71": [
   "Bagno",
   "U.S.A. · adesivo e avviso sindacale"
+ ],
+ "72": [
+  "Nightclub",
+  "Tenda in lattice rosso · angolo curvo"
  ]
 }

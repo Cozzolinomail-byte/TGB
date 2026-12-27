@@ -42,8 +42,7 @@ export function dressHell(scene,world,T,initial=DEFAULT_HELL) {
     else if(m.name==="Profilo banco") m.material=brass;
     else if(m.name==="Caffè") m.material=m.scale.y>.2?lacquer:black;
     else if(["Gruppo caffè","Scaldavivande"].includes(m.name)) m.material=chrome;
-    else if(m.name==="Marciapiede" || m.userData.hellIsland ||
-      /^(Gradino |Pianerottolo|Rampa carrabile|Bordo rampa|Dislivello|Architrave lavaggio|Portale lavaggio|Architrave rimessa)/.test(m.name) ||
+    else if(/^(Gradino |Pianerottolo|Rampa carrabile|Bordo rampa|Dislivello|Architrave lavaggio|Portale lavaggio|Architrave rimessa)/.test(m.name) ||
       (m.name==="Rimessa" && m.userData.kind==="floor")) m.material=wall;
     else if(m.userData.corrugated) m.material=metal;
     else if(m.name==="Zoccolo opaco") m.material=plinth;

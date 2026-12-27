@@ -2,6 +2,7 @@ import {furnish,unionNotice} from "./hell-furnishings.js";
 import { dressHell } from "./hell-skin.js";
 import { mountSkinConfigurator } from "./configurator-ui.js";
 import { portal10 } from "./hell-portal-v10.js";
+import {desertLandscape} from "./desert-landscape.js";
 import { mirrorPanes } from "./identities.js";
 import { gestures, eyes } from "../../personaggi/parker/gestures.js";
 import { followCamera } from "./camera.js";
@@ -62,6 +63,8 @@ const skin=layout==="hell"?dressHell(scene,world,T):null;
 scene.add(actor.root);
 const animateProps=layout==="hell"?furnish(scene,world):null;
 const sign=layout==="hell"?portal10(scene,world,{variant:query.get("insegna")==="10"?"10":"2"}):null;
+const desertReturn=layout==="hell"?desertLandscape(scene,world):null;
+let desertRetreat=false;
 world.pumpReady.catch(e=>{document.documentElement.dataset.hellPump="error";console.error(e);});
 p.set(size.sign, 0, layout === "01" ? 2.4 : size.front - 1.6);
 if(layout==="hell"){
@@ -589,6 +592,11 @@ function walk(dt) {
     pan = 0;
   }
   let dir = new V(x, 0, z).applyAxisAngle(new V(0, 1, 0), manualYaw ?? yaw);
+  if(!review&&desertReturn){
+    if(desertRetreat&&!path.length)desertRetreat=false;
+    if(!desertRetreat&&!actor.getState().action){const target=desertReturn(p);if(target){path=navigate(p,target);desertRetreat=path.length>0;fast=false;ring.visible=false;}}
+    if(desertRetreat)dir.setScalar(0);
+  }else if(review)desertRetreat=false;
   if (review || dir.length() < 0.1) dir.setScalar(0);
   let old = p.clone();
   if (review || dir.lengthSq()) {

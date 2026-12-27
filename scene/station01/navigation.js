@@ -50,7 +50,7 @@ export function planner(world) {
       flat(to),
       boxes.filter((b) => !inside(from, b)),
     );
-    return path.every((p) => Math.abs(p.x) < 59.6 && p.z < 59.6 && p.z > -33.6)
+    return path.every((p) => world.inBounds(p.x,p.z))
       ? path
       : [];
   };

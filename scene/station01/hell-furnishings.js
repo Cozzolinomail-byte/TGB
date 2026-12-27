@@ -8,6 +8,7 @@ import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";
 import approved from "./hell-approved.json";
 import {hellRed as red} from "./hell-palette.js";
 import {hellWomanPaths} from "./hell-woman.js";
+import {portal10} from "./hell-portal-v10.js";
 export const unionNotice={title:"U.S.A. · UNITED STRIPPERS OF AMERICA",lines:["THIS IS NOT A TOILET.","THIS IS A TEMPORARY UNION DRESSING ROOM.","If management wants its toilet back, management can build us a real dressing room.","SOLIDARITY IS SEXY.","NO BACKSTAGE, NO ASS."]};
 
 // Local coordinates in metres, with +Z facing the customer. Each recipe is
@@ -134,6 +135,25 @@ export function prop(id){
   for(const s of [-1,1])box(s*(w-.036)/2,h/2,0,.036,h,d,c);
   for(let i=0;i<=n;i++)box(0,.04+i*(h-.06)/n,0,w-.072,.04,d,c);
  }
+ function stock(w,base,depth,wall=false){
+  const palette=[0xd6c4a0,0x354c56,0xbe773f,0x817b69,0x9ca9a2,0xe5d9bb,0x8c4840,0x687b67,0xc0ad56];
+  for(let j=0;j<4;j++)for(const side of (wall?[1]:[-1,1])){
+   const y=[.15,.52,.91,1.30][j]+.026,d=depth[j],count=[5,7,8,9][j],pitch=(w-.12)/count;
+   for(let i=0;i<count;i++){
+    const k=(i*17+j*11+(side<0?3:0))%19;if(k===0)continue;
+    const x=(i+.5)*pitch-(w-.12)/2,ww=pitch*(.65+(k%4)*.075),hh=[.31,.27,.25,.19][j]*(.65+(k%5)*.078);
+    const dd=Math.min(d*(wall?.57:.40),ww*.78),z=wall?-base/2+d*.54:side*d*.245,c=palette[(i*3+j*2+(side<0?1:0))%palette.length];
+    if(k%5===0){round(x,y+hh*.44,z,Math.min(ww,dd)*.45,hh*.88,c);round(x,y+hh*.91,z,Math.min(ww,dd)*.43,hh*.06,chrome);}
+    else if(k%5===1||k%5===2){
+     const shape=new T.BoxGeometry(ww,hh*.8,dd),pos=shape.attributes.position;
+     for(let q=0;q<pos.count;q++)if(pos.getY(q)>0){pos.setX(q,pos.getX(q)*.82);pos.setZ(q,pos.getZ(q)*.82);}
+     shape.computeVertexNormals();add(shape,x,y+hh*.4,z,c);
+     round(x+ww*.18,y+hh*.88,z,Math.min(ww,dd)*.22,hh*.16,0x404249);
+     box(x,y+hh*.4,z+side*(dd/2+.001),ww*.64,hh*.22,.003,0xe1d7c1);
+    }else{box(x,y+hh/2,z,ww,hh,dd,c);if(k%2===0)box(x,y+hh*.55,z+side*(dd/2+.001),ww*.71,hh*.21,.003,0xd6d0bb);}
+   }
+  }
+ }
  function cans(w,z,y,n,c){
   for(let i=0;i<n;i++){
    let x=w*((i+.5)/n-.5);
@@ -223,12 +243,19 @@ export function prop(id){
   sign('1 FOR 2',.054,.332,-.138,.159,.053,black,null);
   break;}
  case 64: group.add(squirtDecal());break;
- case 63:
-  for(const zero of [false,true]){
-   const can=squirtCan(zero);can.position.x=zero?.039:-.039;
-   can.rotation.y=zero?-.1:.1;group.add(can);
-  }
-  break;
+ case 63:{
+  textileLighting();
+  finish(new T.CylinderGeometry(.151,.167,.041,20),0,.0205,0,red,latex);
+  finish(new T.CylinderGeometry(.151,.151,.012,20),0,.045,0,chrome,chromeFinish);
+  sign("SQUIRT",0,.024,.153,.17,.032,white,red);
+  const rotor=new T.Group();rotor.position.y=.054;rotor.userData.rpm=6;group.add(rotor);
+  rotor.add(new T.Mesh(new T.CylinderGeometry(.145,.145,.012,20),new T.MeshStandardMaterial({color:0xc2e8e9,metalness:.22,roughness:.32})));
+  for(const zero of [false,true]){const can=squirtCan(zero);can.position.set(zero?.044:-.044,.023,0);rotor.add(can);}
+  const mat=new T.MeshPhysicalMaterial({color:0xc4e9f1,roughness:.23,clearcoat:1,flatShading:true});
+  for(let i=0;i<13;i++){const a=i*2.39996,r=.078+(i%3)*.016;
+   const ice=new T.Mesh(new T.IcosahedronGeometry(.025+(i%3)*.004,0),mat);
+   ice.position.set(r*Math.cos(a),.019+(i%3)*.005,r*Math.sin(a));ice.rotation.set(i*.41,i*.8,i*.21);rotor.add(ice);}
+  break;}
  case 6:
   box(0,.065,0,.56,.13,.36,steel);
   for(let i=0;i<6;i++)round(0,.15,(i-2.5)*.052,.024,.52,chrome,Math.PI/2);
@@ -246,10 +273,10 @@ export function prop(id){
   for(const x of [-.1,.1])box(x,.09,-.05,.067,.07,.078,red);
   for(let i=0;i<9;i++)box((i%3-1)*.032,.079,.01+Math.floor(i/3)*.035,.026,.014,.025,white);
   for(let i=0;i<11;i++)round(-.135+.012*Math.sin(i*2),.067,-.05+i*.014,.012,.022,black);break;
- case 10:case 49:{
-  const w=id===10?1.32:3.85,h=id===10?.35:.43;
-  box(0,0,0,w,h,.09,black);
-  sign(id===10?"HELL’S":"SEXY CAR WASH",0,0,.049,w*.98,h*.94,id===10?red:yellow,id===10?black:red);break;}
+ case 10:{
+  group.userData.animateNeon=portal10(group,null,{variant:"2",indoor:true});group.userData.animateNeon(true,0);break;}
+ case 49:{
+  box(0,0,0,3.85,.43,.09,black);sign("SEXY CAR WASH",0,0,.049,3.77,.404,yellow,red);break;}
  case 11:{
   // Faceted corners, open through the front, solid back.
   const shell=new T.Shape();
@@ -314,8 +341,8 @@ export function prop(id){
  case 14:{
   // Retail gondola, 1.50 m (three 50 cm floor tiles) long, 1.80 m high.
   // Two independently accessible faces; progressively shallower shelves.
-  const length=1.50,body=0x9ca1a2,lip=0x535960;
-  box(0,.055,0,length,.11,.44,black);
+  const length=1.50,body=0xd4d3cb,lip=0xb8bab4;
+  box(0,.055,0,length,.11,.44,lip);
   box(0,.94,0,length-.09,1.72,.040,body);
   for(const x of [-.70,.70])box(x,.92,0,.05,1.76,.08,lip);
   for(const [y,depth] of [[.15,.44],[.52,.40],[.91,.36],[1.30,.32],[1.65,.28]]){
@@ -325,19 +352,21 @@ export function prop(id){
    }
   }
   box(0,1.78,0,length,.04,.12,lip);
+  stock(length,.44,[.44,.40,.36,.32]);
   break;}
  case 65:{
   // Single-sided wall module, same finish and height as the gondolas.
-  const length=.80,body=0x9ca1a2,lip=0x535960;
-  box(0,.055,0,length,.11,.34,black);
+  const length=1.48,body=0xd4d3cb,lip=0xb8bab4;
+  box(0,.055,0,length,.11,.34,lip);
   box(0,.94,-.145,length-.04,1.72,.045,body);
-  for(const x of [-.37,.37])box(x,.92,-.13,.04,1.76,.07,lip);
+  for(const x of [-.71,.71])box(x,.92,-.13,.04,1.76,.07,lip);
   for(const [y,depth] of [[.15,.34],[.52,.32],[.91,.29],[1.30,.26],[1.65,.23]]){
    const z=-.17+depth/2;
    box(0,y,z,length,.045,depth,body);
    box(0,y+.024,-.17+depth-.012,length,.035,.024,lip);
   }
   box(0,1.78,-.13,length,.04,.08,lip);
+  stock(length,.34,[.34,.32,.29,.26],true);
   break;}
  case 15:
   round(0,.035,0,.23,.07,black);round(0,.87,0,.036,1.68,chrome);
@@ -370,6 +399,18 @@ export function prop(id){
  case 24:
   for(let i=0;i<13;i++)round((i-6)*.115,1.48,i%2?.03:0,.076,2.93,i%2?velvet:red);
   box(0,2.97,0,1.59,.08,.15,yellow);break;
+ case 72:{
+  textileLighting();
+  const segments=72,rows=9,r=1.155,start=Math.PI/2,end=Math.PI,ps=[],uv=[],ix=[];
+  for(let j=0;j<=rows;j++)for(let i=0;i<=segments;i++){
+   const a=start+(end-start)*i/segments,v=j/rows,rr=r+(.028*Math.cos(i/segments*24*Math.PI)+.012*Math.cos(i/segments*48*Math.PI))*(.75+.25*v);
+   ps.push(Math.cos(a)*rr,.12+v*2.97+.019*Math.cos(i/segments*24*Math.PI)*(1-v),Math.sin(a)*rr);uv.push(i/segments,v);
+  }
+  for(let j=0;j<rows;j++)for(let i=0;i<segments;i++){const a=j*(segments+1)+i,b=a+1,c=a+segments+1,d=c+1;ix.push(a,b,c,b,d,c);}
+  const geo=new T.BufferGeometry();geo.setAttribute("position",new T.Float32BufferAttribute(ps,3));geo.setAttribute("uv",new T.Float32BufferAttribute(uv,2));geo.setIndex(ix);geo.computeVertexNormals();
+  finish(geo,0,0,0,0x9e1125,latex);
+  const knots=Array.from({length:25},(_,i)=>{const a=start+(end-start)*i/24;return new T.Vector3(r*Math.cos(a),3.12,r*Math.sin(a));});
+  add(new T.TubeGeometry(new T.CatmullRomCurve3(knots),24,.018,8,false),0,0,0,chrome);break;}
  case 26:
   round(0,.40,0,.016,.34,black);
   {const g=new T.IcosahedronGeometry(.23,1);const c=[];
@@ -869,14 +910,18 @@ export function furnish(scene,world){
  const stand=(id,x,z,a=0)=>put(id,x,z,floor,a,true);
  put(64,size.entry+1.65,size.front-.057,floor+1.77);
  const desk=floor+1.03;
- put(1,5.02,-.58,desk);put(4,5.56,-.39,desk);put(63,5.96,-.48,desk);
+ put(4,5.02,-.58,desk);put(1,5.56,-.39,desk);
+ put(63,6.07,-.52,desk).traverse(child=>{if(child.userData.rpm)moving.push(child)});
  put(6,6.69,-.55,desk);put(8,5.91,-2.52,desk);
  put(7,6.72,-2.81,floor+2.06);
- put(10,6,-2.83,floor+2.91);
+ put(10,5.88,-2.82,floor+2.22);
  // Sexy-shop against the left glass next to the bathroom, facing into the room.
- const adultRack=stand(61,-2.15,-2.39,right);
+ const adultRack=stand(61,-1.64,-2.69,0);
  stand(11,2.75,-2.57).traverse(child=>{if(child.userData.rpm)moving.push(child)});
- const wallShelves=[stand(65,1.03,-2.67),stand(65,1.93,-2.67)];
+ const wallShelves=[stand(65,1.67,-2.67)];
+ document.documentElement.dataset.hellRetailStock="generic";
+ document.documentElement.dataset.hellCounterPromo="rotating-ice";
+ document.documentElement.dataset.hellMiniNeon="animated";
  // Compact parallel gondolas: clear walking space around all four sides.
  const gondolas=[stand(14,2.26,-.15,right),stand(14,3.62,-.15,right)];
  stand(13,7.14,.73,-right);
@@ -884,7 +929,7 @@ export function furnish(scene,world){
  document.documentElement.dataset.hellGondolaDepth="0.44";
  document.documentElement.dataset.hellWallShelves=String(wallShelves.length);
  document.documentElement.dataset.hellRetailHeight="1.80";
- document.documentElement.dataset.hellSexyShop="bathroom-glass";
+ document.documentElement.dataset.hellSexyShop="bathroom-wall";
  document.documentElement.dataset.hellGondolas=String(gondolas.length);
  document.documentElement.dataset.hellGondolaHeight="1.80";
  document.documentElement.dataset.hellGondolaLength="1.50";
@@ -896,6 +941,8 @@ export function furnish(scene,world){
  const opening=Math.atan2(doorZ-clubZ,doorX-clubX),yaw=-opening;
  stand(19,clubX,clubZ);put(20,clubX,clubZ,floor+.35);
  const booth=stand(21,clubX,clubZ,yaw);
+ put(72,-1.15,.65,floor);
+ document.documentElement.dataset.hellCurtain='rounded-corner';
  // Three radial tables opposite the entry, leaving the full quarter opening clear.
  const cocktailTables=[Math.PI/2,Math.PI,3*Math.PI/2].map(a=>stand(22,clubX+.91*Math.cos(a+opening),clubZ+.91*Math.sin(a+opening)));
   // Geometric check of the approach from bathroom to the stage (not climbing animation).
@@ -1012,7 +1059,7 @@ export function furnish(scene,world){
     !lineClear(lanes[0],front,lanes[2],front))
   throw Error("HELL gondola circulation obstructed");
  // Verify a connected path to the bathroom-side nightclub approach on a 10 cm grid.
- const start=[29,41],goal=[-10,7],queue=[start],seen=new Set([start.join(",")]);
+ const start=[29,41],goal=[Math.round((clubX+2.32*Math.cos(opening))*10),Math.round((clubZ+2.32*Math.sin(opening)+3)*10)],queue=[start],seen=new Set([start.join(",")]);
  let connected=false;
  for(let i=0;i<queue.length;i++){
   const [ix,iz]=queue[i];
@@ -1028,10 +1075,11 @@ export function furnish(scene,world){
  document.documentElement.dataset.hellCentreAisle="clear";
  document.documentElement.dataset.hellGondolaLoops="clear";
  document.documentElement.dataset.hellClubApproach="clear";
- if(templates.size!==Object.keys(approved).length||moving.length!==4)throw Error('Incomplete HELL furnishings');
+ if(templates.size!==Object.keys(approved).length||moving.length!==5)throw Error('Incomplete HELL furnishings');
  document.documentElement.dataset.hellProps=String(templates.size);
  return dt=>{
   carousel.rotation.y+=dt*.32;
+  templates.get(10).userData.animateNeon?.(true);
   for(const m of moving)m.rotation.y+=dt*m.userData.rpm*Math.PI/30;
  };
 }

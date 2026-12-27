@@ -18,6 +18,8 @@ export function master(
   { h = 3.4, t = 0.2, layout = "01", canopyHeight } = {},
 ) {
   const size = dimensions(layout);
+  const bounds=layout==="hell"?{x:34,zMin:-24,zMax:40}:{x:59.6,zMin:-33.6,zMax:59.6};
+  function inBounds(x,z){return Math.abs(x)<bounds.x&&z>bounds.zMin&&z<bounds.zMax;}
   const { sign: mirror, ramp } = size;
   canopyHeight ??= size.canopyHeight ?? 7;
   const {
@@ -490,8 +492,8 @@ export function master(
   }
   const slabs = [];
   function sidewalk() {
-    const concrete = new T.MeshStandardMaterial({color:0xe1ddd3, roughness:0.94});
-    const edge = new T.MeshStandardMaterial({color:0x99978f, roughness:0.95});
+    const concrete = new T.MeshStandardMaterial({color:layout==='hell'?0xaaa8a0:0xe1ddd3, roughness:0.94});
+    const edge = new T.MeshStandardMaterial({color:layout==='hell'?0xe2ddd1:0x99978f, roughness:0.95});
     const right = left + width, outer = right + gw;
     function slab(l, r, back, end, top = shopLevel) {
       const bottom = back < -6 ? -0.75 : pavement;
@@ -535,8 +537,21 @@ export function master(
     parts.push(joints);
   }
   function terrain() {
-    box("Piazzale", 0, 27, 120, 66, 0.25, pavement - 0.25, "floor");
-    box("Sbancamento", 0, -20, 120, 28, 0.25, -1, "floor");
+    const lot=box("Piazzale", 0, 27, 120, 66, 0.25, pavement - 0.25, "floor");
+    const rear=box("Sbancamento", 0, -20, 120, 28, 0.25, -1, "floor");
+    if(layout==="hell"){
+      lot.material=rear.material=new T.MeshStandardMaterial({color:0xc9a47a,roughness:1});
+      const cv=document.createElement("canvas");cv.width=1024;cv.height=512;
+      const c=cv.getContext("2d");c.fillStyle="#83817d";c.fillRect(0,0,1024,512);
+      let seed=8129;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+      for(let i=0;i<6500;i++){const x=rand()*1024,y=rand()*512;c.fillStyle=i%2?"rgba(70,67,61,.045)":"rgba(214,203,182,.055)";c.fillRect(x,y,1+rand()*5,1+rand()*4);}
+      for(let i=0;i<22;i++){const x=rand()*1024,y=rand()*512,w=18+rand()*78,d=12+rand()*44;
+       c.fillStyle=i%3?"rgba(72,73,71,.16)":"rgba(175,166,148,.15)";c.beginPath();c.moveTo(x,y);c.lineTo(x+w*.82,y-3);c.lineTo(x+w,y+d*.65);c.lineTo(x+w*.69,y+d);c.lineTo(x+3,y+d*.9);c.closePath();c.fill();}
+      const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
+      const asphalt=new T.Mesh(new T.PlaneGeometry(48,26.1).rotateX(-Math.PI/2),new T.MeshStandardMaterial({map:tex,roughness:.99}));
+      asphalt.position.set(0,pavement+.002,7.05);asphalt.receiveShadow=true;asphalt.name="Piazzale · asfalto vissuto";scene.add(asphalt);
+      document.documentElement.dataset.hellAsphalt="worn";
+    }
     box("Dislivello", 0, -5.99, 120, 0.02, 0.74, -0.75, "floor");
     if (ramp != null) {
       const road = box(
@@ -782,7 +797,7 @@ export function master(
   let pumpReady=Promise.resolve(null);
   if(layout==="hell"){
     const positions=[{z:pumpZ,label:"Auto"},{z:lane-2.6,label:"Diesel"},{z:lane+2.6,label:"Satellite"}];
-    const curbMaterial=new T.MeshStandardMaterial({color:0xb6b8b8,roughness:.92});
+    const curbMaterial=new T.MeshStandardMaterial({color:0xd9d5c9,roughness:.92});
     const proxyMaterial=new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false});
     // Long shared pump / column islands, with sufficient width for six impact guards.
     const islandW=6.4,islandD=1.1,islandH=.12,r=.24;
@@ -810,6 +825,8 @@ export function master(
       const island=box("Isola rifornimento · "+label,0,z,islandW,islandD,islandH,pavement);
       island.geometry=islandGeo;island.scale.set(1,1,1);island.position.y=pavement;island.material=curbMaterial;
       island.userData.hellIsland=true;
+      const top=new T.Mesh(islandGeo,new T.MeshStandardMaterial({color:0xaaa8a0,roughness:.94}));
+      top.scale.set((islandW-.24)/islandW,.012,(islandD-.24)/islandD);top.position.set(0,pavement+islandH+.001,z);top.receiveShadow=true;scene.add(top);
       for(const side of [-1,1])guard(side*1.17,z,label);
       const proxy=box("HELL'S Pump 11 · "+label,0,z,1.412,.755,2.205,pavement+islandH);
       proxy.material=proxyMaterial;proxy.castShadow=false;proxy.receiveShadow=false;
@@ -891,7 +908,7 @@ export function master(
   // mirroring so EXX retains its mirrored building, but US traffic never reverses.
   if(size.traffic){
     const {roadZ,roadWidth,entryX,exitX,drivewayWidth}=size.traffic;
-    const asphalt=new T.MeshStandardMaterial({color:0x606468,roughness:.97});
+    const asphalt=new T.MeshStandardMaterial({color:layout==='hell'?0x777773:0x606468,roughness:.97});
     const apron=new T.MeshStandardMaterial({color:0x777b7b,roughness:.96});
     const shoulder=new T.MeshStandardMaterial({color:0xbab09a,roughness:1});
     const yellow=new T.MeshBasicMaterial({color:0xd9b13f});
@@ -978,9 +995,7 @@ export function master(
           Math.abs(x - m.position.x) < (side ? 0.36 : length / 2 + 0.31) &&
           Math.abs(z - m.position.z) < (side ? length / 2 + 0.31 : 0.36),
       ) &&
-      Math.abs(x) < 59.6 &&
-      z < 59.6 &&
-      z > -33.6 &&
+      inBounds(x,z) &&
       Math.abs(ground(x, z) - y) < 0.16 &&
       !blocks.some(
         (b) =>
@@ -991,5 +1006,5 @@ export function master(
       )
     );
   }
-  return { size, walk, blocks, parts, roofs, animate, free, ground, pumpReady };
+  return { size, walk, blocks, parts, roofs, animate, free, ground, pumpReady, inBounds, bounds };
 }
