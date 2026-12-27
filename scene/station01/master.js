@@ -167,9 +167,11 @@ export function master(
   }
   function storage() {
     side("Divisorio", divider, -6, split);
-    span("Magazzino", divider, 2.2, split);
-    span("Porta magazzino", 2.2, 3.6, split, "door");
-    span("Magazzino", 3.6, 7.5, split);
+    const doorL=layout==="hell"?3.35:2.2,doorR=layout==="hell"?4.55:3.6;
+    span("Magazzino", divider, doorL, split);
+    span("Porta magazzino", doorL, doorR, split, "door");
+    span("Magazzino", doorR, 7.5, split);
+    if(layout==="hell")document.documentElement.dataset.hellStorageDoor=((doorL+doorR)/2).toFixed(2);
     span("Magazzino", divider, 1.7, -5.9);
     span("Scarico", 1.7, 3.3, -5.9, "door");
     span("Magazzino", 3.3, 7.5, -5.9);

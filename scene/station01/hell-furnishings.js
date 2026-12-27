@@ -206,18 +206,30 @@ export function prop(id){
   box(.29,.98,.31,.025,.5,.04,black);
   {const glass=new T.Mesh(new T.PlaneGeometry(.66,1.68),new T.MeshStandardMaterial({color:0xabdcff,transparent:true,opacity:.18,depthWrite:false}));
    glass.position.set(0,.9,.29);group.add(glass)}break;
- case 13:case 14:
+ case 13:
   shelves(.92,1.13,.4,3,black);
   for(let j=0;j<3;j++)for(let i=0;i<5;i++){
    const x=(i-2)*.17,y=.06+j*.357;
-   if(id===13)for(const s of [-1,1]){
+   for(const s of [-1,1]){
     box(x,y+.14,s*.09,.14,.26,.12,colors[(i+j)%5],(i%2-.5)*.1);
     box(x,y+.14,s*.153,.095,.062,.008,white);
-   }else{
-    box(x,y+.12,0,.142,.24,.18,steel);round(x+.025,y+.26,0,.035,.04,red);
-    box(x,y+.12,.095,.12,.088,.012,yellow);
    }
   }break;
+ case 14:{
+  // Retail gondola, 1.50 m (three 50 cm floor tiles) long, 1.80 m high.
+  // Two independently accessible faces; progressively shallower shelves.
+  const length=1.50,body=0x9ca1a2,lip=0x535960;
+  box(0,.055,0,length,.11,.80,black);
+  box(0,.94,0,length-.09,1.72,.065,body);
+  for(const x of [-.70,.70])box(x,.92,0,.05,1.76,.10,lip);
+  for(const [y,depth] of [[.15,.78],[.52,.68],[.91,.58],[1.30,.48],[1.65,.38]]){
+   box(0,y,0,length,.045,depth,body);
+   for(const s of [-1,1]){
+    box(0,y+.024,s*(depth/2-.012),length,.035,.024,lip);
+   }
+  }
+  box(0,1.78,0,length,.04,.12,lip);
+  break;}
  case 15:
   round(0,.035,0,.23,.07,black);round(0,.87,0,.036,1.68,chrome);
   for(let j=0;j<7;j++){
@@ -533,10 +545,16 @@ export function furnish(scene,world){
  put(6,6.69,-.55,desk);put(8,5.91,-2.52,desk);
  put(7,6.72,-2.81,floor+2.06);
  put(10,6,-2.83,floor+2.91);
- stand(61,.1,-2.67);
- stand(11,.97,-2.57).traverse(child=>{if(child.userData.rpm)moving.push(child)});
- stand(14,4.11,-2.64);stand(13,2.25,-1.03);
- const carousel=stand(15,1.52,1.47);
+ // Shift rear retail fixtures to the right as seen from the entrance.
+ stand(61,1.62,-2.67);
+ stand(11,2.62,-2.57).traverse(child=>{if(child.userData.rpm)moving.push(child)});
+ // Two longitudinal rows, empty and double-sided, with a 1.00 m clear middle aisle.
+ const gondolas=[stand(14,2.35,.20,right),stand(14,4.15,.20,right)];
+ stand(13,7.14,.73,-right);
+ const carousel=stand(15,4.72,1.46);
+ document.documentElement.dataset.hellGondolas=String(gondolas.length);
+ document.documentElement.dataset.hellGondolaHeight="1.80";
+ document.documentElement.dataset.hellGondolaLength="1.50";
  stand(62,5.51,1.52,Math.PI);
  stand(16,6.48,1.53,Math.PI);
  const clubX=-.50,clubZ=-.05;
@@ -575,7 +593,7 @@ export function furnish(scene,world){
  stand(36,4.42,-5.51);stand(37,5.61,-5.51);
  stand(38,1.02,-5.44);stand(39,.91,-3.55);
  stand(40,5.68,-3.46,Math.PI);put(41,5.72,-3.13,floor+1.6,Math.PI);
- put(42,4.02,-3.21,floor+1.42,Math.PI);
+ put(42,3.04,-3.21,floor+1.42,Math.PI);
  const lane=size.ramp;
  put(43,lane,-2.49,0);put(44,lane+2.05,.57,2.38);
  put(45,13.61,-.92,0,-right,true);put(46,13.59,-4.61,0,-right,true);
@@ -597,6 +615,11 @@ export function furnish(scene,world){
   const mesh=new T.Mesh(mergeGeometries(geometries),paint);
   mesh.name=name;mesh.receiveShadow=mesh.castShadow=true;scene.add(mesh);
  }
+ // Validate the open aisle between the two gondolas at their full length.
+ const aisleX=3.25;
+ if(![-.50,-.25,0,.25,.50,.75,.90].every(z=>world.free(aisleX,z,floor)))
+  throw Error("HELL centre aisle obstructed");
+ document.documentElement.dataset.hellCentreAisle="clear";
  if(templates.size!==Object.keys(approved).length||moving.length!==4)throw Error('Incomplete HELL furnishings');
  document.documentElement.dataset.hellProps=String(templates.size);
  return dt=>{
