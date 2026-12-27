@@ -286,11 +286,78 @@ export function prop(id){
   box(0,.61,-.24,.47,.48,.21,white);round(0,.865,-.24,.048,.03,chrome);
   round(0,.197,.09,.19,.39,white,0,.126);round(0,.39,.09,.225,.087,white);
   round(0,.444,.09,.221,.038,black);round(0,.465,.09,.156,.01,blue);break;
- case 30:
-  box(0,.8,0,.62,.18,.43,white);box(0,.881,.03,.48,.035,.29,steel);
-  round(0,.97,-.125,.023,.18,chrome);box(0,1.05,-.063,.045,.045,.15,chrome);
-  round(0,.39,0,.047,.76,steel);box(0,1.54,-.185,.62,.8,.052,black);
-  box(0,1.54,-.153,.564,.75,.016,0xbcdbe1);break;
+ case 30:{
+  const w=1.58,d=.54,shape=new T.Shape();
+  shape.moveTo(-w/2,-d/2);shape.lineTo(w/2,-d/2);shape.lineTo(w/2,d/2);shape.lineTo(-w/2,d/2);shape.closePath();
+  for(const x of [-.40,.40]){
+   const hole=new T.Path();hole.absellipse(x,-.025,.205,.157,0,Math.PI*2,true);shape.holes.push(hole);
+  }
+  const top=new T.ExtrudeGeometry(shape,{depth:.07,bevelEnabled:false,curveSegments:6}).rotateX(-Math.PI/2);
+  top.setIndex(Array.from({length:top.attributes.position.count},(_,i)=>i));add(top,0,.86,0,white);
+  for(const x of [-.40,.40]){
+   add(new T.CylinderGeometry(.201,.11,.14,12,1,true).scale(1,1,.76),x,.79,.025,steel);
+   round(x,.722,.025,.11,.022,white);round(x,.738,.025,.021,.011,chrome);
+   round(x,.44,.02,.046,.64,steel);
+   round(x,.99,-.191,.023,.18,chrome);box(x,1.073,-.123,.045,.044,.14,chrome);
+   box(x,1.46,-.251,.70,.78,.048,black);box(x,1.46,-.222,.65,.73,.016,0xbcdbe1);
+  }
+  for(const x of [.085,.715])for(let i=0;i<4;i++)round(x,1.18+i*.185,-.197,.038,.045,white);
+  break;}
+ case 66:{
+  const pink=0xf73887,gold=0xecc34b,purple=0x5c2a8d;
+  for(const x of [-.20,.18]){
+   box(x,2.01,-.015,.042,.105,.055,chrome);
+   box(x,1.85,.024,.30,.026,.035,steel);
+   for(const s of [-1,1])box(x+s*.115,1.78,.04,.025,.19,.035,x<0?pink:gold,s*.20);
+   add(new T.CylinderGeometry(.12,.18,.31,6).scale(1,1,.35),x,1.59,.065,x<0?pink:purple);
+   add(new T.CylinderGeometry(.13,.23,.38,8).scale(1,1,.37),x,1.25,.075,x<0?purple:gold);
+   for(let j=0;j<5;j++)box(x+(j-2)*.054,1.52,.12,.018,.022,.012,gold);
+  }
+  for(let i=0;i<17;i++){
+   const a=-Math.PI/2+i/16*Math.PI;
+   add(new T.SphereGeometry(.067,5,4).scale(.69,1.8,.52),.33*Math.sin(a),1.94-.49*Math.cos(a),.15,i%3===0?0xffd0e7:0xff68ac,Math.sin(a)*.70);
+  }
+  break;}
+ case 67:{
+  for(const [x,z,c] of [[-.17,-.015,0x331b1b],[.13,.005,0xe3aa48]]){
+   round(x,.024,z,.08,.048,black);round(x,.09,z,.035,.12,tan);
+   add(new T.SphereGeometry(.108,8,6).scale(.82,1.18,.92),x,.22,z,tan);
+   add(new T.SphereGeometry(.12,8,5,0,Math.PI*2,0,Math.PI*.65).scale(.91,1.10,1.03),x,.245,z-.014,c);
+   for(const s of [-1,1])for(let j=0;j<3;j++)add(new T.SphereGeometry(.048,6,4).scale(.77,1.65,.85),x+s*.083,.16-j*.047,z-.036,c,s*.16);
+  }
+  box(.06,.018,.145,.16,.03,.10,black);
+  for(let i=0;i<4;i++)round(.006+i*.036,.037,.145,.014,.013,[red,0xd18a94,0x70435b,tan][i]);
+  round(-.17,.06,.15,.025,.12,0xff679d);round(-.17,.132,.15,.021,.027,black);
+  round(.19,.035,.13,.034,.07,0xdbbf74);
+  for(let i=0;i<3;i++)box(-.068+i*.025,.026,.19,.012,.014,.14,steel,.10);
+  break;}
+ case 68:{
+  const pink=0xe92c82,gold=0xe5bd43,purple=0x67409f;
+  for(const x of [-.50,.50]){
+   box(x,.035,0,.10,.07,.40,steel);round(x,.94,0,.025,1.82,chrome);
+  }
+  box(0,1.84,0,1.10,.04,.04,chrome);
+  for(let i=0;i<4;i++){
+   const x=(i-1.5)*.235,c=[pink,gold,purple,red][i];
+   round(x,1.79,0,.015,.10,chrome);
+   box(x,1.71,0,.22,.025,.055,steel);
+   for(const s of [-1,1])box(x+s*.080,1.63,.02,.022,.16,.026,c,s*.20);
+   add(new T.CylinderGeometry(.085,.12,.33,6).scale(1,1,.52),x,1.42,.035,c);
+   add(new T.CylinderGeometry(.10,.16,.36+i*.04,8).scale(1,1,.60),x,1.08-i*.02,.04,c);
+   for(let j=0;j<4;j++)box(x+(j-1.5)*.04,1.39,.105,.018,.022,.012,i%2?white:gold);
+  }
+  // Two pairs of tall boots, two pairs of stage heels.
+  for(let i=0;i<4;i++){
+   const x=-.40+i*.15,c=i<2?black:red;
+   add(new T.CylinderGeometry(.065,.049,.35,8),x,.22,.045,c);
+   box(x,.065,.11,.12,.09,.24,c);box(x,.035,-.01,.035,.07,.045,c);
+  }
+  for(let i=0;i<4;i++){
+   const x=.16+(i%2)*.13,z=i<2?.13:-.11,c=i<2?pink:gold;
+   box(x,.06,z+.035,.10,.06,.18,c);box(x,.085,z-.05,.055,.12,.06,c);
+   box(x,.035,z-.072,.022,.07,.025,c);
+  }
+  break;}
  case 31:case 32:case 33:
   if(id===32){
    box(0,0,0,.24,.31,.14,white);box(0,-.17,0,.055,.05,.05,black);
@@ -613,14 +680,20 @@ export function furnish(scene,world){
  ball.scale.y=1;
  document.documentElement.dataset.hellDiscoOffset=Math.hypot(ball.position.x-clubX,ball.position.z-clubZ).toFixed(2);
  put(27,clubX,clubZ-.95,floor+3.36,0,false,true);
- stand(29,-1.72,-5.43);stand(30,-.31,-5.55);
- put(31,.29,-4.45,floor+1.17,-right);put(32,-.86,-5.69,floor+1.17);
+ stand(29,-1.70,-5.43);stand(29,-.325,-5.43);
+ stand(30,1.62,-4.12,-right);
+ put(66,-.325,-4.19,floor+.12);
+ put(67,1.62,-3.72,floor+.934,-right);
+ stand(68,1.10,-5.52);
+ put(31,1.85,-3.31,floor+1.17,-right);put(32,1.86,-4.98,floor+1.17,-right);
  put(33,-2.19,-3.69,floor+1.33,right);
- for(const x of [-1.675,-.325])put(34,x,-5.78,floor).scale.x=1.35/1.92;
- put(34,-2.28,-4.5,floor,right);put(34,.38,-4.5,floor,-right);
+ for(const x of [-1.72,-.325,1.10])put(34,x,-5.78,floor).scale.x=1.35/1.92;
+ put(34,-2.28,-4.5,floor,right);put(34,1.88,-4.5,floor,-right);
  put(35,-1.67,-5.75,floor+1.66);
+ document.documentElement.dataset.hellBathSinks="2";
+ document.documentElement.dataset.hellDressingProps="3";
  stand(36,4.42,-5.51);stand(37,5.61,-5.51);
- stand(38,1.02,-5.44);stand(39,.91,-3.55);
+ stand(38,2.36,-4.70,right);stand(39,2.48,-3.57);
  stand(40,5.68,-3.46,Math.PI);put(41,5.72,-3.13,floor+1.6,Math.PI);
  put(42,3.04,-3.21,floor+1.42,Math.PI);
  const lane=size.ramp;
@@ -644,6 +717,10 @@ export function furnish(scene,world){
   const mesh=new T.Mesh(mergeGeometries(geometries),paint);
   mesh.name=name;mesh.receiveShadow=mesh.castShadow=true;scene.add(mesh);
  }
+ // The public WC has a walkable opening and a clear point in front of the bowl.
+ if(![-3.70,-3.90,-4.10,-4.30,-4.50,-4.70].every(z=>world.free(-1.67,z,floor)))
+  throw Error("HELL public WC approach obstructed");
+ document.documentElement.dataset.hellPublicWcAccess="clear";
  // Validate continuous walking loops around the gondolas, including both ends.
  function lineClear(x0,z0,x1,z1){
   const n=Math.ceil(Math.hypot(x1-x0,z1-z0)/.05);

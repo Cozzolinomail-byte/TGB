@@ -694,7 +694,7 @@ function draw() {
           : "Rimessa"
         : localX > size.left && localX < 7.5 && p.z < size.front
           ? p.z < size.split
-            ? localX < size.divider
+            ? localX < (size.bathEnd??size.divider)
               ? "Bagno"
               : "Magazzino"
             : localX < size.divider

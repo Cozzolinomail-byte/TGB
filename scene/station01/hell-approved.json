@@ -73,7 +73,7 @@
  ],
  "30": [
   "Bagno",
-  "Lavandino e specchio"
+  "Doppio lavandino e specchi · zona trucco"
  ],
  "31": [
   "Bagno",
@@ -202,5 +202,17 @@
  "65": [
   "Area vendita",
   "Scaffale a parete auto · vuoto"
+ ],
+ "66": [
+  "Bagno",
+  "Costumi di scena e boa sulla porta"
+ ],
+ "67": [
+  "Bagno",
+  "Parrucche su teste e kit trucco"
+ ],
+ "68": [
+  "Bagno",
+  "Attaccapanni con costumi, scarpe e stivali"
  ]
 }

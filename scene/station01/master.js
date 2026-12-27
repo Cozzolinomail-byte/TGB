@@ -34,6 +34,9 @@ export function master(
     lane,
     pumpZ,
   } = size;
+  // Move only the rear partition; retain the bathroom entrance and nightclub datum.
+  const bathEnd=layout==="hell"?2.0:divider;
+  size.bathEnd=bathEnd;
   const shift = split + 2;
   const parts = [],
     blocks = [],
@@ -157,24 +160,46 @@ export function master(
   function bathroom() {
     const x = left + 0.1,
       z = (-6 + split) / 2;
-    span("Bagno · retro", left, divider, -5.9);
+    span("Bagno · retro", left, bathEnd, -5.9);
     side("Bagno", x, -6, z - 0.5);
     side("Bagno · finestra alta", x, z - 0.5, z + 0.5, "high");
     side("Bagno", x, z + 0.5, split);
     span("Bagno", left, divider - 2.1, split);
     span("Porta bagno", divider - 2.1, divider - 0.9, split, "door");
-    span("Bagno", divider - 0.9, divider, split);
+    span("Bagno", divider - 0.9, bathEnd, split);
+    if(layout==="hell"){
+      const face=-4.24,partition=2.12;
+      const stallMat=new T.MeshStandardMaterial({color:0x85898a,roughness:.8});
+      function panel(name,x,z,w,d,height=partition){
+        const m=box(name,x,z,w,d,height,.12);m.material=stallMat;return m;
+      }
+      panel("Separazione WC",-1.0,(-5.82+face)/2,.10,face+5.82);
+      panel("Parete camerino",.35,(-5.82+face)/2,.10,face+5.82);
+      panel("Fronte WC",-2.24,face,.28,.10);
+      panel("Fronte WC",-1.12,face,.24,.10);
+      panel("Fronte camerino",-.87,face,.26,.10);
+      panel("Fronte camerino",.225,face,.25,.10);
+      // Public cubicle deliberately has NO leaf: unobstructed view for Parker's future pee gesture.
+      const leaf=panel("Porta camerino occupato",-.325,face,.85,.052,1.96);
+      leaf.material=new T.MeshStandardMaterial({color:0x55595e,roughness:.75});
+      box("Maniglia camerino",-.04,face+.047,.10,.045,.045,1.03,"trim").material=new T.MeshStandardMaterial({color:0xb8bfc2,metalness:.65,roughness:.32});
+      document.documentElement.dataset.hellBathStalls="2";
+      document.documentElement.dataset.hellBathWidth=(bathEnd-left).toFixed(2);
+      document.documentElement.dataset.hellPublicWcDoor="none";
+      document.documentElement.dataset.hellDressingDoor="closed";
+    }
   }
   function storage() {
-    side("Divisorio", divider, -6, split);
+    side("Divisorio", bathEnd, -6, split);
     const doorL=layout==="hell"?3.35:2.2,doorR=layout==="hell"?4.55:3.6;
-    span("Magazzino", divider, doorL, split);
+    span("Magazzino", bathEnd, doorL, split);
     span("Porta magazzino", doorL, doorR, split, "door");
     span("Magazzino", doorR, 7.5, split);
     if(layout==="hell")document.documentElement.dataset.hellStorageDoor=((doorL+doorR)/2).toFixed(2);
-    span("Magazzino", divider, 1.7, -5.9);
-    span("Scarico", 1.7, 3.3, -5.9, "door");
-    span("Magazzino", 3.3, 7.5, -5.9);
+    const loadingL=layout==="hell"?2.2:1.7,loadingR=layout==="hell"?3.8:3.3;
+    span("Magazzino", bathEnd, loadingL, -5.9);
+    span("Scarico", loadingL, loadingR, -5.9, "door");
+    span("Magazzino", loadingR, 7.5, -5.9);
     side("Magazzino", 7.4, -6, -5);
     side("Accesso rimessa", 7.4, -5, -3.5, "door");
     side("Magazzino", 7.4, -3.5, split);
@@ -212,20 +237,45 @@ export function master(
     if (layout==="hell") {
       // One operator. Leave 1.20 m between the edges of the two worktops.
       const x=5.94, width=2.64, front=.43, rear=-1.55;
-      for(const [name,z] of [["Bancone",front],["Retrobanco",rear]]){
-        fixture(name,x,z,width-.08,.68,.85,.11);
-        fixture("Zoccolo banco",x,z,width-.16,.60,.11);
-        fixture("Profilo banco",x,z,width-.03,.72,.035,.905,"trim");
-        fixture("Piano banco",x,z,width,.78,.07,.96);
+      function roundedCounter(name,w,d,height,bottom,kind="solid"){
+        const m=fixture(name,x,front,w,d,height,bottom,kind);
+        const a=w/2,b=d/2,r=Math.min(.29,d*.46),s=new T.Shape();
+        s.moveTo(-a+r,-b);s.lineTo(a,-b);s.lineTo(a,b);s.lineTo(-a,b);
+        s.lineTo(-a,-b+r);s.absarc(-a+r,-b+r,r,Math.PI,1.5*Math.PI,false);s.closePath();
+        m.geometry=new T.ExtrudeGeometry(s,{depth:height,bevelEnabled:false,curveSegments:5}).rotateX(-Math.PI/2);
+        m.scale.set(1,1,1);m.position.y=bottom;
+        if(kind==="solid"){
+          const i=blocks.findIndex(b=>b.m===m);if(i>=0)blocks.splice(i,1);
+          // Cover the flat part plus five small strips at the curved end.
+          blocks.push({x:x+r/2,z:front+shift,a:a-r/2,b,m});
+          for(let j=0;j<5;j++){
+            const l=r*j/5,u=r*(j+1)/5,reach=Math.sqrt(Math.max(0,r*r-(r-u)**2));
+            const zmin=front+shift-b,zmax=front+shift+b-r+reach;
+            blocks.push({x:x-a+(l+u)/2,z:(zmin+zmax)/2,a:(u-l)/2,b:(zmax-zmin)/2,m});
+          }
+        }
       }
-      // Short upholstered ribs on the public face, in a single instanced draw.
-      const ribs=new T.InstancedMesh(cube,white,16);
-      for(let i=0;i<16;i++){
+      roundedCounter("Bancone",width-.08,.68,.85,.11);
+      roundedCounter("Zoccolo banco",width-.16,.60,.11,0);
+      roundedCounter("Profilo banco",width-.03,.72,.035,.905,"trim");
+      roundedCounter("Piano banco",width,.78,.07,.96);
+      fixture("Retrobanco",x,rear,width-.08,.68,.85,.11);
+      fixture("Zoccolo banco",x,rear,width-.16,.60,.11);
+      fixture("Profilo banco",x,rear,width-.03,.72,.035,.905,"trim");
+      fixture("Piano banco",x,rear,width,.78,.07,.96);
+      const ribs=new T.InstancedMesh(cube,white,17);
+      for(let i=0;i<14;i++){
         const matrix=new T.Matrix4().makeScale(.145,.735,.04);
-        matrix.setPosition((i-7.5)*.158,0,0);
-        ribs.setMatrixAt(i,matrix);
+        matrix.setPosition((i-5.5)*.158,0,.345);ribs.setMatrixAt(i,matrix);
       }
-      ribs.position.set(x,.51,front+.345+shift);
+      for(let j=0;j<3;j++){
+        const a=-Math.PI/2+(j+.5)*Math.PI/6,r=.29;
+        const matrix=new T.Matrix4().compose(new T.Vector3(-1.28+r+(r+.015)*Math.sin(a),0,.34-r+(r+.015)*Math.cos(a)),
+          new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),a),new T.Vector3(.13,.735,.04));
+        ribs.setMatrixAt(14+j,matrix);
+      }
+      document.documentElement.dataset.hellRoundedCounter="true";
+      ribs.position.set(x,.51,front+shift);
       ribs.name="Doghe banco";ribs.userData.kind="trim";
       scene.add(ribs);parts.push(ribs);
       fixture("Scaldavivande",6.60,rear,1,.49,.5,1.03);
