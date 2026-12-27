@@ -799,9 +799,51 @@ export function prop(id){
   round(0,2.35,2.1,.09,3.6,steel,Math.PI/2);
   brush(0,2.35,2.1,26,.39,15,true);
   break;}
- case 51:
-  round(0,.4,0,.225,.8,steel);round(0,.81,0,.242,.085,red);
-  round(0,.856,0,.17,.012,black);break;
+ case 51:{
+  // Commercial swing-top waste bin, based on the approved reference photos.
+  // Rectangular red cabinet, slightly projecting hood and inclined steel flap.
+  textileLighting();
+  const enamel=new T.MeshPhysicalMaterial({color:0xc41c28,roughness:.36,metalness:.18,clearcoat:.32,envMap:textileEnv});
+  const rubber=new T.MeshStandardMaterial({color:0x28272a,roughness:.85});
+  const flapMat=new T.MeshStandardMaterial({color:0xc7c9c8,metalness:.78,roughness:.31,envMap:textileEnv});
+  const letterMat=new T.MeshStandardMaterial({color:0x979b9d,metalness:.77,roughness:.28,envMap:textileEnv});
+  const W=.44,D=.40,bodyH=.745;
+  const block=(w,h,d,x,y,z,mat)=>{
+   const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);
+   m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;group.add(m);return m;
+  };
+  block(W+.005,.022,D+.006,0,.011,0,rubber);
+  block(W,bodyH-.022,D,0,(bodyH+.022)/2,0,enamel);
+  // One closed polygonal hood; the cross section slopes to a short flat crest.
+  const sh=new T.Shape();
+  sh.moveTo(-.212,.718);sh.lineTo(.212,.718);sh.lineTo(.212,.765);
+  sh.lineTo(.078,1.015);sh.lineTo(-.075,1.015);sh.lineTo(-.212,.765);sh.closePath();
+  const hoodGeo=new T.ExtrudeGeometry(sh,{depth:.458,bevelEnabled:false,curveSegments:1});
+  hoodGeo.translate(0,0,-.229);hoodGeo.rotateY(-Math.PI/2);
+  const hood=new T.Mesh(hoodGeo,enamel);hood.castShadow=hood.receiveShadow=true;group.add(hood);
+  const tilt=-Math.atan2(.134,.25),slopeLength=Math.hypot(.134,.25);
+  const face=new T.Group();face.position.set(0,.765+.125,.212-.067);face.rotation.x=tilt;group.add(face);
+  // Recess-like dark seam, with a slim brushed-metal swing plate.
+  function plate(w,h,d,offset,mat){
+   const obj=new T.Mesh(new T.BoxGeometry(w,h,d),mat);obj.position.z=offset;obj.castShadow=obj.receiveShadow=true;face.add(obj);
+  }
+  plate(.378,slopeLength-.053,.005,.002,rubber);
+  plate(.362,slopeLength-.067,.008,.007,flapMat);
+  // Raised block lettering; the P has a real opening, not a printed texture.
+  const glyphs=[
+   [[0,0],[.22,0],[.22,.39],[.76,.39],[1,.54],[1,.85],[.78,1],[0,1]],
+   [[0,1],[.22,1],[.22,.23],[.78,.23],[.78,1],[1,1],[1,.12],[.85,0],[.15,0],[0,.12]],
+   [[0,1],[1,1],[1,.79],[.23,.79],[.23,.60],[.84,.60],[1,.45],[1,.13],[.85,0],[0,0],[0,.21],[.77,.21],[.77,.39],[.16,.39],[0,.54]],
+   [[0,0],[.22,0],[.22,.40],[.78,.40],[.78,0],[1,0],[1,1],[.78,1],[.78,.61],[.22,.61],[.22,1],[0,1]]
+  ];
+  const letterW=.034,letterH=.047,pitch=.044;
+  for(let n=0;n<glyphs.length;n++){
+   const shape=new T.Shape();glyphs[n].forEach(([x,y],j)=>shape[j?"lineTo":"moveTo"](x*letterW,y*letterH));shape.closePath();
+   if(n===0){const hole=new T.Path();hole.moveTo(.23*letterW,.60*letterH);hole.lineTo(.23*letterW,.80*letterH);hole.lineTo(.75*letterW,.80*letterH);hole.lineTo(.75*letterW,.60*letterH);hole.closePath();shape.holes.push(hole);}
+   const geo=new T.ExtrudeGeometry(shape,{depth:.0025,bevelEnabled:false});
+   const letter=new T.Mesh(geo,letterMat);letter.position.set((n-1.5)*pitch-letterW/2,-letterH/2,.0113);letter.castShadow=true;face.add(letter);
+  }
+  break;}
  case 52:
   round(0,.23,0,.153,.46,black,0,.122);
   round(0,.61,0,.018,.55,chrome,-.14);box(.038,.88,0,.29,.062,.047,red);break;
