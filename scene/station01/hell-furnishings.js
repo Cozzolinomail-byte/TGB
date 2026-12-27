@@ -1158,6 +1158,12 @@ export function furnish(scene,world){
  put(57,-1.74,-9.41,-.75,Math.PI,true);
  for(const x of [-2.05,7.04])put(59,x,2.17,floor+2.97);
  put(60,-8.6,6.48,-.004,0);
+ // Reuse the same red PUSH bin, facing the customer aisle and the wash approach.
+ put(51,1.40,1.60,floor,Math.PI,true);
+ put(51,14.55,.45,world.ground(14.55,.45),0,true);
+ const bins=blocks.filter(b=>b.m.userData.id===51);
+ if(bins.length!==5)throw Error("HELL bin placement incomplete");
+ document.documentElement.dataset.hellBins=String(bins.length);
  for(const [name,geometries] of batches){
   if(!geometries.length)continue;
   const mesh=new T.Mesh(mergeGeometries(geometries),paint);
