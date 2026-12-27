@@ -4,7 +4,7 @@ function arredi(root){
  ['Area vendita','Frigorifero Squirt',null,'Scaffale snack · altezza 1,80 m','Gondola bifacciale auto · vuota','Espositore girevole di occhiali','Cappellini e merchandising','Granite rosse e gialle','Bancomat ATM'],
  ['Nightclub','Pedana circolare','Palo cromato','Banquette diner a ferro di cavallo · vinile rosso','Tavolini cocktail · nero lucido',null,null,'Specchi fumé','Sfera da discoteca','Faretti orientabili','Jukebox'],
  ['Bagno','WC classico in ceramica · seduta ovale','Triplo lavandino e specchi · zona trucco','Asciugamani elettrico','Dispenser di sapone e carta','Distributore di preservativi','Piastrelle bianche con fascia rossa','Graffiti satirici da scrivere insieme'],
- ['Magazzino e personale','Scaffali industriali','Scatoloni e casse di bibite','Armadietto del personale','Secchio, mocio e detergenti','Scrivania amministrativa','Calendario HELL’S','Orologio timbracartellini'],
+ ['Magazzino e personale','Scaffali industriali','Scatoloni e casse di bibite','Armadietto del personale','Carrello pulizie americano · mocio e detergenti','Scrivania amministrativa','Calendario HELL’S','Orologio timbracartellini'],
  ['Autolavaggio','Guide per le ruote','Semaforo di avanzamento','Consolle di comando','Bidoni di detergente','Tubi e lance','Griglie di scolo','Insegna SEXY CAR WASH','Animazione dei tre rulli'],
  ['Piazzale ed esterni','Cestini alle pompe','Secchi con tergivetro','Estintori rossi','Aria compressa','Aspirapolvere a gettoni','Distributore di ghiaccio','Cassonetto sul retro','Posacenere a colonna','Telecamere esterne','Segnaletica dei parcheggi']
  ]

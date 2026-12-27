@@ -428,12 +428,65 @@ export function prop(id){
   box(0,.9,0,.59,1.8,.46,steel);box(0,.91,.24,.54,1.69,.035,0x617c81);
   for(let i=0;i<4;i++)box(0,1.47+.053*i,.26,.315,.019,.016,black);
   box(.19,.89,.28,.039,.14,.044,chrome);break;
- case 39:
-  round(0,.17,0,.19,.34,yellow,0,.135);round(0,.344,0,.16,.012,blue);
-  round(.085,.91,0,.019,1.28,steel,-.14);
-  for(let i=0;i<8;i++)round(-.26+.021*i,.09,0,.016,.17,white,.07*(i-4));
-  round(-.18,.27,0,.018,.26,tan);round(-.09,.47,0,.045,.23,white);
-  round(-.09,.61,0,.023,.06,red);break;
+ case 39:{
+  // American commercial janitorial trolley: yellow wheeled bucket with wringer.
+  const plastic=0xe7bd22, worn=0xc6a223, rubber=0x343338;
+  box(-.075,.115,0,.45,.055,.43,rubber);
+  for(const x of [-.25,.10])for(const z of [-.16,.16]){
+   box(x,.082,z,.055,.07,.07,steel);
+   add(new T.CylinderGeometry(.047,.047,.036,10).rotateZ(Math.PI/2),x,.047,z,rubber);
+   add(new T.CylinderGeometry(.020,.020,.038,8).rotateZ(Math.PI/2),x,.047,z,steel);
+  }
+  // Hollow, tapered bucket, with a visibly used interior.
+  const shell=new T.Shape();
+  shell.moveTo(-.19,-.19);shell.lineTo(.19,-.19);shell.lineTo(.19,.19);
+  shell.lineTo(-.19,.19);shell.closePath();
+  const hole=new T.Path();
+  hole.moveTo(-.16,-.16);hole.lineTo(-.16,.16);hole.lineTo(.16,.16);
+  hole.lineTo(.16,-.16);hole.closePath();shell.holes.push(hole);
+  const bucket=new T.ExtrudeGeometry(shell,{depth:.30,bevelEnabled:false}).rotateX(-Math.PI/2);
+  bucket.setIndex(Array.from({length:bucket.attributes.position.count},(_,i)=>i));
+  const pos=bucket.attributes.position;
+  for(let i=0;i<pos.count;i++){
+   const k=.82+.18*pos.getY(i)/.30;
+   pos.setX(i,pos.getX(i)*k);pos.setZ(i,pos.getZ(i)*k);
+  }
+  bucket.computeVertexNormals();add(bucket,-.075,.145,0,plastic);
+  box(-.075,.160,0,.30,.04,.30,worn);
+  box(-.075,.194,.072,.285,.012,.14,0x73786d);
+  for(const s of [-1,1]){
+   box(-.075+s*.178,.452,0,.029,.036,.392,plastic);
+   box(-.075,.452,s*.178,.392,.036,.029,plastic);
+   box(-.075+s*.128,.57,-.105,.036,.22,.185,worn);
+  }
+  box(-.075,.49,-.105,.25,.04,.18,rubber);
+  for(let j=0;j<4;j++)box(-.075,.53+j*.042,-.193,.235,.022,.032,worn);
+  for(const z of [-.145,-.065])add(new T.CylinderGeometry(.042,.042,.212,9).rotateZ(Math.PI/2),-.075,.61,z,rubber);
+  round(.085,.733,-.135,.015,.29,steel,-.27);
+  round(.126,.875,-.135,.027,.09,rubber,-.27);
+  sign("CAUTION",-.075,.334,.194,.25,.075,rubber,plastic);
+  // A tired string mop leaning toward the wall, frayed irregular ends.
+  const handleTop=new T.Vector3(.26,1.37,-.20),handleFoot=new T.Vector3(.23,.115,.18);
+  const axis=handleTop.clone().sub(handleFoot),mid=handleTop.clone().add(handleFoot).multiplyScalar(.5);
+  const shaft=new T.CylinderGeometry(.013,.016,axis.length(),8);
+  shaft.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),axis.normalize()));
+  add(shaft,mid.x,mid.y,mid.z,0x987653);
+  round(.23,.114,.18,.039,.08,steel);
+  for(let j=0;j<13;j++){
+   const a=j*2.39996,r=.018+(j%4)*.014;
+   add(new T.CylinderGeometry(.012,.017,.072+(j%3)*.016,5).rotateX(.14*((j%5)-2)),.23+Math.cos(a)*r,.045,.18+Math.sin(a)*r,[0xc0b8a4,0xa39c8b,0x817d73][j%3],.22*((j%5)-2));
+  }
+  // Half-used cleaner bottles, spray gun, and a folded rag next to the bucket.
+  box(.205,.063,-.035,.155,.05,.27,rubber);
+  box(.196,.184,-.105,.103,.188,.095,white);
+  box(.196,.287,-.105,.043,.039,.044,blue);
+  box(.196,.179,-.055,.075,.075,.009,blue);
+  box(.215,.148,.037,.095,.133,.079,0x459791);
+  box(.215,.232,.037,.032,.055,.034,white);
+  box(.215,.268,.056,.055,.035,.086,red);
+  box(.215,.239,.083,.012,.04,.012,red);
+  box(.10,.486,.119,.11,.028,.11,0xaaa19b,.14);
+  break;}
  case 40:
   box(0,.752,0,1.26,.08,.56,tan);
   for(const x of [-.54,.54])box(x,.36,0,.084,.72,.48,steel);
@@ -738,7 +791,10 @@ export function furnish(scene,world){
  document.documentElement.dataset.hellCostumeFinishes="latex-sequins";
  document.documentElement.dataset.hellDressingProps="3";
  stand(36,4.42,-5.51);stand(37,5.61,-5.51);
- stand(38,2.36,-4.70,right);stand(39,2.48,-3.57);
+ stand(38,2.36,-4.70,right);
+ // Front bathroom wall, clear of the doorless WC and the main walking aisle.
+ stand(39,.83,-3.46,Math.PI);
+ document.documentElement.dataset.hellCleaningCart="bathroom";
  stand(40,5.68,-3.46,Math.PI);put(41,5.72,-3.13,floor+1.6,Math.PI);
  put(42,3.04,-3.21,floor+1.42,Math.PI);
  const lane=size.ramp;
