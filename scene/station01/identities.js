@@ -1,4 +1,5 @@
 import { column } from "./supports.js";
+import {hellRoofCornerRadius} from "./hell-corner.js";
 import * as T from "three";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 
@@ -162,10 +163,14 @@ export function signatureRoof(box, id, name, x, z, w, d, y) {
     const a=w/2+(shop?.28:0),b=d/2+(shop?.28:0);
     const r=Math.min(.68,a*.35,b*.35),height=.815,trim=.085;
     const s=new T.Shape();
-    s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.quadraticCurveTo(a,-b,a,-b+r);
+    const corner=shop?hellRoofCornerRadius:r;
+    s.moveTo(-a+corner,-b);s.lineTo(a-r,-b);s.quadraticCurveTo(a,-b,a,-b+r);
     s.lineTo(a,b-r);s.quadraticCurveTo(a,b,a-r,b);
     s.lineTo(-a+r,b);s.quadraticCurveTo(-a,b,-a,b-r);
-    s.lineTo(-a,-b+r);s.quadraticCurveTo(-a,-b,-a+r,-b);
+    s.lineTo(-a,-b+corner);
+    if(shop)s.absarc(-a+corner,-b+corner,corner,Math.PI,Math.PI*1.5,false);
+    else s.quadraticCurveTo(-a,-b,-a+r,-b);
+    s.closePath();
     function band(label,base,thickness,isTrim=false){
       const m=slab(label,1,1,1,base-.5);
       m.geometry=new T.ExtrudeGeometry(s,{depth:thickness,bevelEnabled:false,curveSegments:8}).rotateX(-Math.PI/2);
@@ -215,7 +220,7 @@ export function mirrorPanes(scene, world) {
   const panes = [];
   let interacting=false;
   for (const m of world.parts) {
-    if (m.userData.kind !== "glass" || m.name.includes("scaldavivande"))
+    if (m.userData.kind !== "glass" || m.name.includes("scaldavivande") || m.userData.hellCorner)
       continue;
     const side = m.scale.z > m.scale.x;
     const plane = new Reflector(

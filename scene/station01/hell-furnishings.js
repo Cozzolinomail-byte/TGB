@@ -250,7 +250,7 @@ export function prop(id){
   for(let i=0;i<13;i++)round((i-6)*.115,1.48,i%2?.03:0,.076,2.93,i%2?velvet:red);
   box(0,2.97,0,1.59,.08,.15,yellow);break;
  case 26:
-  round(0,.34,0,.016,.34,black);
+  round(0,.40,0,.016,.34,black);
   {const g=new T.IcosahedronGeometry(.23,1);const c=[];
    for(let i=0;i<g.attributes.position.count;i+=3){const col=new T.Color([chrome,white,blue,steel][(i*7)%4]);for(let j=0;j<3;j++)c.push(...col.toArray())}
    g.setAttribute('color',new T.Float32BufferAttribute(c,3));group.add(new T.Mesh(g,paint))}break;
@@ -534,7 +534,7 @@ export function furnish(scene,world){
  put(7,6.72,-2.81,floor+2.06);
  put(10,6,-2.83,floor+2.91);
  stand(61,.1,-2.67);
- stand(11,.97,-2.57).traverse(child=>{if(child.userData.rpm)moving.push(child)});stand(12,1.76,-2.57);
+ stand(11,.97,-2.57).traverse(child=>{if(child.userData.rpm)moving.push(child)});
  stand(14,4.11,-2.64);stand(13,2.25,-1.03);
  const carousel=stand(15,1.52,1.47);
  stand(62,5.51,1.52,Math.PI);
@@ -547,10 +547,8 @@ export function furnish(scene,world){
  const booth=stand(21,clubX,clubZ,yaw);
  // Three radial tables opposite the entry, leaving the full quarter opening clear.
  const cocktailTables=[Math.PI/2,Math.PI,3*Math.PI/2].map(a=>stand(22,clubX+.91*Math.cos(a+opening),clubZ+.91*Math.sin(a+opening)));
- const stools=[stand(23,-2.00,-2.22),stand(23,.80,-2.00)];
- put(24,-2.30,-1.65,floor,right);
- // Geometric check of the approach from bathroom to the stage (not climbing animation).
- const occupied=blocks.filter(b=>b.m===booth||cocktailTables.includes(b.m)||stools.includes(b.m));
+  // Geometric check of the approach from bathroom to the stage (not climbing animation).
+ const occupied=blocks.filter(b=>b.m===booth||cocktailTables.includes(b.m));
  const doorDistance=Math.hypot(doorX-clubX,doorZ-clubZ);
  for(let r=.86;r<doorDistance-.30;r+=.04){
   const x=clubX+r*Math.cos(opening),z=clubZ+r*Math.sin(opening);
@@ -563,7 +561,10 @@ export function furnish(scene,world){
  document.documentElement.dataset.hellOpeningWidth=gap.toFixed(2);
  document.documentElement.dataset.hellStageHeight="0.35";
  document.documentElement.dataset.hellCocktailTables=String(cocktailTables.length);
- put(26,clubX,clubZ,floor+2.87,0,false,true);
+ const ball=put(26,clubX-.95,clubZ+.54,floor+2.83,0,false,true);
+ // The suspension reaches the 3.40 m ceiling; the sphere is separated from the pole.
+ ball.scale.y=1;
+ document.documentElement.dataset.hellDiscoOffset=Math.hypot(ball.position.x-clubX,ball.position.z-clubZ).toFixed(2);
  put(27,clubX,clubZ-.95,floor+3.36,0,false,true);
  stand(29,-1.72,-5.43);stand(30,-.31,-5.55);
  put(31,.29,-4.45,floor+1.17,-right);put(32,-.86,-5.69,floor+1.17);

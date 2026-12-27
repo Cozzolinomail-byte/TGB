@@ -115,7 +115,7 @@ export function dressHell(scene,world,T,initial=DEFAULT_HELL) {
     const shop=world.parts.find(m=>m.name==="Tetto negozio");
     const {entry,left,front}=world.size;
     const rear=front-world.size.depth, right=left+world.size.width;
-    const signs=[[entry,front+.29,0],[left-.29,front-1.85,-Math.PI/2],
+    const signs=[[entry,front+.29,0],[left-.29,front-3.05,-Math.PI/2],
       [right+.29,rear+1.85,Math.PI/2],[left+1.85,rear-.29,Math.PI]];
     for(const [x,z,angle] of signs){
       const sign=new T.Mesh(panel,ink);
@@ -130,7 +130,8 @@ export function dressHell(scene,world,T,initial=DEFAULT_HELL) {
     document.documentElement.dataset.hellShopSigns=String(signs.length);
   });
   for(const pane of frontGlass){
-    const side=pane.scale.z>pane.scale.x, width=side?pane.scale.z:pane.scale.x;
+    const corner=pane.userData.hellCorner;
+    const side=pane.scale.z>pane.scale.x, width=corner?corner.radius*Math.PI/2:side?pane.scale.z:pane.scale.x;
     const height=pane.scale.y;
     const c=document.createElement('canvas');c.width=Math.max(128,Math.ceil(width*240));c.height=256;
     const ctx=c.getContext('2d'), n=Math.max(1,Math.round(width/.82));
@@ -143,10 +144,13 @@ export function dressHell(scene,world,T,initial=DEFAULT_HELL) {
       ctx.restore();
     }tex.needsUpdate=true;}
     const fm=new T.MeshBasicMaterial({map:tex,alphaTest:.15,side:T.DoubleSide});
-    const m=new T.Mesh(new T.PlaneGeometry(width-.02,height),fm);
+    const geometry=corner?new T.CylinderGeometry(corner.radius+.034,corner.radius+.034,height,corner.segments,1,true,-Math.PI/2,Math.PI/2):new T.PlaneGeometry(width-.02,height);
+    const m=new T.Mesh(geometry,fm);
     m.position.copy(pane.position);m.position.y=pane.position.y-pane.scale.y/2+height/2+.012;
-    if(side){const sign=Math.sign(pane.position.x);m.position.x+=sign*.034;m.rotation.y=sign*Math.PI/2}
-    else m.position.z+=.034;
+    if(!corner){
+      if(side){const sign=Math.sign(pane.position.x);m.position.x+=sign*.034;m.rotation.y=sign*Math.PI/2}
+      else m.position.z+=.034;
+    }
     m.name="Vetrofania Hot Rod";scene.add(m);flames.push({m,pane,paint});
   }
   function apply(next){

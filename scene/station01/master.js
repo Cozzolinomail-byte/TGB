@@ -1,5 +1,6 @@
 import {hellRed,pumpGraphics} from "./hell-palette.js";
 import { fitHell } from "./hell-equipment.js";
+import {hellCornerRadius,hellFloorCornerRadius,cornerFloor,cornerPavement,cornerPlinth} from "./hell-corner.js";
 import { column, pedestal, spine, pavement } from "./supports.js";
 import { signatureRoof, forks } from "./identities.js";
 import { roadsideRoof } from "./roadside.js";
@@ -276,12 +277,47 @@ export function master(
   // Keep the wash bay at driveway level. Lift the complete shop with its doors.
   const walk = layout === "hell" ? 1.2 : 0;
   const shopLevel = walk ? pavement + 0.12 : 0;
+  // Rounded front-left glass corner. The glass is one curved mesh, not a series
+  // of 45-degree walls. Collision and camera bounds follow its 12 small facets.
+  function roundedHellWindow(){
+    const radius=hellCornerRadius,cx=left+.1+radius,cz=front-.1-radius,n=12;
+    const base=box("Zoccolo opaco",cx,cz,1,1,1,0,"trim");
+    base.geometry=cornerPlinth(radius,.2,.35);base.position.y=0;
+    const mat=glass.clone();mat.side=T.DoubleSide;
+    const pane=new T.Mesh(new T.CylinderGeometry(radius,radius,1,n,1,true,-Math.PI/2,Math.PI/2),mat);
+    pane.name="Vetrata curva nightclub";pane.userData.kind="glass";pane.userData.hellCorner={radius,segments:n};
+    pane.scale.y=h-.35;pane.position.set(cx,.35+(h-.35)/2,cz);scene.add(pane);parts.push(pane);
+    pane.userData.cameraBounds=[];
+    for(let i=0;i<n;i++){
+      const a=-Math.PI/2+i*Math.PI/(2*n),b=a+Math.PI/(2*n);
+      const x0=cx+radius*Math.sin(a),z0=cz+radius*Math.cos(a);
+      const x1=cx+radius*Math.sin(b),z1=cz+radius*Math.cos(b);
+      const x=(x0+x1)/2,z=(z0+z1)/2,w=Math.abs(x1-x0)/2+.10,d=Math.abs(z1-z0)/2+.10;
+      blocks.push({x,z,a:w,b:d,m:pane});
+      pane.userData.cameraBounds.push(new T.Box3(new T.Vector3(x-w,shopLevel,z-d),new T.Vector3(x+w,shopLevel+h,z+d)));
+    }
+    // Two tangent end posts are provided by the adjacent straight windows.
+    // The curved glass is held by two intermediate, slender vertical mullions.
+    for(const a of [-Math.PI/3,-Math.PI/6]){
+      const x=cx+radius*Math.sin(a),z=cz+radius*Math.cos(a);
+      const post=box("Vetrata curva · montante",x,z,.065,.065,h-.35,.35,"trim");
+      post.rotation.y=a;
+    }
+    document.documentElement.dataset.hellRoundedCorner=String(n);
+  }
   function architecture() {
     const first = parts.length;
     const x = 7.5 - width / 2,
       z = front - depth / 2;
-    box("Negozio", x, z, width, depth, 0.18, -0.18, "floor");
-    span("Vetrata frontale", left, entry - 1, front - 0.1, "window");
+    const shopFloor=box("Negozio", x, z, width, depth, 0.18, -0.18, "floor");
+    if(layout==="hell"){
+      shopFloor.geometry=cornerFloor(width,depth,.18);shopFloor.scale.set(1,1,1);shopFloor.position.y=-.18;
+      // Fill the portion removed from the shop with pavement at the same level.
+      const fill=box("Marciapiede",left+hellFloorCornerRadius,front-hellFloorCornerRadius,1,1,1,0,"floor");
+      fill.geometry=cornerPavement(.18);fill.position.y=-.18;
+      span("Vetrata frontale",left+.1+hellCornerRadius,entry-1,front-.1,"window");
+      roundedHellWindow();
+    }else span("Vetrata frontale", left, entry - 1, front - 0.1, "window");
     span("Ingresso", entry - 1, entry + 1, front - 0.1, "entry");
     if (layout === "fossil") {
       const x = 6.34,
@@ -316,7 +352,7 @@ export function master(
       box("Piano ritiro", x, front + 0.075, 1.95, 0.55, 0.07, 0.96);
       box("Visiera ritiro", x, front + 0.43, 2.28, 1.06, 0.17, 2.65, "trim");
     } else span("Vetrata frontale", entry + 1, 7.5, front - 0.1, "window");
-    side("Vetrata area tematica", left + 0.1, split, front, "window");
+    side("Vetrata area tematica", left + 0.1, split, layout==="hell"?front-.1-hellCornerRadius:front, "window");
     side("Negozio", 7.4, split, garageFront);
     side("Vetrata destra", 7.4, garageFront, front, "window");
     if (size.roadside) {
