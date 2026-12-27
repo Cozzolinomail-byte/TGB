@@ -109,7 +109,10 @@ export function master(
     if (type === "door") {
       piece(length, 0, h - 2.45, 2.45, "trim");
       let m = piece(length, 0, 2.45, 0, "trim", 0.065);
-      if(layout==="hell"&&name==="Porta bagno")m.material=new T.MeshStandardMaterial({color:hellRed,roughness:.36});
+      if(layout==="hell"&&name==="Porta bagno"){
+        m.material=new T.MeshStandardMaterial({color:hellRed,roughness:.36});
+        m.scale.x-=.036;m.scale.y-=.036; // recessed leaf, no coincident jamb surfaces
+      }
       doors.push({ x, z, m, side, length });
       return;
     }
@@ -162,7 +165,31 @@ export function master(
   function bathroom() {
     const x = left + 0.1,
       z = (-6 + split) / 2;
-    span("Bagno · retro", left, bathEnd, -5.9);
+    if(layout==="hell"){
+      const wx=.03,ww=1.42,lo=2.19,hi=2.62,z=-5.9;
+      span("Bagno · retro",left,wx-ww/2,z);
+      span("Bagno · retro",wx+ww/2,bathEnd,z);
+      box("Bagno · sottofinestra",wx,z,ww,t,lo);
+      box("Bagno · architrave finestra",wx,z,ww,t,h-hi,hi,"trim");
+      const fm=new T.MeshStandardMaterial({color:0x9ca5a6,metalness:.6,roughness:.32});
+      const gm=new T.MeshStandardMaterial({color:0xc2d8d8,transparent:true,opacity:.58,roughness:.45,side:T.DoubleSide});
+      for(const s of [-1,1]){
+        box("Telaio vasistas",wx+s*(ww/2-.022),z,.044,.19,hi-lo-.088,lo+.044,"trim").material=fm;
+        box("Telaio vasistas",wx,z,ww,.19,.044,s<0?lo:hi-.044,"trim").material=fm;
+      }
+      const angle=.29,hy=lo+.055,hz=z+.045,sh=hi-lo-.10,sw=ww-.10;
+      function sash(name,x,y,w,height,depth,mat){
+        const m=box(name,wx+x,hz+y*Math.sin(angle),w,depth,height,hy+y*Math.cos(angle)-height/2,"trim");
+        m.rotation.x=angle;m.material=mat;return m;
+      }
+      sash("Vetro vasistas aperto",0,sh/2,sw-.068,sh-.068,.018,gm);
+      for(const s of [-1,1]){
+        sash("Anta vasistas",s*(sw/2-.017),sh/2,.034,sh-.068,.048,fm);
+        sash("Anta vasistas",0,s<0?.017:sh-.017,sw,.034,.048,fm);
+      }
+      sash("Maniglia vasistas",0,sh-.07,.115,.025,.048,fm).position.z+=.04;
+      document.documentElement.dataset.hellRearVent="tilt-open";
+    }else span("Bagno · retro", left, bathEnd, -5.9);
     side("Bagno", x, -6, z - 0.5);
     side("Bagno · finestra alta", x, z - 0.5, z + 0.5, "high");
     side("Bagno", x, z + 0.5, split);
@@ -171,6 +198,11 @@ export function master(
     span("Porta bagno", doorX-.60, doorX+.60, split, "door");
     span("Bagno", doorX+.60, bathEnd, split);
     if(layout==="hell"){
+      const jamb=new T.MeshStandardMaterial({color:0x555057,metalness:.28,roughness:.38});
+      for(const s of [-1,1])box("Stipite bagno",doorX+s*.60,split,.038,.232,2.45,0,"trim").material=jamb;
+      box("Traversa stipite bagno",doorX,split,1.238,.232,.038,2.45,"trim").material=jamb;
+      box("Soglia bagno",doorX,split,1.162,.232,.014,.001,"floor").material=new T.MeshStandardMaterial({color:0x4c494d,roughness:.48,metalness:.15});
+      document.documentElement.dataset.hellBathThreshold="single";
       // Side-by-side stalls at the left end, opening toward the vanity.
       // Standard suspended 30 mm laminate panels and a 22 cm foot gap.
       const face=-.78,partition=1.68,gap=.22;
@@ -186,9 +218,9 @@ export function master(
       panel("Separazione WC",(-2.30+face)/2,-4.50,face+2.30,.030);
       for(const z of [-5.72,-4.64,-4.36,-3.28]){
         panel("Fronte separé",face,z,.030,.26);
-        post(face,z);
       }
-      post(-1.90,-4.50);post(face,-4.50);
+      // Shared support, with two outer posts; omit redundant feet.
+      post(face,-5.72);post(face,-4.50);post(face,-3.28);
       panel("Porta camerino occupato",face,-5.18,.030,.82,1.61).material=new T.MeshStandardMaterial({color:hellRed,roughness:.35});
       box("Maniglia camerino",face+.044,-4.84,.045,.10,.045,1.03,"trim").material=metal;
       // The public cubicle at Z=-3.82 has no door.

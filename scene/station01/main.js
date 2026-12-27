@@ -1,4 +1,4 @@
-import {furnish} from "./hell-furnishings.js";
+import {furnish,unionNotice} from "./hell-furnishings.js";
 import { dressHell } from "./hell-skin.js";
 import { mountSkinConfigurator } from "./configurator-ui.js";
 import { portal10 } from "./hell-portal-v10.js";
@@ -430,6 +430,21 @@ function pick(e) {
     false,
   )[0];
   if (!review) {
+    if(world.unionNotice){
+      const noticeHit=ray.intersectObject(world.unionNotice,true)[0];
+      if(noticeHit&&(!hit||noticeHit.distance<=hit.distance+.02)&&Math.hypot(p.x-noticeHit.point.x,p.z-noticeHit.point.z)<2.0){
+        keys={};joy=[0,0];path=[];ring.visible=false;
+        let notice=document.getElementById("usa-union-notice");
+        if(!notice){
+          notice=document.createElement("dialog");notice.id="usa-union-notice";
+          notice.style.cssText="max-width:min(420px,86vw);padding:24px;border:3px solid #a51c24;border-radius:4px;background:#f5edda;color:#232129;font:16px/1.45 Arial;box-shadow:0 12px 40px #0007";
+          const title=document.createElement("h2");title.textContent=unionNotice.title;title.style.color="#a51c24";notice.append(title);
+          for(const line of unionNotice.lines){const p=document.createElement("p");p.textContent=line;notice.append(p);}
+          const close=document.createElement("button");close.textContent="CLOSE";close.onclick=()=>notice.close();notice.append(close);document.body.append(notice);
+        }
+        notice.showModal();return;
+      }
+    }
     panel.open = false;
     if (pov) return go(e, hit);
     for (const bodyHit of ray.intersectObject(actor.root, true)) {
@@ -455,7 +470,7 @@ function pick(e) {
     });
 }
 onkeydown = (e) => {
-  if (!dialog.open && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||"")) keys[e.code] = 1;
+  if (!dialog.open && !document.getElementById("usa-union-notice")?.open && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||"")) keys[e.code] = 1;
 };
 onkeyup = (e) => delete keys[e.code];
 onblur = () => {

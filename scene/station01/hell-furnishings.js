@@ -7,6 +7,8 @@ import * as T from "three";
 import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";
 import approved from "./hell-approved.json";
 import {hellRed as red} from "./hell-palette.js";
+import {hellWomanPaths} from "./hell-woman.js";
+export const unionNotice={title:"U.S.A. · UNITED STRIPPERS OF AMERICA",lines:["THIS IS NOT A TOILET.","THIS IS A TEMPORARY UNION DRESSING ROOM.","If management wants its toilet back, management can build us a real dressing room.","SOLIDARITY IS SEXY.","NO BACKSTAGE, NO ASS."]};
 
 // Local coordinates in metres, with +Z facing the customer. Each recipe is
 // used both by the showroom and the station. Batch the solid faces per model.
@@ -26,6 +28,7 @@ function textileLighting(){
   c.fillStyle="#f8f3ff";c.fillRect(x,y,w,h);c.fillStyle="#ffffff";c.fillRect(x+2,y+2,w-4,h-4);
  }
  textileEnv=new T.CanvasTexture(cv);textileEnv.colorSpace=T.SRGBColorSpace;textileEnv.mapping=T.EquirectangularReflectionMapping;
+ chromeFinish.envMap=textileEnv;chromeFinish.envMapIntensity=1.8;chromeFinish.needsUpdate=true;
  latex.envMap=sequins.envMap=textileEnv;latex.envMapIntensity=1.65;sequins.envMapIntensity=2.1;
  latex.needsUpdate=sequins.needsUpdate=true;
 }
@@ -40,6 +43,7 @@ function tilePanel(w,h,floor=false){
  const tex=tileTexture(floor);tex.repeat.set(w/(floor?.50:.24),floor?h/.50:1);
  return new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:tex,roughness:floor?.36:.29,side:T.DoubleSide}));
 }
+const chromeFinish=new T.MeshPhysicalMaterial({vertexColors:true,metalness:.92,roughness:.16,clearcoat:1,clearcoatRoughness:.07});
 const costumeColors={black:0x17141c,rose:0xf18dad,fuchsia:0xe51a86,red:0xc70c33,gold:0xe5b537};
 export function prop(id){
  const group=new T.Group(), faces=[],finishes=new Map();
@@ -459,22 +463,64 @@ export function prop(id){
   for(let i=0;i<2;i++){
    const x=-.35+i*.17,c=costumeColors.black;
    finish(new T.CylinderGeometry(.065,.049,.35,8),x,.22,.025,c,latex);
-   finish(new T.BoxGeometry(.12,.09,.24),x,.065,.09,c,latex);
-   finish(new T.BoxGeometry(.035,.07,.045),x,.035,-.03,c,latex);
+   finish(new T.SphereGeometry(1,10,6).scale(.065,.049,.135),x,.064,.082,c,latex);
+   finish(new T.CylinderGeometry(.026,.019,.067,8),x,.033,-.03,c,latex);
   }
   for(let i=0;i<2;i++){
    const x=.16+i*.15,c=costumeColors.fuchsia;
-   finish(new T.BoxGeometry(.10,.06,.18),x,.06,.06,c,latex);
-   finish(new T.BoxGeometry(.055,.12,.06),x,.085,-.025,c,latex);
-   finish(new T.BoxGeometry(.022,.07,.025),x,.035,-.047,c,latex);
+   finish(new T.SphereGeometry(1,10,6).scale(.054,.034,.10),x,.057,.058,c,latex);
+   finish(new T.SphereGeometry(1,8,6).scale(.033,.065,.045),x,.088,-.025,c,latex);
+   finish(new T.CylinderGeometry(.012,.009,.071,7),x,.035,-.047,c,latex);
   }
   break;}
  case 69:{
   // Make-up stool, compact low-poly red vinyl seat on a chrome pedestal.
-  round(0,.026,0,.17,.052,black);
-  finish(new T.CylinderGeometry(.025,.038,.45,10),0,.265,0,chrome,ceramic);
+  textileLighting();
+  finish(new T.CylinderGeometry(.154,.17,.042,16),0,.022,0,0xe6e6e9,chromeFinish);
+  finish(new T.CylinderGeometry(.025,.038,.45,10),0,.265,0,0xe6e6e9,chromeFinish);
   finish(new T.CylinderGeometry(.16,.16,.075,14),0,.515,0,costumeColors.red,latex);
-  round(0,.475,0,.14,.018,black);break;}
+  finish(new T.CylinderGeometry(.14,.14,.018,14),0,.475,0,0xd1d4d7,chromeFinish);break;}
+ case 70:{
+  textileLighting();
+  finish(new T.BoxGeometry(.20,.13,.025),0,0,0,chrome,chromeFinish);
+  for(const s of [-1,1])finish(new T.BoxGeometry(.025,.045,.112),s*.081,-.025,.052,chrome,chromeFinish);
+  add(new T.CylinderGeometry(.052,.052,.138,16).rotateZ(Math.PI/2),0,-.025,.075,white);
+  add(new T.CylinderGeometry(.019,.019,.141,12).rotateZ(Math.PI/2),0,-.025,.075,0xb6a28e);
+  add(new T.CylinderGeometry(.010,.010,.145,10).rotateZ(Math.PI/2),0,-.025,.075,steel);
+  const tail=new T.PlaneGeometry(.135,.102,1,3);
+  const p=tail.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,.014*Math.sin((p.getY(i)+.051)*24));
+  const m=new T.Mesh(tail,new T.MeshStandardMaterial({color:0xfff8df,roughness:1,side:T.DoubleSide}));
+  m.position.set(0,-.084,.124);group.add(m);break;}
+ case 71:{
+  function printPanel(w,h,x,y,draw,angle=0){
+   const cv=document.createElement("canvas");cv.width=768;cv.height=Math.round(768*h/w);
+   const c=cv.getContext("2d");draw(c,cv.width,cv.height);
+   const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
+   const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:tex,roughness:.8,side:T.DoubleSide}));
+   m.position.set(x,y,.002);m.rotation.z=angle;m.name="U.S.A. · avviso sindacale";m.userData.unionNotice=true;group.add(m);
+  }
+  function woman(c,x,y,scale,color){
+   c.save();c.translate(x+1015*scale,y-285*scale);c.scale(-scale,scale);
+   c.strokeStyle=color;c.lineWidth=19;c.lineCap="round";c.lineJoin="round";
+   for(const path of hellWomanPaths)c.stroke(new Path2D(path));
+   c.restore();
+  }
+  printPanel(.33,.36,-.10,.03,(c,w,h)=>{
+   c.fillStyle="#f5edda";c.fillRect(0,0,w,h);c.fillStyle="#a51c24";c.fillRect(0,0,w,168);
+   c.textAlign="center";c.fillStyle="#fff7df";c.font="900 112px Arial";c.fillText("U.S.A.",w*.5,116);
+   c.font="bold 36px Arial";c.fillText("UNITED STRIPPERS OF AMERICA",w*.5,153);
+   c.fillStyle="#232129";c.font="900 60px Arial";c.fillText("UNION NOTICE",w*.5,246);
+   c.font="900 46px Arial";c.fillText("THIS IS NOT A TOILET.",w*.5,318);
+   c.font="bold 34px Arial";c.fillText("THIS IS A TEMPORARY",w*.5,373);c.fillText("UNION DRESSING ROOM.",w*.5,418);
+   c.font="32px Arial";["If management wants its toilet back,","management can build us","a real dressing room."].forEach((t,i)=>c.fillText(t,w*.5,484+i*41));
+   c.fillStyle="#a51c24";c.fillRect(0,h-106,w,106);c.fillStyle="#fff7df";c.font="900 46px Arial";c.fillText("SOLIDARITY IS SEXY",w*.5,h-39);
+  },-.025);
+  printPanel(.245,.17,.205,-.045,(c,w,h)=>{
+   c.fillStyle="#f5edda";c.fillRect(0,0,w,h);c.fillStyle="#a51c24";c.fillRect(9,9,w-18,h-18);
+   woman(c,25,57,.41,"#fff7df");
+   c.fillStyle="#fff7df";c.textAlign="center";c.font="900 104px Arial";c.fillText("U.S.A.",w*.73,132);
+   c.font="900 43px Arial";c.fillText("NO BACKSTAGE,",w*.72,240);c.fillText("NO ASS.",w*.72,293);
+  },.035);break;}
  case 31:{
   const s=new T.Shape(),w=.33,h=.34,r=.075,a=w/2,b=h/2;
   s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.quadraticCurveTo(a,-b,a,-b+r);
@@ -560,9 +606,11 @@ export function prop(id){
   shaft.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),axis.normalize()));
   add(shaft,mid.x,mid.y,mid.z,0x987653);
   round(.23,.114,.18,.039,.08,steel);
-  for(let j=0;j<13;j++){
-   const a=j*2.39996,r=.018+(j%4)*.014;
-   add(new T.CylinderGeometry(.012,.017,.072+(j%3)*.016,5).rotateX(.14*((j%5)-2)),.23+Math.cos(a)*r,.045,.18+Math.sin(a)*r,[0xc0b8a4,0xa39c8b,0x817d73][j%3],.22*((j%5)-2));
+  add(new T.SphereGeometry(1,10,6).scale(.067,.038,.070),.23,.037,.18,0xa39c8b);
+  for(let j=0;j<26;j++){
+   const a=j*2.39996,r=.045+(j%5)*.009;
+   const points=[new T.Vector3(.23,.105,.18),new T.Vector3(.23+Math.cos(a)*r*.58,.058,.18+Math.sin(a)*r*.58),new T.Vector3(.23+Math.cos(a)*r,.019,.18+Math.sin(a)*r),new T.Vector3(.23+Math.cos(a+.25)*(r+.024),.014,.18+Math.sin(a+.25)*(r+.024))];
+   add(new T.TubeGeometry(new T.CatmullRomCurve3(points),5,.008+(j%3)*.001,5,false),0,0,0,[0xc0b8a4,0xa39c8b,0x817d73][j%3]);
   }
   // Half-used cleaner bottles, spray gun, and a folded rag next to the bucket.
   box(.205,.063,-.035,.155,.05,.27,rubber);
@@ -872,6 +920,11 @@ export function furnish(scene,world){
  stand(29,-1.94,-3.82,right);stand(29,-1.94,-5.18,right);
  stand(30,1.62,-4.50,-right);
  put(66,-.75,-5.18,floor+.22,right);
+ put(70,-1.47,-4.478,floor+.68,0);
+ put(70,-1.47,-4.522,floor+.68,Math.PI);
+ world.unionNotice=put(71,-.758,-5.18,floor+.87,right);
+ document.documentElement.dataset.hellToiletRolls="2";
+ document.documentElement.dataset.hellUnion="USA";
  // Both accessory clusters are on the solid strips between the bowls.
  put(67,1.62,-4.50,floor+.93,-right);
  stand(68,.03,-5.55);
@@ -897,8 +950,7 @@ export function furnish(scene,world){
  wallTiles((doorR+innerRight)/2,-3.107,innerRight-doorR,Math.PI);
  const bathFloor=tilePanel(4.20,2.70,true);
  bathFloor.rotation.x=-Math.PI/2;bathFloor.position.set(-.20,floor+.003,-4.45);bathFloor.name="Pavimento bagno rosso nero";scene.add(bathFloor);
- const threshold=tilePanel(1.20,.20,true);
- threshold.rotation.x=-Math.PI/2;threshold.position.set(size.bathDoorX,floor+.003,-3);scene.add(threshold);
+ // Continuous solid threshold is provided by master.js; no coplanar tile overlay.
  put(35,-2.28,-3.82,floor+1.66,right);
  document.documentElement.dataset.hellBathTiles="continuous-1.68";
  document.documentElement.dataset.hellBathFloor="red-black-0.25";

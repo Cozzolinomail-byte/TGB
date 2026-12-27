@@ -58,3 +58,13 @@ Parker indica la stella gialla sull’espositore 04. L’offerta è volutamente 
 - Le chiavi sbloccano la prosecuzione con il camionista e il passaggio.
 
 Da definire insieme: le tre cifre esatte, il dettaglio della catena e l'interazione con il cassetto. Il dialogo e l'enigma sono appunti narrativi, non ancora implementati.
+
+## U.S.A. · United Strippers of America
+
+Nome e slogan approvati dall'autore. Adesivo con tracciato originale della figura femminile HELL v10. Avviso sul cubicolo occupato, leggibile con tap da vicino. Picchetto e relativo arco narrativo da sviluppare negli episodi successivi.
+
+**EN**: NO BACKSTAGE, NO ASS.  
+**IT**: NIENTE CAMERINO, NIENTE CULO.
+
+**EN**: UNION NOTICE. THIS IS NOT A TOILET. THIS IS A TEMPORARY UNION DRESSING ROOM. If management wants its toilet back, management can build us a real dressing room. SOLIDARITY IS SEXY.  
+**IT**: AVVISO SINDACALE. QUESTO NON È UN CESSO. QUESTO È UN CAMERINO SINDACALE PROVVISORIO. Se la direzione rivuole il suo cesso, ci costruisca un vero camerino. LA SOLIDARIETÀ È SEXY.
