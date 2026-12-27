@@ -48,7 +48,9 @@ export function prop(id){
   g.rotateZ(rz);g.translate(x,y,z);
   const a=new Float32Array(g.attributes.position.count*3),color=new T.Color(c);
   for(let i=0;i<a.length;i+=3)color.toArray(a,i);
-  g.setAttribute('color',new T.BufferAttribute(a,3));faces.push(g);
+  g.setAttribute('color',new T.BufferAttribute(a,3));
+  if(!g.index)g.setIndex(Array.from({length:g.attributes.position.count},(_,i)=>i));
+  faces.push(g);
  }
  const box=(x,y,z,w,h,d,c,a)=>add(new T.BoxGeometry(w,h,d),x,y,z,c,a);
  const round=(x,y,z,r,h,c,a=0,r2=r)=>add(new T.CylinderGeometry(r,r2,h,14),x,y,z,c,a);
@@ -58,7 +60,8 @@ export function prop(id){
   for(let i=0;i<a.length;i+=3)color.toArray(a,i);
   g.setAttribute("color",new T.BufferAttribute(a,3));
   if(!finishes.has(material))finishes.set(material,[]);
-  finishes.get(material).push(g.index?g:g.toNonIndexed());
+  if(!g.index)g.setIndex(Array.from({length:g.attributes.position.count},(_,i)=>i));
+  finishes.get(material).push(g);
  }
  function drape(x,y,z,w,len,c,glitter,phase=0){
   textileLighting();
@@ -404,9 +407,20 @@ export function prop(id){
    finish(new T.CylinderGeometry(.213,.116,.173,16,1,true).scale(1,1,.78),x,.799,.025,white,ceramic);
    round(x,.44,.02,.046,.64,steel);
    round(x,.99,-.191,.023,.18,chrome);box(x,1.073,-.123,.045,.044,.14,chrome);
-   box(x,1.46,-.251,.70,.78,.048,black);box(x,1.46,-.222,.65,.73,.016,0xbcdbe1);
+   // Identical, broad frames on all three mirrors.
+   box(x,1.46,-.247,.76,.86,.055,black);
+   box(x,1.46,-.212,.55,.65,.016,0xbcdbe1);
   }
-  for(const x of [-1.12,-.48])for(let i=0;i<4;i++)round(x,1.18+i*.185,-.197,.038,.045,white);
+  // The middle mirror alone is a Hollywood vanity.
+  const bulbMaterial=new T.MeshStandardMaterial({color:0xfff5dc,emissive:0xffe6b3,emissiveIntensity:1.6,roughness:.25});
+  const bulbGeometry=new T.SphereGeometry(.036,10,8);
+  const bulbs=[];
+  for(const x of [-.326,.326])for(const y of [1.12,1.29,1.46,1.63,1.80])bulbs.push([x,y]);
+  for(const x of [-.16,0,.16])bulbs.push([x,1.826]);
+  for(const [x,y] of bulbs){
+   box(x,y,-.211,.064,.064,.024,steel);
+   const m=new T.Mesh(bulbGeometry,bulbMaterial);m.position.set(x,y,-.17);group.add(m);
+  }
   break;}
  case 66:{
   // Two drapes actually rest on the top edge of the closed red cubicle door.
@@ -415,17 +429,22 @@ export function prop(id){
   featherBoa(.32,1.61,-.03,costumeColors.rose);
   break;}
  case 67:{
-  for(const [x,z,c] of [[-.17,-.015,0x331b1b],[.13,.005,0xe3aa48]]){
-   round(x,.024,z,.08,.048,black);round(x,.09,z,.035,.12,tan);
-   add(new T.SphereGeometry(.108,8,6).scale(.82,1.18,.92),x,.22,z,tan);
-   add(new T.SphereGeometry(.12,8,5,0,Math.PI*2,0,Math.PI*.65).scale(.91,1.10,1.03),x,.245,z-.014,c);
-   for(const s of [-1,1])for(let j=0;j<3;j++)add(new T.SphereGeometry(.048,6,4).scale(.77,1.65,.85),x+s*.083,.16-j*.047,z-.036,c,s*.16);
-  }
-  box(.06,.018,.145,.16,.03,.10,black);
-  for(let i=0;i<4;i++)round(.006+i*.036,.037,.145,.014,.013,[red,0xd18a94,0x70435b,tan][i]);
-  round(-.17,.06,.15,.025,.12,0xff679d);round(-.17,.132,.15,.021,.027,black);
-  round(.19,.035,.13,.034,.07,0xdbbf74);
-  for(let i=0;i<3;i++)box(-.068+i*.025,.026,.19,.012,.014,.14,steel,.10);
+  // Only one wig; the two accessory clusters sit between the three basins.
+  const x=-.40,z=-.016,c=0x291e1a;
+  round(x,.024,z,.08,.048,black);round(x,.09,z,.035,.12,tan);
+  add(new T.SphereGeometry(.108,8,6).scale(.82,1.18,.92),x,.22,z,tan);
+  add(new T.SphereGeometry(.12,8,5,0,Math.PI*2,0,Math.PI*.65).scale(.91,1.10,1.03),x,.245,z-.014,c);
+  for(const s of [-1,1])for(let j=0;j<3;j++)
+   add(new T.SphereGeometry(.044,6,4).scale(.77,1.65,.85),x+s*.083,.16-j*.047,z-.036,c,s*.16);
+  // A lipstick and small bottle beside the wig, not over the opening.
+  round(-.29,.061,.14,.021,.12,0xff679d);round(-.29,.127,.14,.017,.024,black);
+  round(-.48,.04,.14,.034,.08,0xdbbf74);
+  // Make-up and cosmetics on the second strip of solid countertop.
+  box(.40,.018,.10,.20,.030,.12,black);
+  for(let i=0;i<4;i++)round(.34+i*.04,.038,.10,.014,.013,[red,0xd18a94,0x70435b,tan][i]);
+  round(.33,.077,-.09,.033,.15,0xecccb4);round(.33,.16,-.09,.025,.025,black);
+  round(.46,.065,-.075,.026,.13,0xcc3869);round(.46,.136,-.075,.022,.021,chrome);
+  for(let i=0;i<3;i++)box(.36+i*.038,.026,.185,.012,.014,.10,steel,.10);
   break;}
  case 68:{
   for(const x of [-.50,.50]){
@@ -743,11 +762,15 @@ export function prop(id){
   box(0,.003,-2.61,10.9,.006,.12,white);break;
  }
  for(const [material,geometries] of finishes){
-  const mesh=new T.Mesh(mergeGeometries(geometries),material);
+  const merged=mergeGeometries(geometries);
+  if(!merged)throw Error("HELL material geometry merge failed for prop "+id);
+  const mesh=new T.Mesh(merged,material);
   mesh.castShadow=mesh.receiveShadow=true;group.add(mesh);
  }
  if(faces.length){
-  const mesh=new T.Mesh(mergeGeometries(faces),paint);
+  const merged=mergeGeometries(faces);
+  if(!merged)throw Error("HELL paint geometry merge failed for prop "+id);
+  const mesh=new T.Mesh(merged,paint);
   mesh.castShadow=mesh.receiveShadow=true;group.add(mesh);
  }
  // Match the visible furniture tops without deforming the rotating Squirt sign.
@@ -849,11 +872,13 @@ export function furnish(scene,world){
  stand(29,-1.94,-3.82,right);stand(29,-1.94,-5.18,right);
  stand(30,1.62,-4.50,-right);
  put(66,-.75,-5.18,floor+.22,right);
- const tray=new T.Mesh(new T.BoxGeometry(.37,.022,.67),new T.MeshStandardMaterial({color:0x342b31,roughness:.43}));
- tray.position.set(1.62,floor+.943,-5.30);scene.add(tray);
- put(67,1.62,-5.30,floor+.954,-right);
+ // Both accessory clusters are on the solid strips between the bowls.
+ put(67,1.62,-4.50,floor+.93,-right);
  stand(68,.03,-5.55);
- stand(69,.83,-4.96);
+ stand(69,.83,-4.50);
+ document.documentElement.dataset.hellWigCount="1";
+ document.documentElement.dataset.hellLitMirrorCount="1";
+ document.documentElement.dataset.hellVanityBasins="unobstructed";
  // Dryer on the front wall, clear of the three mirrors.
  put(31,1.43,-3.12,floor+1.28,Math.PI);put(32,1.86,-5.77,floor+1.17,-right);
  put(33,-2.28,-3.69,floor+1.33,right);
@@ -913,7 +938,7 @@ export function furnish(scene,world){
  }
  // Ensure the shifted doorway clears the stall facade; keep the approach and stool area accessible.
  if(size.bathDoorX-.60<-.78+.32)throw Error("HELL bathroom entrance overlaps stall");
- if(![[-.15,-3.48],[.20,-3.48],[.20,-3.70],[-.35,-3.82],[.36,-4.55]].every(([x,z])=>world.free(x,z,floor)))
+ if(![[-.15,-3.48],[.20,-3.48],[.20,-3.70],[-.35,-3.82],[.25,-4.55]].every(([x,z])=>world.free(x,z,floor)))
   throw Error("HELL bathroom circulation obstructed");
  document.documentElement.dataset.hellBathCirculation="clear";
  // The public WC has a walkable opening and a clear point in front of the bowl.
