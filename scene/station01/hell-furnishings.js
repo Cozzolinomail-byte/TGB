@@ -14,9 +14,32 @@ const black=0x26232c, steel=0x839399, chrome=0xcad3d1, white=0xfff8df,
   yellow=0xffd21c, blue=0x297797, mint=0x73ddc6, velvet=0x781837, tan=0xc28b52;
 const colors=[red,yellow,blue,mint,white];
 const paint=new T.MeshStandardMaterial({vertexColors:true,roughness:.65});
-const ceramic=new T.MeshStandardMaterial({vertexColors:true,roughness:.22,metalness:0});
-const latex=new T.MeshStandardMaterial({vertexColors:true,roughness:.16,metalness:.17});
-const sequins=new T.MeshStandardMaterial({vertexColors:true,roughness:.24,metalness:.56,flatShading:true,side:T.DoubleSide});
+const ceramic=new T.MeshStandardMaterial({vertexColors:true,roughness:.22,metalness:0,side:T.DoubleSide});
+const latex=new T.MeshPhysicalMaterial({vertexColors:true,roughness:.075,metalness:.12,clearcoat:1,clearcoatRoughness:.035,side:T.DoubleSide});
+const sequins=new T.MeshPhysicalMaterial({vertexColors:true,roughness:.095,metalness:.72,clearcoat:1,clearcoatRoughness:.045,flatShading:true,side:T.DoubleSide});
+let textileEnv;
+function textileLighting(){
+ if(textileEnv)return;
+ const cv=document.createElement("canvas");cv.width=256;cv.height=128;
+ const c=cv.getContext("2d");c.fillStyle="#43404a";c.fillRect(0,0,256,128);
+ for(const [x,y,w,h] of [[12,12,16,75],[66,5,39,19],[136,17,12,81],[191,25,48,13]]){
+  c.fillStyle="#f8f3ff";c.fillRect(x,y,w,h);c.fillStyle="#ffffff";c.fillRect(x+2,y+2,w-4,h-4);
+ }
+ textileEnv=new T.CanvasTexture(cv);textileEnv.colorSpace=T.SRGBColorSpace;textileEnv.mapping=T.EquirectangularReflectionMapping;
+ latex.envMap=sequins.envMap=textileEnv;latex.envMapIntensity=1.65;sequins.envMapIntensity=2.1;
+ latex.needsUpdate=sequins.needsUpdate=true;
+}
+function tileTexture(floor=false){
+ const cv=document.createElement("canvas");cv.width=floor?128:64;cv.height=floor?128:448;
+ const c=cv.getContext("2d");c.fillStyle=floor?"#4d383b":"#b3acaa";c.fillRect(0,0,cv.width,cv.height);
+ if(floor){for(let j=0;j<2;j++)for(let i=0;i<2;i++){c.fillStyle=(i+j)%2?"#211b23":"#bf1629";c.fillRect(i*64+1,j*64+1,62,62)}}
+ else for(let j=0;j<7;j++){c.fillStyle=j===2?"#ce1629":"#f5eee3";c.fillRect(1,j*64+1,62,62);}
+ const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=4;return tex;
+}
+function tilePanel(w,h,floor=false){
+ const tex=tileTexture(floor);tex.repeat.set(w/(floor?.50:.24),floor?h/.50:1);
+ return new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:tex,roughness:floor?.36:.29,side:T.DoubleSide}));
+}
 const costumeColors={black:0x17141c,rose:0xf18dad,fuchsia:0xe51a86,red:0xc70c33,gold:0xe5b537};
 export function prop(id){
  const group=new T.Group(), faces=[],finishes=new Map();
@@ -37,26 +60,57 @@ export function prop(id){
   if(!finishes.has(material))finishes.set(material,[]);
   finishes.get(material).push(g.index?g:g.toNonIndexed());
  }
- function dress(x,y,z,c,glitter,style=0){
-  const flatten=.53,mat=latex;
-  const top=.085,bottom=.115,skirt=.155+(style%2)*.025;
-  finish(new T.CylinderGeometry(top,bottom,.30,8).scale(1,1,flatten),x,y,z,c,mat);
-  finish(new T.CylinderGeometry(bottom,skirt,.34+style*.035,8).scale(1,1,flatten),x,y-.32-style*.0175,z,c,mat);
-  for(const s of [-1,1]){
-   const strap=new T.BoxGeometry(.023,.16,.026).rotateZ(s*.17);
-   finish(strap,x+s*.065,y+.195,z+.035,c,mat);
+ function drape(x,y,z,w,len,c,glitter,phase=0){
+  textileLighting();
+  // Cloth crest rests on the rail; asymmetric tails fall on both sides.
+  const columns=12,rows=30;
+  function point(u,v,offset=0){
+   const a=Math.min(1,Math.abs(v)/.15)*Math.PI/2,tail=Math.max(0,(Math.abs(v)-.15)/.85);
+   const wave=(.011*Math.cos(u*5*Math.PI+phase)+.008*Math.cos(u*9*Math.PI-phase))*tail;
+   return new T.Vector3(x+u*w*.5*(1+.14*tail),y+.036*Math.cos(a)-tail*len*(v<0?.77:1)+tail*.022*Math.sin(u*7+phase),
+    z+Math.sign(v)*(.045*Math.sin(a)+wave+.018*tail+offset));
   }
+  const positions=[],indices=[],uv=[];
+  for(let j=0;j<=rows;j++)for(let i=0;i<=columns;i++){
+   const p=point(i/columns*2-1,j/rows*2-1);
+   positions.push(...p.toArray());uv.push(i/columns,j/rows);
+  }
+  for(let j=0;j<rows;j++)for(let i=0;i<columns;i++){
+   const a=j*(columns+1)+i,b=a+1,d=a+columns+1,e=d+1;indices.push(a,b,d,b,e,d);
+  }
+  const cloth=new T.BufferGeometry();cloth.setAttribute("position",new T.Float32BufferAttribute(positions,3));
+  cloth.setAttribute("uv",new T.Float32BufferAttribute(uv,2));cloth.setIndex(indices);cloth.computeVertexNormals();
+  finish(cloth,0,0,0,c,latex);
   if(glitter){
-   const base=new T.Color(c);
-   for(let j=0;j<7;j++){
-    const yy=y+.12-j*.086;
-    const r=yy>=y-.15?top+(y+.15-yy)/.30*(bottom-top):bottom+(y-.15-yy)/(.34+style*.035)*(skirt-bottom);
-    for(let i=0;i<12;i++){
-     const a=(i+(j%2)*.5)*Math.PI/6;
-     const shade=base.clone().lerp(new T.Color(c===costumeColors.black?0x9c9aa8:0xfff0ce),((i*7+j*3)%11===0?.85:.12+((i*3+j)%5)*.09));
-     const g=new T.CircleGeometry(.010+((i+j)%3)*.002,5).rotateY(a);
-     finish(g,x+Math.sin(a)*(r+.004),yy,z+Math.cos(a)*(r*flatten+.004),shade,sequins);
+   // A dense grid of square, faceted paillettes follows every fold.
+   const ps=[],cs=[],us=[],ix=[],base=new T.Color(c),light=new T.Color(c===costumeColors.black?0xa9a2bb:0xffe6bc);
+   for(let j=0;j<rows;j++)for(let i=0;i<columns;i++){
+    const u=(i+.5)/columns*2-1,v=(j+.5)/rows*2-1;
+    const q=.83/columns,r=.83/rows,n=ps.length/3;
+    const color=base.clone().lerp(light,((i*13+j*7)%17===0)?.90:.16+((i*3+j*5)%9)*.055);
+    const corners=[[-q,-r],[q,-r],[q,r],[-q,r]];
+    for(let k=0;k<4;k++){
+     ps.push(...point(u+corners[k][0],v+corners[k][1],.004+(k===((i+j)%4)?.003:0)).toArray());
+     cs.push(...color.toArray());us.push(k===1||k===2?1:0,k>=2?1:0);
     }
+    ix.push(n,n+1,n+2,n,n+2,n+3);
+   }
+   const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(ps,3));g.setAttribute("color",new T.Float32BufferAttribute(cs,3));g.setAttribute("uv",new T.Float32BufferAttribute(us,2));g.setIndex(ix);g.computeVertexNormals();
+   if(!finishes.has(sequins))finishes.set(sequins,[]);finishes.get(sequins).push(g);
+  }
+ }
+ function featherBoa(x,y,z,c){
+  // Loop over the rail, with irregular narrow feather tips rather than beads.
+  for(let i=0;i<25;i++){
+   const t=i/24*2-1,a=Math.min(1,Math.abs(t)/.14)*Math.PI/2;
+   const yy=y+.040*Math.cos(a)-Math.max(0,(Math.abs(t)-.14)/.86)*(.37+(t>0?.16:0));
+   const zz=z+Math.sign(t)*(.058*Math.sin(a)+Math.abs(t)*.021);
+   const xx=x+.027*Math.sin(i*.62);
+   add(new T.IcosahedronGeometry(.034,0),xx,yy,zz,c);
+   for(let k=0;k<5;k++){
+    const a=k*1.256+i*2.39;
+    const g=new T.ConeGeometry(.019,.087+((i+k)%3)*.016,4).rotateZ(Math.sin(a)*1.1).rotateX(Math.cos(a)*1.1);
+    add(g,xx+.032*Math.sin(a),yy-.023,zz+.032*Math.cos(a),[c,0xffb5d3,0xf6579d][(i+k)%3]);
    }
   }
  }
@@ -341,8 +395,13 @@ export function prop(id){
   const top=new T.ExtrudeGeometry(shape,{depth:.07,bevelEnabled:false,curveSegments:6}).rotateX(-Math.PI/2);
   top.setIndex(Array.from({length:top.attributes.position.count},(_,i)=>i));finish(top,0,.86,0,white,ceramic);
   for(const x of [-.80,0,.80]){
-   finish(new T.CylinderGeometry(.201,.11,.14,12,1,true).scale(1,1,.76),x,.79,.025,white,ceramic);
-   round(x,.722,.025,.11,.022,white);round(x,.738,.025,.021,.011,chrome);
+   // Continuous porcelain inner surface, closed bottom and visible drain.
+   const profile=[[0,.715],[.035,.715],[.105,.728],[.153,.772],[.187,.829],[.205,.879],[.205,.931]].map(([r,y])=>new T.Vector2(r,y));
+   finish(new T.LatheGeometry(profile,20).scale(1,1,.157/.205),x,0,.025,white,ceramic);
+   finish(new T.CylinderGeometry(.029,.029,.008,12),x,.723,.025,steel,ceramic);
+   round(x,.728,.025,.012,.005,black);
+   // Outer porcelain shell under the countertop.
+   finish(new T.CylinderGeometry(.213,.116,.173,16,1,true).scale(1,1,.78),x,.799,.025,white,ceramic);
    round(x,.44,.02,.046,.64,steel);
    round(x,.99,-.191,.023,.18,chrome);box(x,1.073,-.123,.045,.044,.14,chrome);
    box(x,1.46,-.251,.70,.78,.048,black);box(x,1.46,-.222,.65,.73,.016,0xbcdbe1);
@@ -350,16 +409,10 @@ export function prop(id){
   for(const x of [-1.12,-.48])for(let i=0;i<4;i++)round(x,1.18+i*.185,-.197,.038,.045,white);
   break;}
  case 66:{
-  // Two carefully coordinated looks and a rose feather boa on the closed door.
-  for(const [x,c,glitter] of [[-.19,costumeColors.black,true],[.19,costumeColors.fuchsia,false]]){
-   box(x,1.82,-.015,.042,.105,.055,chrome);
-   box(x,1.70,.024,.30,.026,.035,steel);
-   dress(x,1.34,.075,c,glitter,x<0?1:0);
-  }
-  for(let i=0;i<21;i++){
-   const a=-Math.PI/2+i/20*Math.PI;
-   add(new T.SphereGeometry(.052,5,4).scale(.75,1.75,.65),.34*Math.sin(a),1.72-.43*Math.cos(a),.18,i%3===0?0xffc7dc:costumeColors.rose,Math.sin(a)*.70);
-  }
+  // Two drapes actually rest on the top edge of the closed red cubicle door.
+  drape(-.19,1.61,-.03,.30,.62,costumeColors.black,true,.1);
+  drape(.15,1.61,-.03,.29,.49,costumeColors.fuchsia,false,1.2);
+  featherBoa(.32,1.61,-.03,costumeColors.rose);
   break;}
  case 67:{
   for(const [x,z,c] of [[-.17,-.015,0x331b1b],[.13,.005,0xe3aa48]]){
@@ -379,12 +432,11 @@ export function prop(id){
    box(x,.035,0,.10,.07,.40,steel);round(x,.94,0,.025,1.82,chrome);
   }
   box(0,1.84,0,1.10,.04,.04,chrome);
-  // Three looks: black sequins, red patent vinyl, gold sequins.
-  for(const [i,c,glitter] of [[0,costumeColors.black,true],[1,costumeColors.red,false],[2,costumeColors.gold,true]]){
-   const x=(i-1)*.34;
-   round(x,1.79,0,.015,.10,chrome);box(x,1.71,0,.25,.025,.055,steel);
-   dress(x,1.39,.025,c,glitter,i);
-  }
+  // Loose fabrics thrown over the rail, not suspended from invisible hangers.
+  drape(-.32,1.84,0,.28,.66,costumeColors.black,true,0);
+  drape(0,1.84,0,.27,.54,costumeColors.red,false,1);
+  drape(.32,1.84,0,.27,.70,costumeColors.gold,true,2);
+  featherBoa(.47,1.84,0,costumeColors.rose);
   for(let i=0;i<2;i++){
    const x=-.35+i*.17,c=costumeColors.black;
    finish(new T.CylinderGeometry(.065,.049,.35,8),x,.22,.025,c,latex);
@@ -398,7 +450,24 @@ export function prop(id){
    finish(new T.BoxGeometry(.022,.07,.025),x,.035,-.047,c,latex);
   }
   break;}
- case 31:case 32:case 33:
+ case 69:{
+  // Make-up stool, compact low-poly red vinyl seat on a chrome pedestal.
+  round(0,.026,0,.17,.052,black);
+  finish(new T.CylinderGeometry(.025,.038,.45,10),0,.265,0,chrome,ceramic);
+  finish(new T.CylinderGeometry(.16,.16,.075,14),0,.515,0,costumeColors.red,latex);
+  round(0,.475,0,.14,.018,black);break;}
+ case 31:{
+  const s=new T.Shape(),w=.33,h=.34,r=.075,a=w/2,b=h/2;
+  s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.quadraticCurveTo(a,-b,a,-b+r);
+  s.lineTo(a,b-r);s.quadraticCurveTo(a,b,a-r,b);s.lineTo(-a+r,b);s.quadraticCurveTo(-a,b,-a,b-r);s.lineTo(-a,-b+r);s.quadraticCurveTo(-a,-b,-a+r,-b);
+  const g=new T.ExtrudeGeometry(s,{depth:.115,bevelEnabled:true,bevelSegments:2,bevelSize:.014,bevelThickness:.014,curveSegments:4});
+  g.setIndex(Array.from({length:g.attributes.position.count},(_,i)=>i));
+  finish(g,0,0,-.045,white,ceramic);
+  box(0,-.115,.075,.22,.036,.023,black);
+  box(0,-.132,.063,.16,.012,.04,steel);
+  round(.10,.093,.083,.012,.009,steel);
+  break;}
+ case 32:case 33:
   if(id===32){
    box(0,0,0,.24,.31,.14,white);box(0,-.17,0,.055,.05,.05,black);
    box(0,.41,0,.32,.38,.16,steel);box(0,.196,.03,.21,.07,.012,white);
@@ -408,10 +477,10 @@ export function prop(id){
    sign(id===31?'AIR':'SAFE',0,.096,.095,.31,.105,id===31?black:white,id===31?white:red);
    if(id===33)box(.104,-.022,.101,.027,.077,.022,chrome);
   }break;
- case 34:
-  for(let i=0;i<8;i++)for(let j=0;j<6;j++)
-   box((i-3.5)*.24,.12+j*.24,0,.235,.235,.018,j===4?red:white);
-  break;
+ case 34:{
+  const panel=tilePanel(1.92,1.68);
+  panel.position.y=.84;group.add(panel);
+  break;}
  case 35:
   // Hand-drawn horned smiley. Dialogue and slogans stay with the author.
   {const cv=document.createElement('canvas');cv.width=cv.height=256;
@@ -780,20 +849,44 @@ export function furnish(scene,world){
  stand(29,-1.94,-3.82,right);stand(29,-1.94,-5.18,right);
  stand(30,1.62,-4.50,-right);
  put(66,-.75,-5.18,floor+.22,right);
- put(67,1.62,-5.30,floor+.934,-right);
- stand(68,.42,-5.53);
- put(31,1.85,-3.27,floor+1.17,-right);put(32,1.86,-5.77,floor+1.17,-right);
+ const tray=new T.Mesh(new T.BoxGeometry(.37,.022,.67),new T.MeshStandardMaterial({color:0x342b31,roughness:.43}));
+ tray.position.set(1.62,floor+.943,-5.30);scene.add(tray);
+ put(67,1.62,-5.30,floor+.954,-right);
+ stand(68,.03,-5.55);
+ stand(69,.83,-4.96);
+ // Dryer on the front wall, clear of the three mirrors.
+ put(31,1.43,-3.12,floor+1.28,Math.PI);put(32,1.86,-5.77,floor+1.17,-right);
  put(33,-2.28,-3.69,floor+1.33,right);
- for(const x of [-1.72,-.325,1.10])put(34,x,-5.78,floor).scale.x=1.35/1.92;
- put(34,-2.28,-4.50,floor,right);put(34,1.88,-4.50,floor,-right);
- put(35,-2.27,-3.82,floor+1.66,right);
+ // Continuous wall cladding: measured from interior wall faces, interrupted only by doorway.
+ templates.set(34,prop(34));
+ const tileHeight=1.68;
+ function wallTiles(x,z,w,a){
+  const m=tilePanel(w,tileHeight);m.position.set(x,floor+tileHeight/2,z);m.rotation.y=a;
+  m.name="Rivestimento bagno";scene.add(m);
+ }
+ wallTiles(-.20,-5.793,4.20,0);
+ wallTiles(-2.293,-4.45,2.70,right);
+ wallTiles(1.893,-4.45,2.70,-right);
+ const innerLeft=-2.30,innerRight=1.90,doorL=size.bathDoorX-.60,doorR=size.bathDoorX+.60;
+ wallTiles((innerLeft+doorL)/2,-3.107,doorL-innerLeft,Math.PI);
+ wallTiles((doorR+innerRight)/2,-3.107,innerRight-doorR,Math.PI);
+ const bathFloor=tilePanel(4.20,2.70,true);
+ bathFloor.rotation.x=-Math.PI/2;bathFloor.position.set(-.20,floor+.003,-4.45);bathFloor.name="Pavimento bagno rosso nero";scene.add(bathFloor);
+ const threshold=tilePanel(1.20,.20,true);
+ threshold.rotation.x=-Math.PI/2;threshold.position.set(size.bathDoorX,floor+.003,-3);scene.add(threshold);
+ put(35,-2.28,-3.82,floor+1.66,right);
+ document.documentElement.dataset.hellBathTiles="continuous-1.68";
+ document.documentElement.dataset.hellBathFloor="red-black-0.25";
+ document.documentElement.dataset.hellMakeupStool="1";
+ document.documentElement.dataset.hellSinkBowls="closed";
+ document.documentElement.dataset.hellDryer="side-wall";
  document.documentElement.dataset.hellBathSinks="3";
  document.documentElement.dataset.hellCostumeFinishes="latex-sequins";
  document.documentElement.dataset.hellDressingProps="3";
  stand(36,4.42,-5.51);stand(37,5.61,-5.51);
  stand(38,2.36,-4.70,right);
  // Front bathroom wall, clear of the doorless WC and the main walking aisle.
- stand(39,.83,-3.46,Math.PI);
+ stand(39,1.00,-5.54,0);
  document.documentElement.dataset.hellCleaningCart="bathroom";
  stand(40,5.68,-3.46,Math.PI);put(41,5.72,-3.13,floor+1.6,Math.PI);
  put(42,3.04,-3.21,floor+1.42,Math.PI);
@@ -818,6 +911,11 @@ export function furnish(scene,world){
   const mesh=new T.Mesh(mergeGeometries(geometries),paint);
   mesh.name=name;mesh.receiveShadow=mesh.castShadow=true;scene.add(mesh);
  }
+ // Ensure the shifted doorway clears the stall facade; keep the approach and stool area accessible.
+ if(size.bathDoorX-.60<-.78+.32)throw Error("HELL bathroom entrance overlaps stall");
+ if(![[-.15,-3.48],[.20,-3.48],[.20,-3.70],[-.35,-3.82],[.36,-4.55]].every(([x,z])=>world.free(x,z,floor)))
+  throw Error("HELL bathroom circulation obstructed");
+ document.documentElement.dataset.hellBathCirculation="clear";
  // The public WC has a walkable opening and a clear point in front of the bowl.
  if(![-.35,-.50,-.65,-.80,-.95,-1.08].every(x=>world.free(x,-3.82,floor)))
   throw Error("HELL public WC approach obstructed");

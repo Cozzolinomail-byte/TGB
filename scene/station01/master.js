@@ -37,7 +37,7 @@ export function master(
   // Move only the rear partition; retain the bathroom entrance and nightclub datum.
   const bathEnd=layout==="hell"?2.0:divider;
   size.bathEnd=bathEnd;
-  size.bathDoorX=divider-1.5+(layout==="hell"?.50:0);
+  size.bathDoorX=divider-1.5+(layout==="hell"?1.20:0);
   const shift = split + 2;
   const parts = [],
     blocks = [],
@@ -109,6 +109,7 @@ export function master(
     if (type === "door") {
       piece(length, 0, h - 2.45, 2.45, "trim");
       let m = piece(length, 0, 2.45, 0, "trim", 0.065);
+      if(layout==="hell"&&name==="Porta bagno")m.material=new T.MeshStandardMaterial({color:hellRed,roughness:.36});
       doors.push({ x, z, m, side, length });
       return;
     }
@@ -188,7 +189,7 @@ export function master(
         post(face,z);
       }
       post(-1.90,-4.50);post(face,-4.50);
-      panel("Porta camerino occupato",face,-5.18,.030,.82,1.61).material=new T.MeshStandardMaterial({color:0x55595e,roughness:.65});
+      panel("Porta camerino occupato",face,-5.18,.030,.82,1.61).material=new T.MeshStandardMaterial({color:hellRed,roughness:.35});
       box("Maniglia camerino",face+.044,-4.84,.045,.10,.045,1.03,"trim").material=metal;
       // The public cubicle at Z=-3.82 has no door.
       document.documentElement.dataset.hellBathDoorX=doorX.toFixed(2);
