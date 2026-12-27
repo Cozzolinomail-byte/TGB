@@ -37,6 +37,7 @@ export function master(
   // Move only the rear partition; retain the bathroom entrance and nightclub datum.
   const bathEnd=layout==="hell"?2.0:divider;
   size.bathEnd=bathEnd;
+  size.bathDoorX=divider-1.5+(layout==="hell"?.50:0);
   const shift = split + 2;
   const parts = [],
     blocks = [],
@@ -164,25 +165,36 @@ export function master(
     side("Bagno", x, -6, z - 0.5);
     side("Bagno · finestra alta", x, z - 0.5, z + 0.5, "high");
     side("Bagno", x, z + 0.5, split);
-    span("Bagno", left, divider - 2.1, split);
-    span("Porta bagno", divider - 2.1, divider - 0.9, split, "door");
-    span("Bagno", divider - 0.9, bathEnd, split);
+    const doorX=size.bathDoorX;
+    span("Bagno", left, doorX-.60, split);
+    span("Porta bagno", doorX-.60, doorX+.60, split, "door");
+    span("Bagno", doorX+.60, bathEnd, split);
     if(layout==="hell"){
-      const face=-4.24,partition=2.12;
-      const stallMat=new T.MeshStandardMaterial({color:0x85898a,roughness:.8});
+      // Side-by-side stalls at the left end, opening toward the vanity.
+      // Standard suspended 30 mm laminate panels and a 22 cm foot gap.
+      const face=-.78,partition=1.68,gap=.22;
+      const stallMat=new T.MeshStandardMaterial({color:0x85898a,roughness:.7});
+      const metal=new T.MeshStandardMaterial({color:0xb8bfc2,metalness:.7,roughness:.32});
       function panel(name,x,z,w,d,height=partition){
-        const m=box(name,x,z,w,d,height,.12);m.material=stallMat;return m;
+        const m=box(name,x,z,w,d,height,gap);m.material=stallMat;return m;
       }
-      panel("Separazione WC",-1.0,(-5.82+face)/2,.10,face+5.82);
-      panel("Parete camerino",.35,(-5.82+face)/2,.10,face+5.82);
-      panel("Fronte WC",-2.24,face,.28,.10);
-      panel("Fronte WC",-1.12,face,.24,.10);
-      panel("Fronte camerino",-.87,face,.26,.10);
-      panel("Fronte camerino",.225,face,.25,.10);
-      // Public cubicle deliberately has NO leaf: unobstructed view for Parker's future pee gesture.
-      const leaf=panel("Porta camerino occupato",-.325,face,.85,.052,1.96);
-      leaf.material=new T.MeshStandardMaterial({color:0x55595e,roughness:.75});
-      box("Maniglia camerino",-.04,face+.047,.10,.045,.045,1.03,"trim").material=new T.MeshStandardMaterial({color:0xb8bfc2,metalness:.65,roughness:.32});
+      function post(x,z){
+        box("Montante separé",x,z,.038,.038,1.96,0,"trim").material=metal;
+        box("Piede separé",x,z,.092,.092,.025,0,"trim").material=metal;
+      }
+      panel("Separazione WC",(-2.30+face)/2,-4.50,face+2.30,.030);
+      for(const z of [-5.72,-4.64,-4.36,-3.28]){
+        panel("Fronte separé",face,z,.030,.26);
+        post(face,z);
+      }
+      post(-1.90,-4.50);post(face,-4.50);
+      panel("Porta camerino occupato",face,-5.18,.030,.82,1.61).material=new T.MeshStandardMaterial({color:0x55595e,roughness:.65});
+      box("Maniglia camerino",face+.044,-4.84,.045,.10,.045,1.03,"trim").material=metal;
+      // The public cubicle at Z=-3.82 has no door.
+      document.documentElement.dataset.hellBathDoorX=doorX.toFixed(2);
+      document.documentElement.dataset.hellStallGap=gap.toFixed(2);
+      document.documentElement.dataset.hellStallThickness="0.03";
+      document.documentElement.dataset.hellStallLayout="side-by-side";
       document.documentElement.dataset.hellBathStalls="2";
       document.documentElement.dataset.hellBathWidth=(bathEnd-left).toFixed(2);
       document.documentElement.dataset.hellPublicWcDoor="none";

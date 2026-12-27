@@ -14,8 +14,12 @@ const black=0x26232c, steel=0x839399, chrome=0xcad3d1, white=0xfff8df,
   yellow=0xffd21c, blue=0x297797, mint=0x73ddc6, velvet=0x781837, tan=0xc28b52;
 const colors=[red,yellow,blue,mint,white];
 const paint=new T.MeshStandardMaterial({vertexColors:true,roughness:.65});
+const ceramic=new T.MeshStandardMaterial({vertexColors:true,roughness:.22,metalness:0});
+const latex=new T.MeshStandardMaterial({vertexColors:true,roughness:.16,metalness:.17});
+const sequins=new T.MeshStandardMaterial({vertexColors:true,roughness:.24,metalness:.56,flatShading:true,side:T.DoubleSide});
+const costumeColors={black:0x17141c,rose:0xf18dad,fuchsia:0xe51a86,red:0xc70c33,gold:0xe5b537};
 export function prop(id){
- const group=new T.Group(), faces=[];
+ const group=new T.Group(), faces=[],finishes=new Map();
  group.name=approved[id][1];group.userData.id=id;
  function add(g,x,y,z,c,rz=0){
   g.rotateZ(rz);g.translate(x,y,z);
@@ -25,6 +29,37 @@ export function prop(id){
  }
  const box=(x,y,z,w,h,d,c,a)=>add(new T.BoxGeometry(w,h,d),x,y,z,c,a);
  const round=(x,y,z,r,h,c,a=0,r2=r)=>add(new T.CylinderGeometry(r,r2,h,14),x,y,z,c,a);
+ function finish(g,x,y,z,c,material){
+  g.translate(x,y,z);
+  const a=new Float32Array(g.attributes.position.count*3),color=new T.Color(c);
+  for(let i=0;i<a.length;i+=3)color.toArray(a,i);
+  g.setAttribute("color",new T.BufferAttribute(a,3));
+  if(!finishes.has(material))finishes.set(material,[]);
+  finishes.get(material).push(g.index?g:g.toNonIndexed());
+ }
+ function dress(x,y,z,c,glitter,style=0){
+  const flatten=.53,mat=latex;
+  const top=.085,bottom=.115,skirt=.155+(style%2)*.025;
+  finish(new T.CylinderGeometry(top,bottom,.30,8).scale(1,1,flatten),x,y,z,c,mat);
+  finish(new T.CylinderGeometry(bottom,skirt,.34+style*.035,8).scale(1,1,flatten),x,y-.32-style*.0175,z,c,mat);
+  for(const s of [-1,1]){
+   const strap=new T.BoxGeometry(.023,.16,.026).rotateZ(s*.17);
+   finish(strap,x+s*.065,y+.195,z+.035,c,mat);
+  }
+  if(glitter){
+   const base=new T.Color(c);
+   for(let j=0;j<7;j++){
+    const yy=y+.12-j*.086;
+    const r=yy>=y-.15?top+(y+.15-yy)/.30*(bottom-top):bottom+(y-.15-yy)/(.34+style*.035)*(skirt-bottom);
+    for(let i=0;i<12;i++){
+     const a=(i+(j%2)*.5)*Math.PI/6;
+     const shade=base.clone().lerp(new T.Color(c===costumeColors.black?0x9c9aa8:0xfff0ce),((i*7+j*3)%11===0?.85:.12+((i*3+j)%5)*.09));
+     const g=new T.CircleGeometry(.010+((i+j)%3)*.002,5).rotateY(a);
+     finish(g,x+Math.sin(a)*(r+.004),yy,z+Math.cos(a)*(r*flatten+.004),shade,sequins);
+    }
+   }
+  }
+ }
  function sign(text,x,y,z,w,h,c=white,bg=black){
   const cv=document.createElement('canvas');cv.width=512;cv.height=128;
   const ctx=cv.getContext('2d');if(bg){ctx.fillStyle=bg;ctx.fillRect(0,0,512,128);}
@@ -282,40 +317,48 @@ export function prop(id){
  case 27:
   box(0,0,0,1.55,.064,.08,black);
   for(let i=-1;i<=1;i++){round(i*.52,-.122,0,.094,.21,black,i*.33);round(i*.55,-.226,0,.083,.02,i?red:yellow,i*.33)}break;
- case 29:
-  box(0,.61,-.24,.47,.48,.21,white);round(0,.865,-.24,.048,.03,chrome);
-  round(0,.197,.09,.19,.39,white,0,.126);round(0,.39,.09,.225,.087,white);
-  round(0,.444,.09,.221,.038,black);round(0,.465,.09,.156,.01,blue);break;
+ case 29:{
+  // Standard porcelain toilet: rear cistern, oval bowl with a real open seat.
+  const bowlProfile=[[.095,.06],[.108,.11],[.115,.20],[.14,.28],[.178,.34],[.195,.375],[.196,.405],[.164,.41],[.155,.38],[.13,.325],[.08,.285],[.015,.28]].map(([r,y])=>new T.Vector2(r,y));
+  finish(new T.LatheGeometry(bowlProfile,16).scale(1,1,1.29),0,0,.105,white,ceramic);
+  const seat=new T.Shape();seat.absellipse(0,0,.198,.257,0,Math.PI*2);
+  const hole=new T.Path();hole.absellipse(0,0,.155,.207,0,Math.PI*2,true);seat.holes.push(hole);
+  const ring=new T.ExtrudeGeometry(seat,{depth:.027,bevelEnabled:false,curveSegments:8}).rotateX(-Math.PI/2);
+  ring.setIndex(Array.from({length:ring.attributes.position.count},(_,i)=>i));
+  finish(ring,0,.405,.105,white,ceramic);
+  finish(new T.CylinderGeometry(.076,.060,.012,12).scale(1,1,1.3),0,.286,.105,0xb8dbe5,ceramic);
+  const tank=new T.BoxGeometry(.42,.39,.225);
+  finish(tank,0,.62,-.235,white,ceramic);
+  finish(new T.BoxGeometry(.44,.035,.245),0,.833,-.235,white,ceramic);
+  round(.13,.855,-.235,.028,.018,chrome);
+  break;}
  case 30:{
-  const w=1.58,d=.54,shape=new T.Shape();
+  const w=2.40,d=.54,shape=new T.Shape();
   shape.moveTo(-w/2,-d/2);shape.lineTo(w/2,-d/2);shape.lineTo(w/2,d/2);shape.lineTo(-w/2,d/2);shape.closePath();
-  for(const x of [-.40,.40]){
+  for(const x of [-.80,0,.80]){
    const hole=new T.Path();hole.absellipse(x,-.025,.205,.157,0,Math.PI*2,true);shape.holes.push(hole);
   }
   const top=new T.ExtrudeGeometry(shape,{depth:.07,bevelEnabled:false,curveSegments:6}).rotateX(-Math.PI/2);
-  top.setIndex(Array.from({length:top.attributes.position.count},(_,i)=>i));add(top,0,.86,0,white);
-  for(const x of [-.40,.40]){
-   add(new T.CylinderGeometry(.201,.11,.14,12,1,true).scale(1,1,.76),x,.79,.025,steel);
+  top.setIndex(Array.from({length:top.attributes.position.count},(_,i)=>i));finish(top,0,.86,0,white,ceramic);
+  for(const x of [-.80,0,.80]){
+   finish(new T.CylinderGeometry(.201,.11,.14,12,1,true).scale(1,1,.76),x,.79,.025,white,ceramic);
    round(x,.722,.025,.11,.022,white);round(x,.738,.025,.021,.011,chrome);
    round(x,.44,.02,.046,.64,steel);
    round(x,.99,-.191,.023,.18,chrome);box(x,1.073,-.123,.045,.044,.14,chrome);
    box(x,1.46,-.251,.70,.78,.048,black);box(x,1.46,-.222,.65,.73,.016,0xbcdbe1);
   }
-  for(const x of [.085,.715])for(let i=0;i<4;i++)round(x,1.18+i*.185,-.197,.038,.045,white);
+  for(const x of [-1.12,-.48])for(let i=0;i<4;i++)round(x,1.18+i*.185,-.197,.038,.045,white);
   break;}
  case 66:{
-  const pink=0xf73887,gold=0xecc34b,purple=0x5c2a8d;
-  for(const x of [-.20,.18]){
-   box(x,2.01,-.015,.042,.105,.055,chrome);
-   box(x,1.85,.024,.30,.026,.035,steel);
-   for(const s of [-1,1])box(x+s*.115,1.78,.04,.025,.19,.035,x<0?pink:gold,s*.20);
-   add(new T.CylinderGeometry(.12,.18,.31,6).scale(1,1,.35),x,1.59,.065,x<0?pink:purple);
-   add(new T.CylinderGeometry(.13,.23,.38,8).scale(1,1,.37),x,1.25,.075,x<0?purple:gold);
-   for(let j=0;j<5;j++)box(x+(j-2)*.054,1.52,.12,.018,.022,.012,gold);
+  // Two carefully coordinated looks and a rose feather boa on the closed door.
+  for(const [x,c,glitter] of [[-.19,costumeColors.black,true],[.19,costumeColors.fuchsia,false]]){
+   box(x,1.82,-.015,.042,.105,.055,chrome);
+   box(x,1.70,.024,.30,.026,.035,steel);
+   dress(x,1.34,.075,c,glitter,x<0?1:0);
   }
-  for(let i=0;i<17;i++){
-   const a=-Math.PI/2+i/16*Math.PI;
-   add(new T.SphereGeometry(.067,5,4).scale(.69,1.8,.52),.33*Math.sin(a),1.94-.49*Math.cos(a),.15,i%3===0?0xffd0e7:0xff68ac,Math.sin(a)*.70);
+  for(let i=0;i<21;i++){
+   const a=-Math.PI/2+i/20*Math.PI;
+   add(new T.SphereGeometry(.052,5,4).scale(.75,1.75,.65),.34*Math.sin(a),1.72-.43*Math.cos(a),.18,i%3===0?0xffc7dc:costumeColors.rose,Math.sin(a)*.70);
   }
   break;}
  case 67:{
@@ -332,30 +375,27 @@ export function prop(id){
   for(let i=0;i<3;i++)box(-.068+i*.025,.026,.19,.012,.014,.14,steel,.10);
   break;}
  case 68:{
-  const pink=0xe92c82,gold=0xe5bd43,purple=0x67409f;
   for(const x of [-.50,.50]){
    box(x,.035,0,.10,.07,.40,steel);round(x,.94,0,.025,1.82,chrome);
   }
   box(0,1.84,0,1.10,.04,.04,chrome);
-  for(let i=0;i<4;i++){
-   const x=(i-1.5)*.235,c=[pink,gold,purple,red][i];
-   round(x,1.79,0,.015,.10,chrome);
-   box(x,1.71,0,.22,.025,.055,steel);
-   for(const s of [-1,1])box(x+s*.080,1.63,.02,.022,.16,.026,c,s*.20);
-   add(new T.CylinderGeometry(.085,.12,.33,6).scale(1,1,.52),x,1.42,.035,c);
-   add(new T.CylinderGeometry(.10,.16,.36+i*.04,8).scale(1,1,.60),x,1.08-i*.02,.04,c);
-   for(let j=0;j<4;j++)box(x+(j-1.5)*.04,1.39,.105,.018,.022,.012,i%2?white:gold);
+  // Three looks: black sequins, red patent vinyl, gold sequins.
+  for(const [i,c,glitter] of [[0,costumeColors.black,true],[1,costumeColors.red,false],[2,costumeColors.gold,true]]){
+   const x=(i-1)*.34;
+   round(x,1.79,0,.015,.10,chrome);box(x,1.71,0,.25,.025,.055,steel);
+   dress(x,1.39,.025,c,glitter,i);
   }
-  // Two pairs of tall boots, two pairs of stage heels.
-  for(let i=0;i<4;i++){
-   const x=-.40+i*.15,c=i<2?black:red;
-   add(new T.CylinderGeometry(.065,.049,.35,8),x,.22,.045,c);
-   box(x,.065,.11,.12,.09,.24,c);box(x,.035,-.01,.035,.07,.045,c);
+  for(let i=0;i<2;i++){
+   const x=-.35+i*.17,c=costumeColors.black;
+   finish(new T.CylinderGeometry(.065,.049,.35,8),x,.22,.025,c,latex);
+   finish(new T.BoxGeometry(.12,.09,.24),x,.065,.09,c,latex);
+   finish(new T.BoxGeometry(.035,.07,.045),x,.035,-.03,c,latex);
   }
-  for(let i=0;i<4;i++){
-   const x=.16+(i%2)*.13,z=i<2?.13:-.11,c=i<2?pink:gold;
-   box(x,.06,z+.035,.10,.06,.18,c);box(x,.085,z-.05,.055,.12,.06,c);
-   box(x,.035,z-.072,.022,.07,.025,c);
+  for(let i=0;i<2;i++){
+   const x=.16+i*.15,c=costumeColors.fuchsia;
+   finish(new T.BoxGeometry(.10,.06,.18),x,.06,.06,c,latex);
+   finish(new T.BoxGeometry(.055,.12,.06),x,.085,-.025,c,latex);
+   finish(new T.BoxGeometry(.022,.07,.025),x,.035,-.047,c,latex);
   }
   break;}
  case 31:case 32:case 33:
@@ -580,6 +620,10 @@ export function prop(id){
   for(let i=-2;i<=2;i++)box(i*2.7,.003,0,.099,.006,5.1,white);
   box(0,.003,-2.61,10.9,.006,.12,white);break;
  }
+ for(const [material,geometries] of finishes){
+  const mesh=new T.Mesh(mergeGeometries(geometries),material);
+  mesh.castShadow=mesh.receiveShadow=true;group.add(mesh);
+ }
  if(faces.length){
   const mesh=new T.Mesh(mergeGeometries(faces),paint);
   mesh.castShadow=mesh.receiveShadow=true;group.add(mesh);
@@ -655,7 +699,7 @@ export function furnish(scene,world){
  stand(16,6.48,1.53,Math.PI);
  const clubX=-.50,clubZ=-.05;
  // Match the exact bathroom door centre in master.js: divider - 1.5, split.
- const doorX=size.divider-1.5,doorZ=size.split;
+ const doorX=size.bathDoorX,doorZ=size.split;
  const opening=Math.atan2(doorZ-clubZ,doorX-clubX),yaw=-opening;
  stand(19,clubX,clubZ);put(20,clubX,clubZ,floor+.35);
  const booth=stand(21,clubX,clubZ,yaw);
@@ -680,17 +724,18 @@ export function furnish(scene,world){
  ball.scale.y=1;
  document.documentElement.dataset.hellDiscoOffset=Math.hypot(ball.position.x-clubX,ball.position.z-clubZ).toFixed(2);
  put(27,clubX,clubZ-.95,floor+3.36,0,false,true);
- stand(29,-1.70,-5.43);stand(29,-.325,-5.43);
- stand(30,1.62,-4.12,-right);
- put(66,-.325,-4.19,floor+.12);
- put(67,1.62,-3.72,floor+.934,-right);
- stand(68,1.10,-5.52);
- put(31,1.85,-3.31,floor+1.17,-right);put(32,1.86,-4.98,floor+1.17,-right);
- put(33,-2.19,-3.69,floor+1.33,right);
+ stand(29,-1.94,-3.82,right);stand(29,-1.94,-5.18,right);
+ stand(30,1.62,-4.50,-right);
+ put(66,-.75,-5.18,floor+.22,right);
+ put(67,1.62,-5.30,floor+.934,-right);
+ stand(68,.42,-5.53);
+ put(31,1.85,-3.27,floor+1.17,-right);put(32,1.86,-5.77,floor+1.17,-right);
+ put(33,-2.28,-3.69,floor+1.33,right);
  for(const x of [-1.72,-.325,1.10])put(34,x,-5.78,floor).scale.x=1.35/1.92;
- put(34,-2.28,-4.5,floor,right);put(34,1.88,-4.5,floor,-right);
- put(35,-1.67,-5.75,floor+1.66);
- document.documentElement.dataset.hellBathSinks="2";
+ put(34,-2.28,-4.50,floor,right);put(34,1.88,-4.50,floor,-right);
+ put(35,-2.27,-3.82,floor+1.66,right);
+ document.documentElement.dataset.hellBathSinks="3";
+ document.documentElement.dataset.hellCostumeFinishes="latex-sequins";
  document.documentElement.dataset.hellDressingProps="3";
  stand(36,4.42,-5.51);stand(37,5.61,-5.51);
  stand(38,2.36,-4.70,right);stand(39,2.48,-3.57);
@@ -718,7 +763,7 @@ export function furnish(scene,world){
   mesh.name=name;mesh.receiveShadow=mesh.castShadow=true;scene.add(mesh);
  }
  // The public WC has a walkable opening and a clear point in front of the bowl.
- if(![-3.70,-3.90,-4.10,-4.30,-4.50,-4.70].every(z=>world.free(-1.67,z,floor)))
+ if(![-.35,-.50,-.65,-.80,-.95,-1.08].every(x=>world.free(x,-3.82,floor)))
   throw Error("HELL public WC approach obstructed");
  document.documentElement.dataset.hellPublicWcAccess="clear";
  // Validate continuous walking loops around the gondolas, including both ends.
