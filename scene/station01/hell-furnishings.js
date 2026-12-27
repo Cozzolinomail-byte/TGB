@@ -2,7 +2,7 @@ import {squirtDecal,squirtCan,coolerHeader,coolerSides,coolerTop} from "./squirt
 import {SVGLoader} from "three/addons/loaders/SVGLoader.js";
 import {trident} from "./hell-trident.js";
 import {register} from "./cash-register.js";
-import {dinerBooth,cocktailTable,boothFootprints} from "./hell-diner-seating.js";
+import {dinerBooth,cocktailTable,boothArc,boothCollision} from "./hell-diner-seating.js";
 import * as T from "three";
 import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";
 import approved from "./hell-approved.json";
@@ -507,7 +507,7 @@ export function furnish(scene,world){
   if(solid){
    const b=new T.Box3().setFromObject(m), c=b.getCenter(new T.Vector3()),s=b.getSize(new T.Vector3());
    if(id===21){
-    m.userData.cameraBounds=boothFootprints.map(([u,v,a,b])=>{
+    m.userData.cameraBounds=boothCollision(angle).map(([u,v,a,b])=>{
      blocks.push({x:x+u,z:z+v,a,b,m});
      return new T.Box3(new T.Vector3(x+u-a,y,z+v-b),new T.Vector3(x+u+a,y+.95,z+v+b));
     });
@@ -535,22 +535,36 @@ export function furnish(scene,world){
  put(10,6,-2.83,floor+2.91);
  stand(61,.1,-2.67);
  stand(11,.97,-2.57).traverse(child=>{if(child.userData.rpm)moving.push(child)});stand(12,1.76,-2.57);
- stand(14,4.11,-2.64);stand(13,1.25,-1.03);
+ stand(14,4.11,-2.64);stand(13,2.25,-1.03);
  const carousel=stand(15,1.52,1.47);
  stand(62,5.51,1.52,Math.PI);
  stand(16,6.48,1.53,Math.PI);
- const clubX=-.57,clubZ=-.10;
+ const clubX=-.50,clubZ=-.05;
+ // Match the exact bathroom door centre in master.js: divider - 1.5, split.
+ const doorX=size.divider-1.5,doorZ=size.split;
+ const opening=Math.atan2(doorZ-clubZ,doorX-clubX),yaw=-opening;
  stand(19,clubX,clubZ);put(20,clubX,clubZ,floor+.35);
- stand(21,clubX,clubZ);
- const cocktailTables=[Math.PI*.56,Math.PI,Math.PI*1.44].map(a=>stand(22,clubX+.91*Math.cos(a),clubZ+.91*Math.sin(a)));
- // Stools at the open ends, outside the centre / horseshoe.
- for(const z of [-1.67,1.40])stand(23,.18,z);
- put(24,-2.30,-.10,floor,right);
- document.documentElement.dataset.hellDiner="horseshoe";
+ const booth=stand(21,clubX,clubZ,yaw);
+ // Three radial tables opposite the entry, leaving the full quarter opening clear.
+ const cocktailTables=[Math.PI/2,Math.PI,3*Math.PI/2].map(a=>stand(22,clubX+.91*Math.cos(a+opening),clubZ+.91*Math.sin(a+opening)));
+ const stools=[stand(23,-2.00,-2.22),stand(23,.80,-2.00)];
+ put(24,-2.30,-1.65,floor,right);
+ // Geometric check of the approach from bathroom to the stage (not climbing animation).
+ const occupied=blocks.filter(b=>b.m===booth||cocktailTables.includes(b.m)||stools.includes(b.m));
+ const doorDistance=Math.hypot(doorX-clubX,doorZ-clubZ);
+ for(let r=.86;r<doorDistance-.30;r+=.04){
+  const x=clubX+r*Math.cos(opening),z=clubZ+r*Math.sin(opening);
+  if(occupied.some(b=>Math.max(0,Math.abs(x-b.x)-b.a)**2+Math.max(0,Math.abs(z-b.z)-b.b)**2<.32**2))
+   throw Error("HELL backstage approach obstructed");
+ }
+ const gap=2*boothArc.inner*Math.sin(boothArc.start);
+ document.documentElement.dataset.hellDiner="three-quarter";
+ document.documentElement.dataset.hellBackstage="bathroom";
+ document.documentElement.dataset.hellOpeningWidth=gap.toFixed(2);
  document.documentElement.dataset.hellStageHeight="0.35";
  document.documentElement.dataset.hellCocktailTables=String(cocktailTables.length);
- put(26,-.57,-.10,floor+2.87,0,false,true);
- put(27,-.57,-1.13,floor+3.36,0,false,true);
+ put(26,clubX,clubZ,floor+2.87,0,false,true);
+ put(27,clubX,clubZ-.95,floor+3.36,0,false,true);
  stand(29,-1.72,-5.43);stand(30,-.31,-5.55);
  put(31,.29,-4.45,floor+1.17,-right);put(32,-.86,-5.69,floor+1.17);
  put(33,-2.19,-3.69,floor+1.33,right);

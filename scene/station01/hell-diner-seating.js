@@ -1,15 +1,19 @@
 import * as T from "three";
 import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";
 // The same low-poly seating and tables are used in HELL'S and in the DAM viewer.
-// Local origin is the stage centre. A circular horseshoe opens toward +X.
-// Shared arc footprint, with small overlapping boxes for navigation and camera.
-export const boothArc={outer:1.75,inner:1.17,start:Math.PI*.48,end:Math.PI*1.52,segments:24};
-export const boothFootprints=Array.from({length:18},(_,i)=>{
- const a=boothArc.start+(boothArc.end-boothArc.start)*(i+.5)/18;
- const r=(boothArc.outer+boothArc.inner)/2;
- const tang=r*(boothArc.end-boothArc.start)/36+.025,rad=(boothArc.outer-boothArc.inner)/2;
- return [r*Math.cos(a),r*Math.sin(a),Math.abs(Math.cos(a))*rad+Math.abs(Math.sin(a))*tang,Math.abs(Math.sin(a))*rad+Math.abs(Math.cos(a))*tang];
-});
+// Local origin is the stage centre. Three-quarter circular banquette opens toward +X.
+// Regenerate world-aligned collision boxes from the actual arc after rotation.
+export const boothArc={outer:1.75,inner:1.17,start:Math.PI*.25,end:Math.PI*1.75,segments:36};
+export function boothCollision(yaw=0){
+ const n=27;
+ return Array.from({length:n},(_,i)=>{
+  const a=boothArc.start+(boothArc.end-boothArc.start)*(i+.5)/n-yaw;
+  const r=(boothArc.outer+boothArc.inner)/2;
+  const tang=r*(boothArc.end-boothArc.start)/(2*n)+.025,rad=(boothArc.outer-boothArc.inner)/2;
+  return [r*Math.cos(a),r*Math.sin(a),Math.abs(Math.cos(a))*rad+Math.abs(Math.sin(a))*tang,Math.abs(Math.sin(a))*rad+Math.abs(Math.cos(a))*tang];
+ });
+}
+export const boothFootprints=boothCollision();
 const vinyl=new T.MeshPhysicalMaterial({color:0xc71b22,roughness:.22,clearcoat:.85,clearcoatRoughness:.22});
 const base=new T.MeshStandardMaterial({color:0x151519,roughness:.72});
 const lacquer=new T.MeshPhysicalMaterial({color:0x121215,roughness:.18,clearcoat:1,clearcoatRoughness:.16});
@@ -61,7 +65,7 @@ export function dinerBooth(group){
  band(r,R,.15,.39,shadowRed);
  band(r+.012,R-.10,.39,.50,vinyl);
  band(R-.17,R,.43,.95,shadowRed);
- const count=26,pitch=(end-start)/count,mid=R-.17;
+ const count=38,pitch=(end-start)/count,mid=R-.17;
  // Individual fluted pads follow the radius continuously, not a 45-degree corner.
  for(let i=0;i<count;i++){
   const a=start+(i+.5)*pitch;
