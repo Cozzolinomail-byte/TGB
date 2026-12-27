@@ -67,7 +67,7 @@ p.set(size.sign, 0, layout === "01" ? 2.4 : size.front - 1.6);
 if(layout==="hell"){
   // Start in the public aisle just inside the entrance, outside the nightclub.
   // Furnishings and collision proxies are already loaded at this point.
-  const candidates=[[size.entry+.30,size.front-1.15],[size.entry,size.front-1.2],[size.entry+.65,size.front-.95],[size.entry+.95,size.front-1.0]];
+  const candidates=[[size.entry+.30,size.front-.88],[size.entry,size.front-.90],[size.entry+.65,size.front-.88],[size.entry+.95,size.front-.9]];
   const spawn=candidates.find(([x,z])=>{
     const y=world.ground(x,z);
     return [[0,0],[.15,0],[-.15,0],[0,.15],[0,-.15]].every(([dx,dz])=>world.free(x+dx,z+dz,y));

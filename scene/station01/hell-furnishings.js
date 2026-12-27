@@ -207,9 +207,9 @@ export function prop(id){
   {const glass=new T.Mesh(new T.PlaneGeometry(.66,1.68),new T.MeshStandardMaterial({color:0xabdcff,transparent:true,opacity:.18,depthWrite:false}));
    glass.position.set(0,.9,.29);group.add(glass)}break;
  case 13:
-  shelves(.92,1.13,.4,3,black);
-  for(let j=0;j<3;j++)for(let i=0;i<5;i++){
-   const x=(i-2)*.17,y=.06+j*.357;
+  shelves(.92,1.80,.4,5,black);
+  for(let j=0;j<5;j++)for(let i=0;i<5;i++){
+   const x=(i-2)*.17,y=.06+j*.348;
    for(const s of [-1,1]){
     box(x,y+.14,s*.09,.14,.26,.12,colors[(i+j)%5],(i%2-.5)*.1);
     box(x,y+.14,s*.153,.095,.062,.008,white);
@@ -219,16 +219,29 @@ export function prop(id){
   // Retail gondola, 1.50 m (three 50 cm floor tiles) long, 1.80 m high.
   // Two independently accessible faces; progressively shallower shelves.
   const length=1.50,body=0x9ca1a2,lip=0x535960;
-  box(0,.055,0,length,.11,.80,black);
-  box(0,.94,0,length-.09,1.72,.065,body);
-  for(const x of [-.70,.70])box(x,.92,0,.05,1.76,.10,lip);
-  for(const [y,depth] of [[.15,.78],[.52,.68],[.91,.58],[1.30,.48],[1.65,.38]]){
+  box(0,.055,0,length,.11,.44,black);
+  box(0,.94,0,length-.09,1.72,.040,body);
+  for(const x of [-.70,.70])box(x,.92,0,.05,1.76,.08,lip);
+  for(const [y,depth] of [[.15,.44],[.52,.40],[.91,.36],[1.30,.32],[1.65,.28]]){
    box(0,y,0,length,.045,depth,body);
    for(const s of [-1,1]){
     box(0,y+.024,s*(depth/2-.012),length,.035,.024,lip);
    }
   }
   box(0,1.78,0,length,.04,.12,lip);
+  break;}
+ case 65:{
+  // Single-sided wall module, same finish and height as the gondolas.
+  const length=.80,body=0x9ca1a2,lip=0x535960;
+  box(0,.055,0,length,.11,.34,black);
+  box(0,.94,-.145,length-.04,1.72,.045,body);
+  for(const x of [-.37,.37])box(x,.92,-.13,.04,1.76,.07,lip);
+  for(const [y,depth] of [[.15,.34],[.52,.32],[.91,.29],[1.30,.26],[1.65,.23]]){
+   const z=-.17+depth/2;
+   box(0,y,z,length,.045,depth,body);
+   box(0,y+.024,-.17+depth-.012,length,.035,.024,lip);
+  }
+  box(0,1.78,-.13,length,.04,.08,lip);
   break;}
  case 15:
   round(0,.035,0,.23,.07,black);round(0,.87,0,.036,1.68,chrome);
@@ -244,9 +257,9 @@ export function prop(id){
    }
   }break;
  case 16:
-  shelves(.78,1.52,.38,4,black);
-  for(let i=0;i<4;i++)for(const x of [-.17,.17]){
-   const y=.06+i*.365,c=i%2?red:yellow;
+  shelves(.78,1.80,.38,5,black);
+  for(let i=0;i<5;i++)for(const x of [-.17,.17]){
+   const y=.06+i*.348,c=i%2?red:yellow;
    round(x,y+.073,0,.092,.146,c,0,.133);box(x,y+.02,.14,.216,.026,.155,c);
    sign("HELL’S",x,y+.068,.121,.136,.04,white,black);
   }break;
@@ -504,6 +517,17 @@ export function prop(id){
   const mesh=new T.Mesh(mergeGeometries(faces),paint);
   mesh.castShadow=mesh.receiveShadow=true;group.add(mesh);
  }
+ // Match the visible furniture tops without deforming the rotating Squirt sign.
+ if(id===11){
+  const k=1.80/2.036;
+  for(const child of group.children){
+   child.position.y*=k;
+   if(!child.userData.rpm)child.scale.y*=k;
+  }
+ }else if([15,61,62].includes(id)){
+  const bounds=new T.Box3().setFromObject(group);
+  group.scale.y=1.80/(bounds.max.y-bounds.min.y);
+ }
  return group;
 }
 
@@ -545,13 +569,18 @@ export function furnish(scene,world){
  put(6,6.69,-.55,desk);put(8,5.91,-2.52,desk);
  put(7,6.72,-2.81,floor+2.06);
  put(10,6,-2.83,floor+2.91);
- // Shift rear retail fixtures to the right as seen from the entrance.
- stand(61,1.62,-2.67);
- stand(11,2.62,-2.57).traverse(child=>{if(child.userData.rpm)moving.push(child)});
- // Two longitudinal rows, empty and double-sided, with a 1.00 m clear middle aisle.
- const gondolas=[stand(14,2.35,.20,right),stand(14,4.15,.20,right)];
+ // Sexy-shop against the left glass next to the bathroom, facing into the room.
+ const adultRack=stand(61,-2.15,-2.39,right);
+ stand(11,2.75,-2.57).traverse(child=>{if(child.userData.rpm)moving.push(child)});
+ const wallShelves=[stand(65,1.03,-2.67),stand(65,1.93,-2.67)];
+ // Compact parallel gondolas: clear walking space around all four sides.
+ const gondolas=[stand(14,2.26,-.15,right),stand(14,3.62,-.15,right)];
  stand(13,7.14,.73,-right);
  const carousel=stand(15,4.72,1.46);
+ document.documentElement.dataset.hellGondolaDepth="0.44";
+ document.documentElement.dataset.hellWallShelves=String(wallShelves.length);
+ document.documentElement.dataset.hellRetailHeight="1.80";
+ document.documentElement.dataset.hellSexyShop="bathroom-glass";
  document.documentElement.dataset.hellGondolas=String(gondolas.length);
  document.documentElement.dataset.hellGondolaHeight="1.80";
  document.documentElement.dataset.hellGondolaLength="1.50";
@@ -566,7 +595,7 @@ export function furnish(scene,world){
  // Three radial tables opposite the entry, leaving the full quarter opening clear.
  const cocktailTables=[Math.PI/2,Math.PI,3*Math.PI/2].map(a=>stand(22,clubX+.91*Math.cos(a+opening),clubZ+.91*Math.sin(a+opening)));
   // Geometric check of the approach from bathroom to the stage (not climbing animation).
- const occupied=blocks.filter(b=>b.m===booth||cocktailTables.includes(b.m));
+ const occupied=blocks.filter(b=>b.m===booth||cocktailTables.includes(b.m)||b.m===adultRack);
  const doorDistance=Math.hypot(doorX-clubX,doorZ-clubZ);
  for(let r=.86;r<doorDistance-.30;r+=.04){
   const x=clubX+r*Math.cos(opening),z=clubZ+r*Math.sin(opening);
@@ -615,11 +644,37 @@ export function furnish(scene,world){
   const mesh=new T.Mesh(mergeGeometries(geometries),paint);
   mesh.name=name;mesh.receiveShadow=mesh.castShadow=true;scene.add(mesh);
  }
- // Validate the open aisle between the two gondolas at their full length.
- const aisleX=3.25;
- if(![-.50,-.25,0,.25,.50,.75,.90].every(z=>world.free(aisleX,z,floor)))
-  throw Error("HELL centre aisle obstructed");
+ // Validate continuous walking loops around the gondolas, including both ends.
+ function lineClear(x0,z0,x1,z1){
+  const n=Math.ceil(Math.hypot(x1-x0,z1-z0)/.05);
+  for(let i=0;i<=n;i++){
+   const t=i/Math.max(1,n);
+   if(!world.free(x0+(x1-x0)*t,z0+(z1-z0)*t,floor))return false;
+  }
+  return true;
+ }
+ const lanes=[1.68,2.94,4.20],rear=-1.29,front=.99;
+ if(!lanes.every(x=>lineClear(x,rear,x,front))||
+    !lineClear(lanes[0],rear,lanes[2],rear)||
+    !lineClear(lanes[0],front,lanes[2],front))
+  throw Error("HELL gondola circulation obstructed");
+ // Verify a connected path to the bathroom-side nightclub approach on a 10 cm grid.
+ const start=[29,41],goal=[-10,7],queue=[start],seen=new Set([start.join(",")]);
+ let connected=false;
+ for(let i=0;i<queue.length;i++){
+  const [ix,iz]=queue[i];
+  if(Math.abs(ix-goal[0])<=1&&Math.abs(iz-goal[1])<=1){connected=true;break;}
+  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+   const nx=ix+dx,nz=iz+dz,key=nx+","+nz;
+   if(nx< -20||nx>45||nz<4||nz>45||seen.has(key))continue;
+   seen.add(key);
+   if(world.free(nx*.1,nz*.1-3,floor))queue.push([nx,nz]);
+  }
+ }
+ if(!connected)throw Error("HELL nightclub approach disconnected");
  document.documentElement.dataset.hellCentreAisle="clear";
+ document.documentElement.dataset.hellGondolaLoops="clear";
+ document.documentElement.dataset.hellClubApproach="clear";
  if(templates.size!==Object.keys(approved).length||moving.length!==4)throw Error('Incomplete HELL furnishings');
  document.documentElement.dataset.hellProps=String(templates.size);
  return dt=>{
