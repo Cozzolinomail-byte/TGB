@@ -68,3 +68,14 @@ Nome e slogan approvati dall'autore. Adesivo con tracciato originale della figur
 
 **EN**: UNION NOTICE. THIS IS NOT A TOILET. THIS IS A TEMPORARY UNION DRESSING ROOM. If management wants its toilet back, management can build us a real dressing room. SOLIDARITY IS SEXY.  
 **IT**: AVVISO SINDACALE. QUESTO NON È UN CESSO. QUESTO È UN CAMERINO SINDACALE PROVVISORIO. Se la direzione rivuole il suo cesso, ci costruisca un vero camerino. LA SOLIDARIETÀ È SEXY.
+
+## Cartelli d’ingresso HELL’S
+
+**EN**: LIVE GIRLS — SHOW EVERY 20 MINUTES.  
+**IT**: RAGAZZE DAL VIVO — SPETTACOLO OGNI 20 MINUTI.
+
+**EN**: FUEL YOUR SINS!  
+**IT**: FAI IL PIENO DEI TUOI PECCATI!
+
+**EN**: TAKE A SQUIRT!  
+**IT**: FATTI UNO SQUIRT!

@@ -61,11 +61,11 @@
  ],
  "26": [
   "Nightclub",
-  "Sfera da discoteca"
+  "Sfera da discoteca a specchietti quadrati"
  ],
  "27": [
   "Nightclub",
-  "Faretti orientabili"
+  "Barra di faretti orientati sul palo"
  ],
  "29": [
   "Bagno",
@@ -73,7 +73,7 @@
  ],
  "30": [
   "Bagno",
-  "Triplo lavabo · tre cornici uguali, specchio trucco illuminato"
+  "Triplo lavabo · specchi riflettenti e luci trucco"
  ],
  "31": [
   "Bagno",
@@ -159,10 +159,6 @@
   "Piazzale ed esterni",
   "Cestini alle pompe"
  ],
- "52": [
-  "Piazzale ed esterni",
-  "Secchi con tergivetro"
- ],
  "53": [
   "Piazzale ed esterni",
   "Estintori rossi"
@@ -193,11 +189,11 @@
  ],
  "63": [
   "Bancone e retrobanco",
-  "Squirt Classic & Zero Sugar · espositore rotante con ghiaccio finto"
+  "Squirt · espositore rotante, lattine inclinate e flash TAKE A SQUIRT!"
  ],
  "64": [
-  "Area vendita",
-  "Squirt · Vetrofania FUEL YOUR SINS!"
+  "Piazzale ed esterni",
+  "Sandwich board Squirt · FUEL YOUR SINS!"
  ],
  "65": [
   "Area vendita",
@@ -230,5 +226,13 @@
  "72": [
   "Nightclub",
   "Tenda in lattice rosso · angolo curvo"
+ ],
+ "73": [
+  "Area vendita",
+  "Plafoniera rettangolare"
+ ],
+ "74": [
+  "Piazzale ed esterni",
+  "Sandwich board · LIVE GIRLS / SHOW EVERY 20 MINUTES"
  ]
 }

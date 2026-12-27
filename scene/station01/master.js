@@ -325,8 +325,7 @@ export function master(
       ribs.position.set(x,.51,front+shift);
       ribs.name="Doghe banco";ribs.userData.kind="trim";
       scene.add(ribs);parts.push(ribs);
-      fixture("Scaldavivande",6.60,rear,1,.49,.5,1.03);
-      fixture("Sportello scaldavivande",6.60,rear+.27,.83,.04,.37,1.09,"glass");
+      // The separate hot-dog machine occupies this rear worktop; no duplicate warmer.
       fixture("Caffè",5.27,rear-.16,.87,.27,.68,1.03);
       for(const y of [1.03,1.53])fixture("Caffè",5.27,rear+.09,.87,.46,.09,y);
       for(const dx of [-.2,.2])fixture("Gruppo caffè",5.27+dx,rear+.15,.11,.11,.13,1.41);

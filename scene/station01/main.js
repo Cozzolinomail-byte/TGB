@@ -58,10 +58,10 @@ const world = master(scene, { layout }),
     },
   }),
   p = actor.root.position;
-const reflect = layout === "hell" ? mirrorPanes(scene, world) : null;
-const skin=layout==="hell"?dressHell(scene,world,T):null;
+ const skin=layout==="hell"?dressHell(scene,world,T):null;
 scene.add(actor.root);
 const animateProps=layout==="hell"?furnish(scene,world):null;
+const reflect = layout === "hell" ? mirrorPanes(scene, world) : null;
 const sign=layout==="hell"?portal10(scene,world,{variant:query.get("insegna")==="10"?"10":"2"}):null;
 const desertReturn=layout==="hell"?desertLandscape(scene,world):null;
 let desertRetreat=false;
@@ -746,7 +746,7 @@ function draw() {
   if (pov) actor.joints.head.visible = false;
   fill.visible = review && roofs;
   sign?.(true, performance.now() / 1000);
-  reflect?.(camera,cameraInteracting||mobile);
+  reflect?.(camera,cameraInteracting||mobile,r);
   r.shadowMap.autoUpdate=!cameraInteracting;
   r.render(scene, camera);
   actor.joints.head.visible = true;

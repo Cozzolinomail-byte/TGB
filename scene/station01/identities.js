@@ -219,46 +219,74 @@ export function forks(box, z, height) {
 export function mirrorPanes(scene, world) {
   const panes = [];
   let interacting=false;
-  for (const m of world.parts) {
-    if (m.userData.kind !== "glass" || m.name.includes("scaldavivande") || m.userData.hellCorner)
-      continue;
-    const side = m.scale.z > m.scale.x;
-    const plane = new Reflector(
-      new T.PlaneGeometry(side ? m.scale.z : m.scale.x, m.scale.y),
-      {
-        textureWidth: 384,
-        textureHeight: 384,
-        multisample: 0,
-        color: 0x55555b,
-        clipBias: 0.003,
-      },
-    );
-    plane.rotation.y = side ? (Math.sign(m.position.x) * Math.PI) / 2 : 0;
-    const render = plane.onBeforeRender;
+  function throttle(plane,interval=100){
+    const render=plane.onBeforeRender;
     let lastUpdate=-Infinity;
-    plane.onBeforeRender = function(renderer,scene,camera,...args){
+    plane.onBeforeRender=function(renderer,scene,camera,...args){
       if(camera.isOrthographicCamera||renderer.getRenderTarget())return;
       const now=performance.now();
-      // Keep the existing mirror texture while orbiting; refresh at most ~10Hz.
-      // At rest and in exploration use the original full-rate reflection.
-      if(interacting&&now-lastUpdate<100)return;
+      if(now-lastUpdate<(interacting?interval:45))return;
       lastUpdate=now;
       return render.call(this,renderer,scene,camera,...args);
     };
-    scene.add(plane);
-    panes.push({ m, plane, side });
   }
-  return (camera, moving=false) => {
+  const corner=world.parts.find(m=>m.userData.hellCorner&&m.userData.kind==="glass");
+  let cube,cubeTarget,inside,captured=false,pumpReady=false,recaptured=false;
+  if(corner){
+    cubeTarget=new T.WebGLCubeRenderTarget(128,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
+    cube=new T.CubeCamera(.10,200,cubeTarget);
+    const innerMat=corner.material.clone();innerMat.side=T.BackSide;
+    inside=new T.Mesh(corner.geometry,innerMat);inside.position.copy(corner.position);inside.scale.copy(corner.scale);inside.rotation.copy(corner.rotation);
+    inside.name="Vetrata curva · interno trasparente";scene.add(inside);
+    corner.material=new T.MeshPhysicalMaterial({color:0x8b9298,metalness:.91,roughness:.11,envMap:cubeTarget.texture,envMapIntensity:1.15,side:T.FrontSide,clearcoat:.65});
+    cube.position.copy(corner.position).add(new T.Vector3(-1.75,0,1.75));scene.add(cube);
+    world.pumpReady.then(()=>{pumpReady=true}).catch(()=>{});
+    document.documentElement.dataset.hellCornerReflection="environment";
+  }
+  for(const m of world.parts){
+    if(m.userData.kind!=="glass"||m.name.toLowerCase().includes("scaldavivande")||m.userData.hellCorner)continue;
+    const side=m.scale.z>m.scale.x;
+    const plane=new Reflector(new T.PlaneGeometry(side?m.scale.z:m.scale.x,m.scale.y),{textureWidth:384,textureHeight:384,multisample:0,color:0x55555b,clipBias:.003});
+    plane.rotation.y=side?Math.sign(m.position.x)*Math.PI/2:0;
+    throttle(plane);
+    scene.add(plane);panes.push({m,plane,side});
+  }
+  let bath=null;
+  if(world.bathMirror){
+    const mesh=world.bathMirror,positions=[],uv=[],indices=[];
+    for(const x of [-.8,0,.8]){
+      const n=positions.length/3;
+      positions.push(x-.275,-.325,0,x+.275,-.325,0,x+.275,.325,0,x-.275,.325,0);
+      uv.push(0,0,1,0,1,1,0,1);indices.push(n,n+1,n+2,n,n+2,n+3);
+    }
+    const geo=new T.BufferGeometry();geo.setAttribute("position",new T.Float32BufferAttribute(positions,3));geo.setAttribute("uv",new T.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();
+    bath=new Reflector(geo,{textureWidth:512,textureHeight:384,multisample:0,color:0xc2c8ce,clipBias:.002});
+    mesh.updateMatrixWorld(true);bath.position.copy(mesh.localToWorld(new T.Vector3(0,1.46,-.202)));
+    bath.quaternion.copy(mesh.getWorldQuaternion(new T.Quaternion()));
+    bath.name="Bagno · tre specchi con riflesso condiviso";throttle(bath,100);scene.add(bath);
+    document.documentElement.dataset.hellBathMirrors="3-shared";
+  }
+  return (camera,moving=false,renderer=null)=>{
     interacting=moving;
-    for (const { m, plane, side } of panes) {
+    if(cube&&renderer&&!camera.isOrthographicCamera&&(!captured||(pumpReady&&!recaptured))){
+      const vis=corner.visible,innerVis=inside.visible;corner.visible=inside.visible=false;
+      // Reflections are never recursively rendered while the cube is captured.
+      const hidden=[...panes.map(x=>x.plane),...(bath?[bath]:[])].map(m=>[m,m.visible]);
+      for(const [m] of hidden)m.visible=false;
+      const shadows=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;
+      try{cube.update(renderer,scene);captured=true;if(pumpReady)recaptured=true;}
+      finally{renderer.shadowMap.autoUpdate=shadows;corner.visible=vis;inside.visible=innerVis;for(const [m,v] of hidden)m.visible=v;}
+      document.documentElement.dataset.hellCornerReflectionCaptured="true";
+    }
+    for(const {m,plane,side} of panes){
       plane.position.copy(m.position);
-      if (side) plane.position.x += Math.sign(m.position.x) * 0.026;
-      else plane.position.z += m.name === "Ingresso" ? 0.031 : 0.026;
-      plane.visible =
-        !camera.isOrthographicCamera &&
-        (side
-          ? (camera.position.x - plane.position.x) * Math.sign(m.position.x)
-          : camera.position.z - plane.position.z) > 0.01;
+      if(side)plane.position.x+=Math.sign(m.position.x)*.026;
+      else plane.position.z+=m.name==="Ingresso"?.031:.026;
+      plane.visible=!camera.isOrthographicCamera&&(side?(camera.position.x-plane.position.x)*Math.sign(m.position.x):camera.position.z-plane.position.z)>.01;
+    }
+    if(bath){
+      const local=camera.position.clone().sub(bath.position),normal=new T.Vector3(0,0,1).applyQuaternion(bath.quaternion);
+      bath.visible=!camera.isOrthographicCamera&&local.dot(normal)>.01&&local.length()<12;
     }
   };
 }

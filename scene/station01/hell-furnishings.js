@@ -136,21 +136,41 @@ export function prop(id){
   for(let i=0;i<=n;i++)box(0,.04+i*(h-.06)/n,0,w-.072,.04,d,c);
  }
  function stock(w,base,depth,wall=false){
-  const palette=[0xd6c4a0,0x354c56,0xbe773f,0x817b69,0x9ca9a2,0xe5d9bb,0x8c4840,0x687b67,0xc0ad56];
-  for(let j=0;j<4;j++)for(const side of (wall?[1]:[-1,1])){
-   const y=[.15,.52,.91,1.30][j]+.026,d=depth[j],count=[5,7,8,9][j],pitch=(w-.12)/count;
-   for(let i=0;i<count;i++){
-    const k=(i*17+j*11+(side<0?3:0))%19;if(k===0)continue;
-    const x=(i+.5)*pitch-(w-.12)/2,ww=pitch*(.65+(k%4)*.075),hh=[.31,.27,.25,.19][j]*(.65+(k%5)*.078);
-    const dd=Math.min(d*(wall?.57:.40),ww*.78),z=wall?-base/2+d*.54:side*d*.245,c=palette[(i*3+j*2+(side<0?1:0))%palette.length];
-    if(k%5===0){round(x,y+hh*.44,z,Math.min(ww,dd)*.45,hh*.88,c);round(x,y+hh*.91,z,Math.min(ww,dd)*.43,hh*.06,chrome);}
-    else if(k%5===1||k%5===2){
-     const shape=new T.BoxGeometry(ww,hh*.8,dd),pos=shape.attributes.position;
-     for(let q=0;q<pos.count;q++)if(pos.getY(q)>0){pos.setX(q,pos.getX(q)*.82);pos.setZ(q,pos.getZ(q)*.82);}
-     shape.computeVertexNormals();add(shape,x,y+hh*.4,z,c);
-     round(x+ww*.18,y+hh*.88,z,Math.min(ww,dd)*.22,hh*.16,0x404249);
-     box(x,y+hh*.4,z+side*(dd/2+.001),ww*.64,hh*.22,.003,0xe1d7c1);
-    }else{box(x,y+hh/2,z,ww,hh,dd,c);if(k%2===0)box(x,y+hh*.55,z+side*(dd/2+.001),ww*.71,hh*.21,.003,0xd6d0bb);}
+  const families=[
+   {kind:"box",h:.29,sku:[[0xb7a17e,.91],[0x9b6246,.83],[0x596d72,.96]]},
+   {kind:"tin",h:.26,sku:[[0x4a6172,.85],[0xd0a74c,.94],[0x86413e,.80]]},
+   {kind:"bottle",h:.25,sku:[[0xc6c0a3,.95],[0x64837a,.87],[0x596371,.79]]},
+   {kind:"roll",h:.18,sku:[[0xb9b29a,.93],[0x9a7960,.80],[0x52636c,.86]]},
+   {kind:"pack",h:.09,sku:[[0xc7bba4,.95],[0x8e584c,.88],[0x89958b,.96],[0xc1aa61,.91]]}
+  ];
+  for(let j=0;j<families.length;j++)for(const side of (wall?[1]:[-1,1])){
+   const {kind,h,sku}=families[j],y=[.15,.52,.91,1.30,1.65][j]+.024;
+   const d=depth[j]??(wall?.23:.28),section=(w-.12)/sku.length;
+   for(let k=0;k<sku.length;k++){
+    const [color,factor]=sku[k],count=j===0?2:3,pitch=(section-.034)/count,ww=pitch*.87,hh=h*factor;
+    const available=wall?d-.042:d/2-.033;
+    const dd=Math.min(available*.44,ww*.75);
+    for(let facing=0;facing<count;facing++)for(let row=0;row<2;row++){
+     const x=-w/2+.06+k*section+.017+(facing+.5)*pitch;
+     const z=wall?-base/2+.031+dd/2+row*(dd+.010):side*(.026+dd/2+row*(dd+.010));
+     const label=0xe0d5b9,front=z+side*(dd/2+.001);
+     if(kind==="tin"||kind==="roll"){
+      const r=Math.min(ww,dd)*.48;
+      round(x,y+hh/2,z,r,hh,color);
+      round(x,y+hh-.004,z,r*1.015,.009,kind==="tin"?chrome:0xd9d3bb);
+      if(kind==="tin")box(x,y+hh*.53,z+side*(r+.001),r*1.2,hh*.31,.002,label);
+     }else if(kind==="bottle"){
+      const shape=new T.BoxGeometry(ww,hh*.79,dd),pos=shape.attributes.position;
+      for(let q=0;q<pos.count;q++)if(pos.getY(q)>0){pos.setX(q,pos.getX(q)*.72);pos.setZ(q,pos.getZ(q)*.84);}
+      shape.computeVertexNormals();add(shape,x,y+hh*.395,z,color);
+      round(x+ww*.13,y+hh*.86,z,Math.min(ww,dd)*.28,hh*.18,0x44484b);
+      box(x,y+hh*.36,front,ww*.66,hh*.24,.002,label);
+     }else{
+      box(x,y+hh/2,z,ww,hh,dd,color);
+      box(x,y+hh*.52,front,ww*.73,hh*.31,.002,label);
+      box(x,y+hh*.66,front+side*.001,ww*.47,hh*.055,.002,color);
+     }
+    }
    }
   }
  }
@@ -242,15 +262,48 @@ export function prop(id){
   card(flash,.054,.332,-.148,.008,yellow);
   sign('1 FOR 2',.054,.332,-.138,.159,.053,black,null);
   break;}
- case 64: group.add(squirtDecal());break;
+ case 64:case 74:{
+  const w=.54,h=.68,tilt=.20;
+  for(const s of [-1,1]){
+   const panel=new T.Group();panel.position.set(0,.43,s*.094);panel.rotation.x=-s*tilt;
+   if(s<0)panel.rotation.y=Math.PI;
+   const frame=new T.Mesh(new T.BoxGeometry(w,h,.035),new T.MeshStandardMaterial({color:0x28262c,roughness:.65}));panel.add(frame);
+   const cv=document.createElement("canvas");cv.width=512;cv.height=640;const ctx=cv.getContext("2d");
+   ctx.fillStyle=id===64?"#d91422":"#17141b";ctx.fillRect(0,0,512,640);
+   ctx.strokeStyle="#f5d040";ctx.lineWidth=13;ctx.strokeRect(12,12,488,616);
+   if(id===74){
+    ctx.textAlign="center";ctx.fillStyle="#f9d32f";ctx.font="900 64px Arial";ctx.fillText("LIVE GIRLS",256,124,458);
+    ctx.fillStyle="#fff0d9";ctx.font="900 55px Arial";ctx.fillText("SHOW EVERY",256,222,452);
+    ctx.fillStyle="#f5394a";ctx.font="900 210px Arial";ctx.fillText("20",256,433,440);
+    ctx.fillStyle="#fff0d9";ctx.font="900 76px Arial";ctx.fillText("MINUTES",256,538,445);
+    ctx.fillStyle="#f5d040";ctx.font="bold 36px Arial";ctx.fillText("HELL'S",256,594);
+   }
+   const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;
+   const face=new T.Mesh(new T.PlaneGeometry(w-.045,h-.045),new T.MeshBasicMaterial({map:tex}));face.position.z=.0185;panel.add(face);
+   if(id===64){const decal=squirtDecal();decal.scale.set(.55,.72,1);decal.position.z=.020;panel.add(decal);}
+   for(const x of [-.235,.235]){
+    const leg=new T.Mesh(new T.BoxGeometry(.04,.77,.045),frame.material);
+    leg.position.set(x,-.045,0);panel.add(leg);
+   }
+   group.add(panel);
+  }
+  box(0,.756,0,.53,.027,.049,steel);break;}
  case 63:{
   textileLighting();
-  finish(new T.CylinderGeometry(.151,.167,.041,20),0,.0205,0,red,latex);
-  finish(new T.CylinderGeometry(.151,.151,.012,20),0,.045,0,chrome,chromeFinish);
-  sign("SQUIRT",0,.024,.153,.17,.032,white,red);
-  const rotor=new T.Group();rotor.position.y=.054;rotor.userData.rpm=6;group.add(rotor);
+  finish(new T.CylinderGeometry(.151,.167,.061,20),0,.0305,0,red,latex);
+  finish(new T.CylinderGeometry(.151,.151,.012,20),0,.065,0,chrome,chromeFinish);
+  box(0,.032,.145,.20,.052,.045,red);
+  sign("SQUIRT",0,.032,.169,.188,.041,white,red);
+  const rotor=new T.Group();rotor.position.y=.074;rotor.userData.rpm=6;group.add(rotor);
   rotor.add(new T.Mesh(new T.CylinderGeometry(.145,.145,.012,20),new T.MeshStandardMaterial({color:0xc2e8e9,metalness:.22,roughness:.32})));
-  for(const zero of [false,true]){const can=squirtCan(zero);can.position.set(zero?.044:-.044,.023,0);rotor.add(can);}
+  for(const zero of [false,true]){const can=squirtCan(zero);can.position.set(zero?.048:-.048,.030,0);can.rotation.z=zero?-.28:.28;rotor.add(can);}
+  const pole=new T.Mesh(new T.CylinderGeometry(.005,.005,.23,8),new T.MeshStandardMaterial({color:chrome,metalness:.65,roughness:.3}));pole.position.set(0,.125,-.04);rotor.add(pole);
+  const cv=document.createElement("canvas");cv.width=512;cv.height=256;
+  const cx=cv.getContext("2d");cx.fillStyle="#ffdc25";cx.strokeStyle="#18151b";cx.lineWidth=12;
+  const flash=new Path2D("M12 119L63 88L34 16L152 43L190 4L236 45L328 9L343 45L478 20L454 86L504 126L455 161L479 233L362 207L328 249L258 212L192 248L158 209L35 240L59 164Z");
+  cx.fill(flash);cx.stroke(flash);cx.textAlign="center";cx.fillStyle="#ac1527";cx.font="900 70px Arial";cx.fillText("TAKE A",256,105,390);cx.font="900 93px Arial";cx.fillText("SQUIRT!",256,193,420);
+  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;
+  for(const s of [-1,1]){const banner=new T.Mesh(new T.PlaneGeometry(.245,.122),new T.MeshBasicMaterial({map:tex,alphaTest:.5}));banner.position.set(0,.247,-.04+s*.001);banner.rotation.y=s<0?Math.PI:0;rotor.add(banner);}
   const mat=new T.MeshPhysicalMaterial({color:0xc4e9f1,roughness:.23,clearcoat:1,flatShading:true});
   for(let i=0;i<13;i++){const a=i*2.39996,r=.078+(i%3)*.016;
    const ice=new T.Mesh(new T.IcosahedronGeometry(.025+(i%3)*.004,0),mat);
@@ -352,7 +405,7 @@ export function prop(id){
    }
   }
   box(0,1.78,0,length,.04,.12,lip);
-  stock(length,.44,[.44,.40,.36,.32]);
+  stock(length,.44,[.44,.40,.36,.32,.28]);
   break;}
  case 65:{
   // Single-sided wall module, same finish and height as the gondolas.
@@ -366,7 +419,7 @@ export function prop(id){
    box(0,y+.024,-.17+depth-.012,length,.035,.024,lip);
   }
   box(0,1.78,-.13,length,.04,.08,lip);
-  stock(length,.34,[.34,.32,.29,.26],true);
+  stock(length,.34,[.34,.32,.29,.26,.23],true);
   break;}
  case 15:
   round(0,.035,0,.23,.07,black);round(0,.87,0,.036,1.68,chrome);
@@ -411,14 +464,37 @@ export function prop(id){
   finish(geo,0,0,0,0x9e1125,latex);
   const knots=Array.from({length:25},(_,i)=>{const a=start+(end-start)*i/24;return new T.Vector3(r*Math.cos(a),3.12,r*Math.sin(a));});
   add(new T.TubeGeometry(new T.CatmullRomCurve3(knots),24,.018,8,false),0,0,0,chrome);break;}
- case 26:
+ case 26:{
   round(0,.40,0,.016,.34,black);
-  {const g=new T.IcosahedronGeometry(.23,1);const c=[];
-   for(let i=0;i<g.attributes.position.count;i+=3){const col=new T.Color([chrome,white,blue,steel][(i*7)%4]);for(let j=0;j<3;j++)c.push(...col.toArray())}
-   g.setAttribute('color',new T.Float32BufferAttribute(c,3));group.add(new T.Mesh(g,paint))}break;
- case 27:
-  box(0,0,0,1.55,.064,.08,black);
-  for(let i=-1;i<=1;i++){round(i*.52,-.122,0,.094,.21,black,i*.33);round(i*.55,-.226,0,.083,.02,i?red:yellow,i*.33)}break;
+  textileLighting();
+  const r=.23,cols=24,rows=12;
+  // Individual quadrilateral mirrored tiles with narrow grout seams.
+  const sphere=(a,b)=>new T.Vector3(r*Math.cos(b)*Math.cos(a),r*Math.sin(b),r*Math.cos(b)*Math.sin(a));
+  for(let j=0;j<rows;j++)for(let k=0;k<cols;k++){
+   const a0=(k+.035)*2*Math.PI/cols,a1=(k+.965)*2*Math.PI/cols;
+   const b0=-Math.PI/2+(j+.04)*Math.PI/rows,b1=-Math.PI/2+(j+.96)*Math.PI/rows;
+   const vs=[sphere(a0,b0),sphere(a0,b1),sphere(a1,b1),sphere(a1,b0)];
+   const geo=new T.BufferGeometry();geo.setAttribute("position",new T.Float32BufferAttribute(vs.flatMap(v=>v.toArray()),3));geo.setAttribute("uv",new T.Float32BufferAttribute([0,0,0,1,1,1,1,0],2));geo.setIndex([0,1,2,0,2,3]);geo.computeVertexNormals();
+   finish(geo,0,0,0,[0xd8dce2,0xadb7c5,0xf5eddf,0x8793aa][(k*7+j*3)%4],chromeFinish);
+  }
+  group.add(new T.Mesh(new T.SphereGeometry(r-.004,24,12),new T.MeshStandardMaterial({color:0x30313a,roughness:.45})));
+  break;}
+ case 27:{
+  box(0,0,0,1.18,.065,.09,black);
+  const lampMat=new T.MeshStandardMaterial({color:0x252329,roughness:.36,metalness:.35});
+  const lensMat=new T.MeshBasicMaterial({color:0xffe6c6});
+  for(let j=-1;j<=1;j++){
+   const arm=new T.Group();arm.position.set(j*.42,-.14,0);
+   arm.quaternion.setFromUnitVectors(new T.Vector3(0,-1,0),new T.Vector3(-j*.42,-1.7,.95).normalize());
+   const body=new T.Mesh(new T.CylinderGeometry(.071,.094,.18,12),lampMat);arm.add(body);
+   const lens=new T.Mesh(new T.CylinderGeometry(.077,.077,.014,12),lensMat);lens.position.y=-.095;arm.add(lens);group.add(arm);
+  }
+  break;}
+ case 73:{
+  // Shallow rectangular commercial ceiling luminaire.
+  box(0,-.026,0,.60,.052,.27,0xd4d3cb);
+  const panel=new T.Mesh(new T.BoxGeometry(.54,.012,.22),new T.MeshStandardMaterial({color:0xfff3dc,emissive:0xffe9c7,emissiveIntensity:1.55,roughness:.4}));panel.position.y=-.058;group.add(panel);
+  break;}
  case 29:{
   // Standard porcelain toilet: rear cistern, oval bowl with a real open seat.
   const bowlProfile=[[.095,.06],[.108,.11],[.115,.20],[.14,.28],[.178,.34],[.195,.375],[.196,.405],[.164,.41],[.155,.38],[.13,.325],[.08,.285],[.015,.28]].map(([r,y])=>new T.Vector2(r,y));
@@ -908,19 +984,21 @@ export function furnish(scene,world){
   return m;
  }
  const stand=(id,x,z,a=0)=>put(id,x,z,floor,a,true);
- put(64,size.entry+1.65,size.front-.057,floor+1.77);
+ put(64,size.entry+1.62,size.front+.53,floor,0,true);
+ put(74,size.entry-1.77,size.front+.53,floor,0,true);
+ document.documentElement.dataset.hellSandwichBoards="2";
  const desk=floor+1.03;
  put(4,5.02,-.58,desk);put(1,5.56,-.39,desk);
  put(63,6.07,-.52,desk).traverse(child=>{if(child.userData.rpm)moving.push(child)});
- put(6,6.69,-.55,desk);put(8,5.91,-2.52,desk);
+ put(6,6.62,-2.53,desk);put(8,5.91,-2.52,desk);
  put(7,6.72,-2.81,floor+2.06);
  put(10,5.88,-2.82,floor+2.22);
  // Sexy-shop against the left glass next to the bathroom, facing into the room.
  const adultRack=stand(61,-1.64,-2.69,0);
  stand(11,2.75,-2.57).traverse(child=>{if(child.userData.rpm)moving.push(child)});
  const wallShelves=[stand(65,1.67,-2.67)];
- document.documentElement.dataset.hellRetailStock="generic";
- document.documentElement.dataset.hellCounterPromo="rotating-ice";
+ document.documentElement.dataset.hellRetailStock="grouped-sku";
+ document.documentElement.dataset.hellCounterPromo="tilted-flash";
  document.documentElement.dataset.hellMiniNeon="animated";
  // Compact parallel gondolas: clear walking space around all four sides.
  const gondolas=[stand(14,2.26,-.15,right),stand(14,3.62,-.15,right)];
@@ -964,8 +1042,16 @@ export function furnish(scene,world){
  ball.scale.y=1;
  document.documentElement.dataset.hellDiscoOffset=Math.hypot(ball.position.x-clubX,ball.position.z-clubZ).toFixed(2);
  put(27,clubX,clubZ-.95,floor+3.36,0,false,true);
+ put(27,clubX,clubZ+.88,floor+3.36,Math.PI,false,true);
+ for(const [x,z] of [[1.50,.78],[3.58,.78],[1.68,-1.75],[3.7,-1.75],[5.87,-.25],[5.87,-2.25],[4.2,-4.55]])put(73,x,z,floor+3.36,0,false,true);
+ const target=new T.Object3D();target.position.set(clubX,floor+1.20,clubZ);scene.add(target);
+ for(const [x,z,col] of [[clubX-.42,clubZ-.95,0xffddb5],[clubX+.42,clubZ+.88,0xffb6c4]]){
+  const spot=new T.SpotLight(col,8.5,5,.36,.55,2);spot.position.set(x,floor+3.15,z);spot.target=target;scene.add(spot);
+ }
+ document.documentElement.dataset.hellCeilingLights="7";
+ document.documentElement.dataset.hellPoleSpots="6";
  stand(29,-1.94,-3.82,right);stand(29,-1.94,-5.18,right);
- stand(30,1.62,-4.50,-right);
+ world.bathMirror=stand(30,1.62,-4.50,-right);
  put(66,-.75,-5.18,floor+.22,right);
  put(70,-1.47,-4.478,floor+.68,0);
  put(70,-1.47,-4.522,floor+.68,Math.PI);
@@ -1022,7 +1108,7 @@ export function furnish(scene,world){
  const rollers=put(50,lane,-2.5,0);
  rollers.traverse(child=>{if(child.userData.rpm)moving.push(child)});
  for(const z of [size.pumpZ,laneZ(-1),laneZ(1)]){
-  put(51,-2.86,z,.115,0,true);put(52,2.89,z,.115,0,true);
+  put(51,-2.86,z,.115,0,true);
   put(53,-1.74,z,.115,0,true);
  }
  function laneZ(s){return size.lane+2.6*s}
