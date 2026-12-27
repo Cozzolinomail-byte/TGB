@@ -64,6 +64,19 @@ const animateProps=layout==="hell"?furnish(scene,world):null;
 const sign=layout==="hell"?portal10(scene,world,{variant:query.get("insegna")==="10"?"10":"2"}):null;
 world.pumpReady.catch(e=>{document.documentElement.dataset.hellPump="error";console.error(e);});
 p.set(size.sign, 0, layout === "01" ? 2.4 : size.front - 1.6);
+if(layout==="hell"){
+  // Start in the public aisle just inside the entrance, outside the nightclub.
+  // Furnishings and collision proxies are already loaded at this point.
+  const candidates=[[size.entry+.30,size.front-1.15],[size.entry,size.front-1.2],[size.entry+.65,size.front-.95],[size.entry+.95,size.front-1.0]];
+  const spawn=candidates.find(([x,z])=>{
+    const y=world.ground(x,z);
+    return [[0,0],[.15,0],[-.15,0],[0,.15],[0,-.15]].every(([dx,dz])=>world.free(x+dx,z+dz,y));
+  });
+  if(!spawn)throw Error("HELL: no clear Parker spawn in the entrance aisle");
+  p.set(spawn[0],world.ground(...spawn),spawn[1]);
+  document.documentElement.dataset.hellParkerSpawn=p.toArray().map(n=>n.toFixed(2)).join(",");
+  document.documentElement.dataset.hellParkerSpawnClear=String(world.free(p.x,p.z,p.y));
+}
 const initialYaw = layout === "01" ? -0.36 : -1.55 * size.sign;
 actor.root.rotation.y = initialYaw - 0.34;
 actor.root.traverse((m) => {
