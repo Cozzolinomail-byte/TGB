@@ -37,7 +37,8 @@ export function dressHell(scene,world,T,initial=DEFAULT_HELL) {
   const h=world.size.canopyHeight;
   const frontGlass=world.parts.filter(m=>m.name.startsWith("Vetrata")&&m.userData.kind==="glass");
   for(const m of world.parts){
-    if(["Bancone","Retrobanco","Doghe banco"].includes(m.name)) m.material=lacquer;
+    if(m.name==="Magazzino"&&Math.abs(m.position.z-world.size.split)<.03&&m.position.x>4.55&&m.scale.y>2)m.material=mat("#34343b");
+    else if(["Bancone","Retrobanco","Doghe banco"].includes(m.name)) m.material=lacquer;
     else if(["Piano banco","Zoccolo banco","Ribalta"].includes(m.name)) m.material=black;
     else if(m.name==="Profilo banco") m.material=brass;
     else if(m.name==="Caffè") m.material=m.scale.y>.2?lacquer:black;

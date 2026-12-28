@@ -9,6 +9,7 @@ import approved from "./hell-approved.json";
 import {hellRed as red} from "./hell-palette.js";
 import {hellWomanPaths} from "./hell-woman.js";
 import {portal10} from "./hell-portal-v10.js";
+import {carWashSign} from "./sexy-car-wash.js";
 export const unionNotice={title:"U.S.A. · UNITED STRIPPERS OF AMERICA",lines:["THIS IS NOT A TOILET.","THIS IS A TEMPORARY UNION DRESSING ROOM.","If management wants its toilet back, management can build us a real dressing room.","SOLIDARITY IS SEXY.","NO BACKSTAGE, NO ASS."]};
 
 // Local coordinates in metres, with +Z facing the customer. Each recipe is
@@ -328,8 +329,7 @@ export function prop(id){
   for(let i=0;i<11;i++)round(-.135+.012*Math.sin(i*2),.067,-.05+i*.014,.012,.022,black);break;
  case 10:{
   group.userData.animateNeon=portal10(group,null,{variant:"2",indoor:true});group.userData.animateNeon(true,0);break;}
- case 49:{
-  box(0,0,0,3.85,.43,.09,black);sign("SEXY CAR WASH",0,0,.049,3.77,.404,yellow,red);break;}
+ case 49:group.add(carWashSign());break;
  case 11:{
   // Faceted corners, open through the front, solid back.
   const shell=new T.Shape();
@@ -421,19 +421,29 @@ export function prop(id){
   box(0,1.78,-.13,length,.04,.08,lip);
   stock(length,.34,[.34,.32,.29,.26,.23],true);
   break;}
- case 15:
+ case 15:{
   round(0,.035,0,.23,.07,black);round(0,.87,0,.036,1.68,chrome);
-  for(let j=0;j<7;j++){
-   const y=.53+j*.16;
-   box(0,y,0,.42,.019,.16,chrome);
-   for(const s of [-1,1])for(const x of [-.105,.105]){
-    box(x,y,.096*s,.193,.015,.022,black);
-    for(const dx of [-.048,.048]){
-     add(new T.CylinderGeometry(.042,.039,.018,8).rotateX(Math.PI/2),x+dx,y-.024,s*.119,j%2?black:blue);
-     box(x+dx-.012,y-.015,s*.13,.018,.009,.005,white,.6);
+  box(0,.97,0,.22,1.38,.22,steel);
+  // Parker's exact angular lens outline, adapted to the smaller retail scale.
+  const parker=[[-.235,.155],[.257,.155],[.257,.088],[.209,-.118],[.158,-.163],[-.133,-.163],[-.194,-.118],[-.235,.064]];
+  const shapes=[parker,Array.from({length:14},(_,j)=>[.235*Math.cos(j*Math.PI/7),.20*Math.sin(j*Math.PI/7)]),[[-.245,.15],[.245,.15],[.20,-.16],[-.20,-.16]],[[ -.24,.12],[.27,.20],[.19,-.11],[0,-.18],[-.18,-.08]]];
+  const frames=[0x28252b,0xb33537,0xeee3c5,0x6d8b8d,0xc59b42,0x553941];
+  for(let side=0;side<4;side++){
+   const face=new T.Group();face.rotation.y=side*Math.PI/2;group.add(face);
+   for(let j=0;j<7;j++){
+    const y=.43+j*.175,col=frames[(j+side)%frames.length];
+    const g=new T.Group();g.position.set(0,y,.145);face.add(g);
+    const mat=new T.MeshStandardMaterial({color:col,roughness:.37}),lens=new T.MeshStandardMaterial({color:0x242a34,metalness:.18,roughness:.24});
+    for(const s of [-1,1]){
+     const shape=new T.Shape();shapes[side].forEach(([x,y],j)=>shape[j?"lineTo":"moveTo"](s*x*.25,y*.25));shape.closePath();
+     const obj=new T.Mesh(new T.ExtrudeGeometry(shape,{depth:.012,bevelEnabled:false}),mat);obj.position.x=s*.067;g.add(obj);
+     const glass=new T.Mesh(new T.ShapeGeometry(shape),lens);glass.position.set(s*.067,-.002,.013);glass.scale.set(.80,.76,1);g.add(glass);
+     const temple=new T.Mesh(new T.BoxGeometry(.009,.013,.082),mat);temple.position.set(s*.119,.029,-.035);g.add(temple);
     }
+    const bridge=new T.Mesh(new T.BoxGeometry(.032,.009,.012),mat);bridge.position.y=.018;g.add(bridge);
    }
-  }break;
+  }
+  break;}
  case 16:
   shelves(.78,1.80,.38,5,black);
   for(let i=0;i<5;i++)for(const x of [-.17,.17]){
@@ -530,7 +540,9 @@ export function prop(id){
    round(x,.99,-.191,.023,.18,chrome);box(x,1.073,-.123,.045,.044,.14,chrome);
    // Identical, broad frames on all three mirrors.
    box(x,1.46,-.247,.76,.86,.055,black);
-   box(x,1.46,-.212,.55,.65,.016,0xbcdbe1);
+   textileLighting();
+   const silver=new T.Mesh(new T.PlaneGeometry(.55,.65),new T.MeshStandardMaterial({color:0xe2e5e9,metalness:1,roughness:.075,envMap:textileEnv,envMapIntensity:1.55}));
+   silver.position.set(x,1.46,-.201);silver.name="Specchio argento";group.add(silver);
   }
   // The middle mirror alone is a Hollywood vanity.
   const bulbMaterial=new T.MeshStandardMaterial({color:0xfff5dc,emissive:0xffe6b3,emissiveIntensity:1.6,roughness:.25});
@@ -847,10 +859,40 @@ export function prop(id){
  case 52:
   round(0,.23,0,.153,.46,black,0,.122);
   round(0,.61,0,.018,.55,chrome,-.14);box(.038,.88,0,.29,.062,.047,red);break;
- case 53:
-  round(0,.322,0,.107,.622,red);round(0,.66,0,.049,.075,black);
-  box(.035,.724,0,.19,.04,.06,black);round(0,.38,0,.109,.18,white);
-  round(-.114,.43,0,.014,.5,black,.12);break;
+ case 53:{
+  // Mounted extinguisher, domed shoulder, distinct valve, squeeze handle, hose and nozzle.
+  textileLighting();
+  finish(new T.CylinderGeometry(.104,.104,.48,12),0,.29,0,red,latex);
+  finish(new T.SphereGeometry(.104,12,6,0,Math.PI*2,0,Math.PI/2).scale(1,.70,1),0,.53,0,red,latex);
+  round(0,.045,0,.104,.043,black);
+  round(0,.624,0,.036,.048,chrome);box(0,.658,0,.068,.035,.055,steel);
+  box(-.033,.698,0,.145,.019,.042,black,-.12);
+  box(-.046,.674,0,.124,.014,.031,black,.10);
+  add(new T.TorusGeometry(.015,.003,6,10),.047,.669,.026,chrome);
+  add(new T.CylinderGeometry(.022,.022,.012,12).rotateX(Math.PI/2),.033,.638,.035,white);
+  const hose=new T.CatmullRomCurve3([[.035,.651,.006],[.112,.618,.035],[.139,.505,.032],[.139,.334,.018],[.117,.263,.016]].map(v=>new T.Vector3(...v)));
+  add(new T.TubeGeometry(hose,16,.014,7,false),0,0,0,black);
+  finish(new T.CylinderGeometry(.018,.014,.072,9),.117,.232,.016,black,latex);
+  box(0,.37,.104,.13,.16,.008,white);
+  sign("FIRE",0,.402,.109,.116,.045,red,white);
+  box(0,.31,-.114,.16,.33,.022,steel);box(0,.47,-.103,.14,.026,.057,black);
+  break;}
+ case 75:case 76:{
+  // Reusable ribbed 55-gallon-style drum, one gently crushed variant.
+  const profile=[[0,0],[.257,0],[.278,.018],[.278,.045],[.265,.065],[.266,.25],[.288,.265],[.288,.292],[.266,.31],[.266,.58],[.288,.595],[.288,.622],[.266,.64],[.266,.80],[.28,.815],[.28,.85],[.252,.865],[0,.865]];
+  const geo=new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),16);
+  if(id===76){const pos=geo.attributes.position;for(let j=0;j<pos.count;j++){const x=pos.getX(j),y=pos.getY(j),z=pos.getZ(j),a=Math.atan2(z,x),dent=Math.exp(-((y-.67)**2)/.027)*Math.max(0,Math.cos(a+.6))**4;pos.setX(j,x*(1-.30*dent));pos.setZ(j,z*(1-.30*dent));pos.setY(j,y-.03*dent);}geo.computeVertexNormals();}
+  finish(geo,0,0,0,0xecc329,latex);
+  round(.13,.871,.05,.037,.016,steel);round(-.115,.87,-.065,.024,.016,steel);
+  // Actual HELL artwork printed on a curved label section.
+  const canvas=document.createElement("canvas");canvas.width=768;canvas.height=256;
+  const ctx=canvas.getContext("2d");ctx.fillStyle="#d51d25";
+  ctx.save();ctx.translate(38,-6);ctx.scale(1.23,1.05);
+  ctx.fill(new Path2D("M66 103 H94 V154 H143 V103 H171 V232 H143 V180 H94 V232 H66Z M190 103 H280 V128 H218 V153 H270 V178 H218 V207 H280 V232 H190Z "+trident+"V205 H355 V232Z M408 103 H436 V205 H498 V232 H408Z"));
+  ctx.translate(144,0);ctx.fill(new Path2D("M365 109 H378 V139 H365Z M382 123 L402 103 H487 V129 H412 V153 H467 L487 173 V212 L467 232 H382 V206 H457 V180 H402 L382 160Z"));ctx.restore();
+  const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;
+  const label=new T.Mesh(new T.CylinderGeometry(.268,.268,.203,14,1,true,-.94,1.88),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,alphaTest:.4}));
+  label.position.y=.445;group.add(label);break;}
  case 56:
   box(0,.66,0,1.44,1.32,.68,white);
   for(const s of [-1,1]){box(.344*s,.61,.35,.64,1,.038,blue);box(.344*s,.61,.38,.57,.91,.03,chrome);box(.1*s,.6,.41,.035,.22,.04,black)}
@@ -1033,8 +1075,10 @@ export function furnish(scene,world){
  put(4,5.02,-.58,desk);put(1,5.56,-.39,desk);
  put(63,6.07,-.52,desk).traverse(child=>{if(child.userData.rpm)moving.push(child)});
  put(6,6.62,-2.53,desk);put(8,5.91,-2.52,desk);
- put(7,6.72,-2.81,floor+2.06);
- put(10,5.88,-2.82,floor+2.22);
+ // Keep security monitor lower, clear of the centered neon.
+ put(7,6.90,-2.80,floor+1.66);
+ const mini=put(10,5.94,-2.80,floor+2.12);mini.scale.setScalar(.78);
+ document.documentElement.dataset.hellMiniNeonCentered="true";
  // Sexy-shop against the left glass next to the bathroom, facing into the room.
  const adultRack=stand(61,-1.64,-2.69,0);
  stand(11,2.75,-2.57).traverse(child=>{if(child.userData.rpm)moving.push(child)});
@@ -1146,15 +1190,36 @@ export function furnish(scene,world){
  put(43,lane,-2.49,0);put(44,lane+2.05,.57,2.38);
  put(45,13.61,-.92,0,-right,true);put(46,13.59,-4.61,0,-right,true);
  put(47,13.66,-2.39,1.44,-right);put(48,lane,-5.29,0);
- put(49,lane,.74,3.21);
+ const washRoof=parts.find(m=>m.name==="Tetto rimessa");
+ const washTop=new T.Box3().setFromObject(washRoof).max.y;
+ put(49,lane,.29,washTop+.055,0,false,true);
+ document.documentElement.dataset.hellCarWashSign="vector-neon";
  const rollers=put(50,lane,-2.5,0);
  rollers.traverse(child=>{if(child.userData.rpm)moving.push(child)});
  for(const z of [size.pumpZ,laneZ(-1),laneZ(1)]){
   put(51,-2.86,z,.115,0,true);
-  put(53,-1.74,z,.115,0,true);
+ 
  }
  function laneZ(s){return size.lane+2.6*s}
- put(56,-4.21,.38,0,-right,true);
+ // Mount on actual column faces, and on three walls.
+ for(const col of parts.filter(m=>m.userData.hellIslandColumn)){
+   const x=col.position.x,z=col.position.z;
+   put(53,x,z+.352,1.00,0);
+ }
+ put(53,3.03,-2.77,floor+.70,0);
+ put(53,13.63,-1.55,.70,-right);
+ put(53,6.95,-3.15,floor+.70,Math.PI);
+ document.documentElement.dataset.hellMountedExtinguishers="7";
+ // Front ice dispenser, against the facade left of the show board.
+ put(56,-.56,2.40,floor,0,true);
+ // Deliberate disorder outside the service routes.
+ put(75,-1.8,-7.65,world.ground(-1.8,-7.65),.14,true);
+ put(76,-.95,-7.88,world.ground(-.95,-7.88),-.30,true);
+ put(75,8.48,-7.55,world.ground(8.48,-7.55),.46,true);
+ const tipped=put(76,-1.68,-8.63,world.ground(-1.68,-8.63)+.289,0);
+ tipped.rotation.set(0,.35,Math.PI/2);tipped.updateMatrixWorld(true);
+ {const b=new T.Box3().setFromObject(tipped),center=b.getCenter(new T.Vector3()),extent=b.getSize(new T.Vector3());blocks.push({x:center.x,z:center.z,a:extent.x/2,b:extent.z/2,m:tipped});parts.push(tipped);}
+ document.documentElement.dataset.hellOilDrums="4";
  put(57,-1.74,-9.41,-.75,Math.PI,true);
  for(const x of [-2.05,7.04])put(59,x,2.17,floor+2.97);
  put(60,-8.6,6.48,-.004,0);

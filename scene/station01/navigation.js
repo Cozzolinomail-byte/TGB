@@ -16,7 +16,7 @@ export function planner(world) {
   }
   // Bordo dello sbancamento e fianchi della scala
   const { sign, ramp } = world.size;
-  const stairs = 2.5 * sign;
+  const stairs = 2.5 * sign, extra=(world.size.landingDepth??1.7)-1.7;
   const passages = [[stairs - 1.15, stairs + 1.15]];
   if (ramp != null) passages.push([ramp - 1.48, ramp + 1.48]);
   if (world.walk) {
@@ -24,7 +24,7 @@ export function planner(world) {
     for (const [a,b] of [[left-w,right],[right+gw,right+gw+w]]) {
       passages.push([a,b]);
       for (const x of [a,b]) boxes.push([x,-6-w/2,.05,w/2]);
-      for (const [l,r] of (b===right ? [[a,stairs-1.15],[stairs+1.15,b]] : [[a,b]]))
+      for (const [l,r] of (b===right ? [[a,stairs-1.15],[world.size.landingDepth?5.4:stairs+1.15,b]] : [[a,b]]))
         boxes.push([(l+r)/2,-6-w,(r-l)/2,.05]);
     }
     passages.shift(); // landing is included in the rear walkway
@@ -36,8 +36,9 @@ export function planner(world) {
   }
   boxes.push(
     [(60 + start) / 2, -6, (60 - start) / 2, 0.05],
-    [stairs - 1.2, -7.65-world.walk/2, 0.05, 1.66-world.walk/2],
-    [stairs + 1.2, -7.65-world.walk/2, 0.05, 1.66-world.walk/2],
+    [stairs - 1.2, -7.65-world.walk/2-extra, .05,1.66-world.walk/2],
+    [stairs + 1.2, -7.65-world.walk/2-extra, .05,1.66-world.walk/2],
+    ...(world.size.landingDepth?[[4.55,-8.55,.85,.05],[5.4,-7.875,.05,.675]]:[]),
   );
   return (from, to) => {
     const flat = (p) => new Vector3(p.x, 0, p.z);

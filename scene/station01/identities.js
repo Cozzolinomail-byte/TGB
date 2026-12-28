@@ -238,10 +238,11 @@ export function mirrorPanes(scene, world) {
     const innerMat=corner.material.clone();innerMat.side=T.BackSide;
     inside=new T.Mesh(corner.geometry,innerMat);inside.position.copy(corner.position);inside.scale.copy(corner.scale);inside.rotation.copy(corner.rotation);
     inside.name="Vetrata curva · interno trasparente";scene.add(inside);
-    corner.material=new T.MeshPhysicalMaterial({color:0x8b9298,metalness:.91,roughness:.11,envMap:cubeTarget.texture,envMapIntensity:1.15,side:T.FrontSide,clearcoat:.65});
+    corner.material=new T.MeshPhysicalMaterial({color:0xd9dde5,metalness:1,roughness:.035,envMap:cubeTarget.texture,envMapIntensity:1.9,side:T.FrontSide,clearcoat:.65});
     cube.position.copy(corner.position).add(new T.Vector3(-1.75,0,1.75));scene.add(cube);
     world.pumpReady.then(()=>{pumpReady=true}).catch(()=>{});
     document.documentElement.dataset.hellCornerReflection="environment";
+    document.documentElement.dataset.hellReflectiveFinish="silver";
   }
   for(const m of world.parts){
     if(m.userData.kind!=="glass"||m.name.toLowerCase().includes("scaldavivande")||m.userData.hellCorner)continue;
@@ -260,8 +261,8 @@ export function mirrorPanes(scene, world) {
       uv.push(0,0,1,0,1,1,0,1);indices.push(n,n+1,n+2,n,n+2,n+3);
     }
     const geo=new T.BufferGeometry();geo.setAttribute("position",new T.Float32BufferAttribute(positions,3));geo.setAttribute("uv",new T.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();
-    bath=new Reflector(geo,{textureWidth:512,textureHeight:384,multisample:0,color:0xc2c8ce,clipBias:.002});
-    mesh.updateMatrixWorld(true);bath.position.copy(mesh.localToWorld(new T.Vector3(0,1.46,-.202)));
+    bath=new Reflector(geo,{textureWidth:512,textureHeight:384,multisample:0,color:0xe3e5e8,clipBias:.001});
+    mesh.updateMatrixWorld(true);bath.position.copy(mesh.localToWorld(new T.Vector3(0,1.46,-.193)));
     bath.quaternion.copy(mesh.getWorldQuaternion(new T.Quaternion()));
     bath.name="Bagno · tre specchi con riflesso condiviso";throttle(bath,100);scene.add(bath);
     document.documentElement.dataset.hellBathMirrors="3-shared";

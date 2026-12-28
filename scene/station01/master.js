@@ -111,7 +111,7 @@ export function master(
     if (type === "door") {
       piece(length, 0, h - 2.45, 2.45, "trim");
       let m = piece(length, 0, 2.45, 0, "trim", 0.065);
-      if(layout==="hell"&&name==="Porta bagno"){
+      if(layout==="hell"&&(name==="Porta bagno"||name==="Porta magazzino")){
         m.material=new T.MeshStandardMaterial({color:hellRed,roughness:.36});
         m.scale.x-=.036;m.scale.y-=.036; // recessed leaf, no coincident jamb surfaces
       }
@@ -242,7 +242,13 @@ export function master(
     span("Magazzino", bathEnd, doorL, split);
     span("Porta magazzino", doorL, doorR, split, "door");
     span("Magazzino", doorR, 7.5, split);
-    if(layout==="hell")document.documentElement.dataset.hellStorageDoor=((doorL+doorR)/2).toFixed(2);
+    if(layout==="hell"){
+      const jamb=new T.MeshStandardMaterial({color:0x555057,metalness:.28,roughness:.38});
+      for(const x of [doorL,doorR])box("Stipite magazzino",x,split,.038,.232,2.45,0,"trim").material=jamb;
+      box("Traversa stipite magazzino",(doorL+doorR)/2,split,doorR-doorL+.038,.232,.038,2.45,"trim").material=jamb;
+      document.documentElement.dataset.hellStorageDoor=((doorL+doorR)/2).toFixed(2);
+      document.documentElement.dataset.hellMatchingDoors="true";
+    }
     const loadingL=layout==="hell"?2.2:1.7,loadingR=layout==="hell"?3.8:3.3;
     span("Magazzino", bathEnd, loadingL, -5.9);
     span("Scarico", loadingL, loadingR, -5.9, "door");
@@ -577,12 +583,17 @@ export function master(
         edge.rotation.x = road.rotation.x;
       }
     }
-    box("Pianerottolo", 2.5, -6.85, 2.4, 1.7, 0.75, -0.75, "floor");
+    const landing=size.landingDepth??1.7,extra=landing-1.7;
+    box("Pianerottolo", 2.5, -6-landing/2, 2.4, landing, .75, -.75, "floor");
+    if(layout==="hell"){
+      box("Pianerottolo ampliato",4.55,-7.275,1.7,2.55,.75,-.75,"floor");
+      document.documentElement.dataset.hellLanding="2.55";
+    }
     for (let i = 0; i < 4; i++)
       box(
         "Gradino " + (i + 1),
         2.5,
-        -7.9 - i * 0.4,
+        -7.9 - extra - i * 0.4,
         2.4,
         0.4,
         0.6 - i * 0.15,
@@ -600,8 +611,9 @@ export function master(
     if (ramp != null && Math.abs(x - ramp) < 1.8)
       return Math.max(-0.75, (z + 6) * 0.1);
     x *= mirror;
+    if(layout==="hell"&&x>=3.7&&x<=5.4&&z>=-8.55&&z<=-6)return 0;
     if (Math.abs(x - 2.5) > 1.2) return -0.75;
-    return -0.15 * Math.min(5, Math.max(0, 1 + Math.floor((-z - 7.7) / 0.4)));
+    return -0.15 * Math.min(5, Math.max(0, 1 + Math.floor((-z - 6 - (size.landingDepth??1.7)) / 0.4)));
   }
   function canopy() {
     const { canopyWidth = 13, frontOverhang = 3, rearOverhang = 4 } = size;

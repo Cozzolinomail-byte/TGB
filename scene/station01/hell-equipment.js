@@ -88,40 +88,65 @@ export function fitHell(scene,size,roofs,blocks,parts){
   for(let i=0;i<4;i++)box(outer+.24,1.4+i*.07,-2,.035,.025,.46,dark);
   const obstacles=[[tank,-6.23,.09,.24],[-.8,-6.13,.43,.13],
     [outer+.12,-2,.13,.36],[outer+.07,-3.45,.08,.21]];
+  const extra=(size.landingDepth??1.7)-1.7;
   for(const x of [1.4,3.6]){
-    tube([x,.94,-7.35],[x,.94,-7.7],.043,steel);
-    tube([x,.94,-7.7],[x,.19,-9.7],.043,steel);
+    tube([x,.94,-7.35-extra],[x,.94,-7.7-extra],.043,steel);
+    tube([x,.94,-7.7-extra],[x,.19,-9.7-extra],.043,steel);
     for(const [z,y,b] of [[-7.45,.94,0],[-8.5,.64,-.45],[-9.7,.19,-.75]])
-      tube([x,b,z],[x,y,z],.034,steel);
-    obstacles.push([x,-8.53,.045,1.22]);
+      tube([x,b,z-extra],[x,y,z-extra],.034,steel);
+    obstacles.push([x,-8.53-extra,.045,1.22]);
   }
+  // Outer landing edge rail, leaving the full stair opening accessible.
+  tube([3.7,.94,-8.55],[5.4,.94,-8.55],.043,steel);
+  tube([5.4,.94,-8.55],[5.4,.94,-7.2],.043,steel);
+  for(const [x,z] of [[3.7,-8.55],[5.4,-8.55],[5.4,-7.2]])tube([x,0,z],[x,.94,z],.034,steel);
+  obstacles.push([4.55,-8.55,.85,.045],[5.4,-7.875,.045,.675]);
   // Fixed iron service ladder on the rear wall, between the stairs and tank pipe.
   // Lower ground -0.75 m; rails rise 0.95 m beyond the existing roof.
-  const ladderX=4.72, ladderZ=-6.66, ladderBottom=-.75, ladderTop=top+.95;
+  const ladderX=4.72, ladderZ=-6.43, ladderBottom=0, ladderTop=top+.95;
   // Finish existing fittings separately so their existing camera bounds remain local.
   const ladderStart=batch.length;
   for(const s of [-1,1]){
     const x=ladderX+s*.29;
-    tube([x,ladderBottom,ladderZ],[x,ladderTop,ladderZ],.036,steel);
-    for(const y of [-.35,1.05,2.45,3.65]){
+    tube([x,ladderBottom,ladderZ],[x,ladderTop-.32,ladderZ],.036,steel);
+    let last=[x,ladderTop-.32,ladderZ];
+    for(let j=1;j<=10;j++){
+      const a=j*Math.PI/20,next=[x,ladderTop-.32+.32*Math.sin(a),ladderZ+.32*(1-Math.cos(a))];
+      tube(last,next,.036,steel);last=next;
+    }
+    tube(last,[x,top+.95,-5.70],.036,steel);
+    for(const y of [.42,1.35,2.25,3.12]){
       tube([x,y,ladderZ],[x,y,-6.02],.031,steel);
       box(x,y,-6.025,.15,.17,.055,dark);
     }
     box(x,ladderBottom+.035,ladderZ,.14,.07,.17,dark);
   }
   let rungCount=0;
-  for(let y=ladderBottom+.28;y<top+.08;y+=.28){
+  for(let y=ladderBottom+.24;y<top+.08;y+=.24){
     tube([ladderX-.29,y,ladderZ],[ladderX+.29,y,ladderZ],.024,zinc);rungCount++;
   }
+  // Light semi-circular safety cage, open towards the concrete wall.
+  for(const y of [2.05,2.65,3.25,3.85]){
+    let last=[ladderX-.37,y,ladderZ];
+    for(let j=1;j<=12;j++){
+      const a=Math.PI*j/12,next=[ladderX-.37*Math.cos(a),y,ladderZ-.58*Math.sin(a)];
+      tube(last,next,.018,zinc);last=next;
+    }
+  }
+  for(const a of [Math.PI/4,Math.PI/2,3*Math.PI/4]){
+    const x=ladderX-.37*Math.cos(a),z=ladderZ-.58*Math.sin(a);
+    tube([x,2.05,z],[x,3.85,z],.016,steel);
+  }
   const ladderBatch=batch.splice(ladderStart);
+  document.documentElement.dataset.hellLadderCage="4";
   document.documentElement.dataset.hellRoofLadder=String(rungCount);
   // Keep the swept footprint blocked while the brushes rotate.
   for(const s of [-1,1]) obstacles.push([ramp+s*1.52,-2.5,.4,.4]);
   const fittings=finish("Impianti, corrimano e rulli");
   batch=ladderBatch;
   const ladder=finish("Scala a pioli esterna · ferro");
-  ladder.userData.cameraBounds=[new T.Box3(new T.Vector3(ladderX-.36,ladderBottom,ladderZ-.05),new T.Vector3(ladderX+.36,ladderTop,-6))];
-  blocks.push({x:ladderX,z:ladderZ,a:.36,b:.07,m:ladder});
+  ladder.userData.cameraBounds=[new T.Box3(new T.Vector3(ladderX-.39,ladderBottom,ladderZ-.60),new T.Vector3(ladderX+.36,ladderTop,-6))];
+  blocks.push({x:ladderX,z:ladderZ,a:.36,b:.09,m:ladder});
   fittings.userData.cameraBounds=[];
   for(const [x,z,a,b] of obstacles){
     blocks.push({x,z,a,b,m:fittings});
