@@ -1056,7 +1056,7 @@ export function furnish(scene,world){
    parts.push(m);
   }
   // Batch static painted surfaces by zone. Keep individual collision boxes.
-  if(!ceiling && id!==15 && id!==50){
+  if(!ceiling && id!==15 && id!==50 && id!==75 && id!==76){ // drum parts stay local when tipped
    m.updateMatrixWorld(true);
    const area=approved[id][0];
    if(!batches.has(area))batches.set(area,[]);
