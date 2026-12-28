@@ -198,7 +198,7 @@ export function signatureRoof(box, id, name, x, z, w, d, y) {
     const inset=.105;
     const inside=s.getPoints(12).map(v=>new T.Vector2(v.x*(1-inset/a),v.y*(1-inset/b)));
     hole.setFromPoints(inside.reverse());hole.closePath();rimShape.holes.push(hole);
-    const rim=slab(name+" · bordo giallo rialzato",1,1,1,y+height-.5);
+    const rim=slab(name+" · bordo giallo rialzato",1,1,1,y+height-.5+.001);
     rim.geometry=new T.ExtrudeGeometry(rimShape,{depth:.085,bevelEnabled:false,curveSegments:8}).rotateX(-Math.PI/2);
     rim.userData.hellRaisedRim=true;
   } else return false;
@@ -289,7 +289,7 @@ export function mirrorPanes(scene, world) {
     }
     for(const {m,plane,side} of panes){
       plane.position.copy(m.position);
-      if(side)plane.position.x+=Math.sign(m.position.x)*.026;
+      if(side)plane.position.x+=Math.sign(m.position.x)*.029;
       else plane.position.z+=m.name==="Ingresso"?.031:.026;
       plane.visible=!camera.isOrthographicCamera&&(side?(camera.position.x-plane.position.x)*Math.sign(m.position.x):camera.position.z-plane.position.z)>.01;
     }

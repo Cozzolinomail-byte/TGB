@@ -159,7 +159,7 @@ export function dressHell(scene,world,T,initial=DEFAULT_HELL) {
     m.position.copy(pane.position);m.position.y=pane.position.y-pane.scale.y/2+height/2+.012;
     if(!corner){
       if(side){const sign=Math.sign(pane.position.x);m.position.x+=sign*.034;m.rotation.y=sign*Math.PI/2}
-      else m.position.z+=.034;
+      else m.position.z+=.039;
     }
     m.name="Vetrofania Hot Rod";scene.add(m);flames.push({m,pane,paint});
   }

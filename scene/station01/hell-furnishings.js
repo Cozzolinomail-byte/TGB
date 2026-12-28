@@ -1,5 +1,6 @@
 import {squirtDecal,squirtCan,coolerHeader,coolerSides,coolerTop,lettering} from "./squirt.js";
 import {cornerFloor} from "./hell-corner.js";
+import {desertProp} from "./desert-props.js";
 import {SVGLoader} from "three/addons/loaders/SVGLoader.js";
 import {trident} from "./hell-trident.js";
 import {register} from "./cash-register.js";
@@ -631,29 +632,7 @@ export function prop(id){
  case 81:{
   for(const x of [-.38,.38]){box(x,.65,0,.05,1.30,.05,steel);box(x,.028,0,.16,.055,.16,steel);}
   box(0,1.08,0,1.10,.43,.075,0x43464a);box(0,1.08,.044,1.02,.35,.013,0xe2d6be);break;}
- case 82:{
-  const greens=[0x697b4f,0x778857,0x8c9767,0x536846];
-  for(let j=0;j<17;j++){
-    const a=j*2.399963,reach=.24+(j%4)*.078,high=.33+(j%5)*.084,wide=.045+(j%3)*.012;
-    const r=new T.Vector3(Math.cos(a),0,Math.sin(a)),side=new T.Vector3(-r.z,0,r.x);
-    const base=new T.Vector3(0,.045,0),mid=r.clone().multiplyScalar(reach*.49).add(new T.Vector3(0,high*.72,0)),tip=r.clone().multiplyScalar(reach).add(new T.Vector3(0,high,0));
-    const ps=[base,mid.clone().addScaledVector(side,wide),mid.clone().add(new T.Vector3(0,.035,0)),mid.clone().addScaledVector(side,-wide),tip];
-    const geo=new T.BufferGeometry();geo.setAttribute("position",new T.Float32BufferAttribute(ps.flatMap(v=>v.toArray()),3));geo.setAttribute("uv",new T.Float32BufferAttribute([.5,0,0,.5,.5,.5,1,.5,.5,1],2));geo.setIndex([0,1,2,0,2,3,1,4,2,2,4,3]);geo.computeVertexNormals();
-    finish(geo,0,0,0,greens[j%4],ceramic);
-  }break;}
- case 83:{
-  const cactus=0x6d8050;
-  add(new T.CylinderGeometry(.085,.108,.97,7),0,.485,0,cactus);
-  add(new T.SphereGeometry(.085,7,4,0,Math.PI*2,0,Math.PI/2),0,.97,0,cactus);
-  for(const side of [-1,1]){
-    const y=side<0?.42:.58,high=side<0?.77:.95;
-    const branch=new T.CatmullRomCurve3([[0,y,0],[side*.21,y+.06,0],[side*.24,y+.16,0],[side*.24,high,0]].map(v=>new T.Vector3(...v)));
-    add(new T.TubeGeometry(branch,7,.055,6,false),0,0,0,cactus);
-    add(new T.SphereGeometry(.055,6,4,0,Math.PI*2,0,Math.PI/2),side*.24,high,0,cactus);
-  }break;}
- case 84:{
-  for(const [x,z,r,h,col] of [[0,0,.24,.14,0xa18b70],[.25,.12,.14,.08,0xb5a089],[-.21,.12,.10,.07,0x8f7c67]])add(new T.DodecahedronGeometry(r,0).scale(1,h/r,.83),x,h*.62,z,col);
-  break;}
+ case 82:case 83:case 84:case 102:case 103:case 104:case 105:case 106:case 107:case 108:group.add(desertProp(id));break;
  case 73:{
   // Shallow rectangular commercial ceiling luminaire.
   box(0,-.026,0,.60,.052,.27,0xd4d3cb);
@@ -1422,7 +1401,7 @@ export function furnish(scene,world){
  stand(88,5.36,-4.22,0);stand(90,6.73,-3.48,Math.PI);
  put(42,3.04,-3.21,floor+1.42,Math.PI);
  const lane=size.ramp;
- put(43,lane,-2.49,0);put(44,lane+2.05,.57,2.38);
+ put(43,lane,-2.49,.004);put(44,lane+2.05,.57,2.38);
  put(45,13.61,-.92,0,-right,true);put(46,13.59,-4.61,0,-right,true);
  put(47,13.66,-2.39,1.44,-right);
  for(const z of [-5.29,-3.18,-.93])put(48,lane,z,.006);
@@ -1430,7 +1409,7 @@ export function furnish(scene,world){
  wc.fillStyle="#6a6b69";wc.fillRect(0,0,128,128);wc.fillStyle="#b7bbb7";wc.fillRect(2,2,124,124);wc.fillStyle="#c4c6bf";wc.fillRect(3,3,122,4);
  const washTex=new T.CanvasTexture(washCanvas);washTex.colorSpace=T.SRGBColorSpace;washTex.wrapS=washTex.wrapT=T.RepeatWrapping;washTex.repeat.set(size.gw/.40,size.gd/.40);
  const washFloor=new T.Mesh(new T.PlaneGeometry(size.gw,size.gd).rotateX(-Math.PI/2),new T.MeshStandardMaterial({map:washTex,roughness:.7,metalness:.03}));
- washFloor.position.set(lane,.004,size.garageFront-size.gd/2);washFloor.receiveShadow=true;washFloor.name="Lavaggio · piastrelle 40 cm";scene.add(washFloor);
+ washFloor.position.set(lane,.002,size.garageFront-size.gd/2);washFloor.receiveShadow=true;washFloor.name="Lavaggio · piastrelle 40 cm";scene.add(washFloor);
  document.documentElement.dataset.hellWashTiles="3-drains";
  const washRoof=parts.find(m=>m.name==="Tetto rimessa");
  const washTop=new T.Box3().setFromObject(washRoof).max.y;
@@ -1493,12 +1472,15 @@ export function furnish(scene,world){
  for(const [index,[x,w]] of beds.entries()){
   const bed=new T.Mesh(new T.BoxGeometry(w,.15,bedD),borderMat);bed.position.set(x,.075,bedZ);bed.name="Aiuola desertica";scene.add(bed);parts.push(bed);bed.userData.kind="solid";blocks.push({x,z:bedZ,a:w/2,b:bedD/2,m:bed});
   const fill=new T.Mesh(new T.BoxGeometry(w-.23,.035,bedD-.23),soilMat);fill.position.set(x,.145,bedZ);scene.add(fill);
-  for(let j=0;j<5;j++){const px=x+(j-2)*(w-.70)/5,pz=bedZ+(j%2?.28:-.24),id=j%3===0?83:j%3===1?82:84;put(id,px,pz,.165,(j+index)*1.27);}
-  put(84,x+w*.29,bedZ-.40,.165,index*.9);
+  const palette=[[102,103,105,107,84],[106,82,102,83,84],[102,107,106,82,84],[103,102,105,106,84],[108,104,102,83,84]][index];
+  for(let j=0;j<5;j++){const px=x+(j-2)*(w-.75)/5,pz=bedZ+(j%2?.28:-.24);put(palette[j],px,pz,.165,(j+index)*1.27);}
+  for(let j=0;j<3;j++)put(84,x+(j-1)*w*.28,bedZ+.62*(j%2?-1:1),.166,index*.9+j);
+  put(107,x-w*.28,bedZ-.46,.165,index);
  }
- put(81,.72,bedZ+.26,.165,Math.PI);
+ put(81,.72,bedZ+.53,.165,Math.PI);
+ document.documentElement.dataset.hellTirePlanters="5";
  document.documentElement.dataset.hellGardenBeds=String(beds.length);
- put(93,-2.98,-1.95,floor,right,true);put(94,-2.98,-.97,floor,right,true);
+ put(93,-4.28,-1.95,world.ground(-4.28,-1.95),-right,true);put(94,-4.28,-.97,world.ground(-4.28,-.97),-right,true);
  for(const [id,x,z,a] of [[95,10.60,20.72,0],[96,-10.60,20.72,Math.PI],[97,-10.0,17.1,0],[98,-10.2,21.64,Math.PI],[99,-3.25,12.25,0],[100,8.0,3.8,0],[101,15.2,3.5,0],[109,10.35,19.65,0],[110,-10.5,15.7,0]])put(id,x,z,world.ground(x,z),a,true);
  document.documentElement.dataset.hellVerticalSigns='9';
  document.documentElement.dataset.hellStorageDress='stocked-vintage';
