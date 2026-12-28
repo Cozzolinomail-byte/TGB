@@ -763,8 +763,20 @@ export function prop(id){
  case 42:
   box(0,0,0,.31,.37,.16,steel);sign('09:00',0,.035,.082,.256,.1,mint);
   box(0,.215,0,.15,.087,.014,white);box(0,-.084,.095,.2,.031,.03,black);break;
- case 43:
-  for(const x of [-1.08,1.08])box(x,.031,0,.074,.062,5.25,yellow);break;
+ case 43:{
+  const profile=new T.Shape();
+  for(const [i,[x,y]] of [[-.105,.001],[-.105,.008],[-.039,.061],[-.030,.064],[.030,.064],[.039,.061],[.105,.008],[.105,.001]].entries())
+   profile[i?"lineTo":"moveTo"](x,y);
+  profile.closePath();
+  const length=5.25;
+  for(const x of [-1.08,1.08]){
+   const geo=new T.ExtrudeGeometry(profile,{depth:length,bevelEnabled:false,curveSegments:1});
+   geo.translate(0,0,-length/2);
+   const p=geo.attributes.position;
+   for(let j=0;j<p.count;j++)p.setZ(j,p.getZ(j)-Math.sign(p.getZ(j))*.115*Math.max(0,(p.getY(j)-.001)/.063));
+   geo.computeVertexNormals();add(geo,x,0,0,yellow);
+  }
+  group.userData.guideProfile="trapezoid";break;}
  case 44:
   box(0,0,0,.29,.62,.16,black);
   for(const s of [-1,1]){box(0,s*.135+.122,.12,.28,.024,.12,black);
@@ -901,9 +913,17 @@ export function prop(id){
   box(0,.72,0,1.89,1.16,1.04,0x335850);
   for(const s of [-1,1]){box(.48*s,1.34,0,.949,.1,1.1,black);for(const t of [-1,1])round(.75*s,.103,.38*t,.103,.07,black,Math.PI/2)}
   for(let i=-2;i<=2;i++)box(i*.35,.7,.536,.071,1.04,.046,0x41695c);break;
- case 59:
-  box(0,0,0,.09,.12,.36,steel);box(0,.1,.193,.18,.17,.36,white);
-  add(new T.CylinderGeometry(.058,.058,.068,10).rotateX(Math.PI/2),0,.1,.39,black);break;
+ case 59:{
+  box(0,0,.009,.112,.156,.018,steel);
+  box(0,-.025,.087,.052,.044,.148,steel);
+  round(0,.012,.16,.036,.078,steel);
+  const tilt=.23,pivot=new T.Vector3(0,.058,.175);
+  function head(g,x,y,z,c){g.translate(x,y,z);g.rotateX(tilt);add(g,pivot.x,pivot.y,pivot.z,c);}
+  head(new T.BoxGeometry(.155,.13,.245),0,0,.085,white);
+  head(new T.BoxGeometry(.177,.024,.275),0,.073,.092,white);
+  head(new T.CylinderGeometry(.052,.052,.025,12).rotateX(Math.PI/2),0,0,.218,black);
+  head(new T.CylinderGeometry(.028,.028,.008,12).rotateX(Math.PI/2),0,0,.234,0x354552);
+  break;}
  case 62:{
   // Vintage pull-knob cigarette machine, front towards local +Z.
   box(0,.08,0,.78,.16,.42,black);
@@ -1192,7 +1212,7 @@ export function furnish(scene,world){
  put(47,13.66,-2.39,1.44,-right);put(48,lane,-5.29,0);
  const washRoof=parts.find(m=>m.name==="Tetto rimessa");
  const washTop=new T.Box3().setFromObject(washRoof).max.y;
- put(49,lane,.29,washTop+.055,0,false,true);
+ put(49,lane,.29,washTop,0,false,true);
  document.documentElement.dataset.hellCarWashSign="vector-neon";
  const rollers=put(50,lane,-2.5,0);
  rollers.traverse(child=>{if(child.userData.rpm)moving.push(child)});
@@ -1221,7 +1241,28 @@ export function furnish(scene,world){
  {const b=new T.Box3().setFromObject(tipped),center=b.getCenter(new T.Vector3()),extent=b.getSize(new T.Vector3());blocks.push({x:center.x,z:center.z,a:extent.x/2,b:extent.z/2,m:tipped});parts.push(tipped);}
  document.documentElement.dataset.hellOilDrums="4";
  put(57,-1.74,-9.41,-.75,Math.PI,true);
- for(const x of [-2.05,7.04])put(59,x,2.17,floor+2.97);
+ // Mount every camera to an actual scene member, with the plate flush against its face.
+ const cameraMounts=[];
+ function mountCamera(host,angle,offset,y){
+  const outward=new T.Vector3(Math.sin(angle),0,Math.cos(angle));
+  const pos=host.position.clone().addScaledVector(outward,offset);
+  const camera=put(59,pos.x,pos.z,y,angle);
+  camera.userData.mount=host.name;cameraMounts.push(camera);
+ }
+ const cornerPost=parts.find(m=>m.name==="Vetrata curva · montante");
+ if(!cornerPost)throw Error("Missing camera mullion");
+ mountCamera(cornerPost,cornerPost.rotation.y,.065/2,new T.Box3().setFromObject(cornerPost).max.y-.33);
+ const frontPost=parts.filter(m=>m.name==="Stipite ingresso").sort((a,b)=>b.position.x-a.position.x)[0];
+ if(!frontPost)throw Error("Missing camera entrance post");
+ mountCamera(frontPost,0,frontPost.scale.z/2,new T.Box3().setFromObject(frontPost).max.y-.21);
+ for(const col of parts.filter(m=>m.userData.hellIslandColumn)){
+  const angle=Math.sign(col.position.x)*right;
+  mountCamera(col,angle,col.scale.x/2,new T.Box3().setFromObject(col).max.y-.32);
+ }
+ if(cameraMounts.length!==6)throw Error("Incomplete camera mounting");
+ document.documentElement.dataset.hellCamerasMounted=String(cameraMounts.length);
+ document.documentElement.dataset.hellGuideProfile=templates.get(43).userData.guideProfile;
+ document.documentElement.dataset.hellCarWashArtwork="reference-trace";
  put(60,-8.6,6.48,-.004,0);
  // Reuse the same red PUSH bin, facing the customer aisle and the wash approach.
  put(51,1.40,1.60,floor,Math.PI,true);
