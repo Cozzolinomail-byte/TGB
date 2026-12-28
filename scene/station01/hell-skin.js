@@ -36,9 +36,18 @@ export function dressHell(scene,world,T,initial=DEFAULT_HELL) {
   const w=world.size.canopyWidth, d=world.size.lane+world.size.rearOverhang-(world.size.pumpZ-world.size.frontOverhang);
   const h=world.size.canopyHeight;
   const frontGlass=world.parts.filter(m=>m.name.startsWith("Vetrata")&&m.userData.kind==="glass");
+  const brick=document.createElement("canvas");brick.width=512;brick.height=512;
+  const bc=brick.getContext("2d");bc.fillStyle="#555458";bc.fillRect(0,0,512,512);
+  for(let row=0;row<6;row++)for(let j=-1;j<3;j++){
+   const x=j*256+(row%2)*128,y=row*512/6;
+   bc.fillStyle=["#252428","#29282c","#2f2c30","#232226"][(row*7+j+8)%4];
+   bc.fillRect(x+3,y+3,250,512/6-6);
+   bc.fillStyle="#39373b";bc.fillRect(x+4,y+4,248,3);
+  }
+  const brickTex=texture(brick);brickTex.wrapS=brickTex.wrapT=T.RepeatWrapping;
   for(const m of world.parts){
     if(m.userData.preserveFinish)continue;
-    if(m.name==="Magazzino"&&Math.abs(m.position.z-world.size.split)<.03&&m.position.x>4.55&&m.scale.y>2)m.material=mat("#34343b");
+    if(m.name==="Magazzino"&&Math.abs(m.position.z-world.size.split)<.03&&m.position.x>4.55&&m.scale.y>2){const map=brickTex.clone();map.repeat.set(m.scale.x/.48,m.scale.y/.48);map.needsUpdate=true;m.material=new T.MeshStandardMaterial({map,roughness:.89});}
     else if(["Bancone","Retrobanco","Doghe banco"].includes(m.name)) m.material=lacquer;
     else if(["Piano banco","Zoccolo banco","Ribalta"].includes(m.name)) m.material=black;
     else if(m.name==="Profilo banco") m.material=brass;

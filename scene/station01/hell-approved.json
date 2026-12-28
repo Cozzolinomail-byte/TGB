@@ -13,7 +13,7 @@
  ],
  "7": [
   "Bancone e retrobanco",
-  "Monitor di sorveglianza"
+  "Monitor videosorveglianza · braccio articolato a parete"
  ],
  "8": [
   "Bancone e retrobanco",
@@ -97,7 +97,7 @@
  ],
  "36": [
   "Magazzino e personale",
-  "Scaffali industriali"
+  "Scaffale industriale carico di cartoni"
  ],
  "37": [
   "Magazzino e personale",
@@ -177,7 +177,7 @@
  ],
  "60": [
   "Piazzale ed esterni",
-  "Segnaletica dei parcheggi"
+  "Quattro stalli 2,7 × 5,4 m"
  ],
  "61": [
   "Nightclub",
@@ -189,7 +189,7 @@
  ],
  "63": [
   "Bancone e retrobanco",
-  "Squirt · slogan fisso, lattine rotanti"
+  "Squirt · slogan scatolato fisso, ghiaccio e lattine rotanti"
  ],
  "64": [
   "Piazzale ed esterni",
@@ -274,5 +274,81 @@
  "84": [
   "Piazzale ed esterni",
   "Rocce desertiche low-poly"
+ ],
+ "85": [
+  "Bancone e retrobanco",
+  "Ventilatore vintage da banco"
+ ],
+ "86": [
+  "Bancone e retrobanco",
+  "Mensole laterali con merce"
+ ],
+ "87": [
+  "Magazzino e personale",
+  "PC beige con CRT e tastiera"
+ ],
+ "88": [
+  "Magazzino e personale",
+  "Sedia girevole da ufficio"
+ ],
+ "89": [
+  "Magazzino e personale",
+  "Classificatori contabili"
+ ],
+ "90": [
+  "Magazzino e personale",
+  "Schedario metallico"
+ ],
+ "91": [
+  "Magazzino e personale",
+  "Vecchi cartonati pubblicitari"
+ ],
+ "92": [
+  "Magazzino e personale",
+  "Lettere scatolate di ricambio"
+ ],
+ "93": [
+  "Piazzale ed esterni",
+  "Sedia vintage rossa"
+ ],
+ "94": [
+  "Piazzale ed esterni",
+  "Sedia vintage gialla"
+ ],
+ "95": [
+  "Piazzale ed esterni",
+  "Cartello ENTER"
+ ],
+ "96": [
+  "Piazzale ed esterni",
+  "Cartello EXIT"
+ ],
+ "97": [
+  "Piazzale ed esterni",
+  "Cartello ONE WAY"
+ ],
+ "98": [
+  "Piazzale ed esterni",
+  "Cartello STOP"
+ ],
+ "99": [
+  "Piazzale ed esterni",
+  "Cartello DIESEL ONLY"
+ ],
+ "100": [
+  "Piazzale ed esterni",
+  "Cartello NO PARKING"
+ ],
+ "101": [
+  "Piazzale ed esterni",
+  "Cartello CAR WASH"
+ ],
+ "109": [
+  "Piazzale ed esterni",
+  "Cartello SPEED LIMIT 5 MPH"
+ ],
+ "110": [
+  "Piazzale ed esterni",
+  "Cartello TRUCK PARKING"
  ]
 }

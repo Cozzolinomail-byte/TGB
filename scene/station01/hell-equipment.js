@@ -49,7 +49,7 @@ export function fitHell(scene,size,roofs,blocks,parts){
   }
   finish("Intradosso dogato e sei plafoni",true);
 
-  const top=parts.find(m=>m.name==="Tetto negozio").position.y+.73;
+  const top=new T.Box3().setFromObject(parts.find(m=>m.name==="Tetto negozio")).max.y;
   for(const x of [-.7,1.35]){
     const z=-3.75;
     for(const dx of [-.6,.6]) box(x+dx,top+.08,z,.13,.16,1.33,dark);
@@ -118,7 +118,11 @@ export function fitHell(scene,size,roofs,blocks,parts){
       const a=j*Math.PI/20,next=[x,ladderTop-.32+.32*Math.sin(a),ladderZ+.32*(1-Math.cos(a))];
       tube(last,next,.036,steel);last=next;
     }
-    tube(last,[x,top+.95,-5.70],.036,steel);
+    const endZ=-5.32,bend=.24;
+    tube(last,[x,ladderTop,endZ-bend],.036,steel);last=[x,ladderTop,endZ-bend];
+    for(let j=1;j<=8;j++){const a=j*Math.PI/16,next=[x,ladderTop-bend*(1-Math.cos(a)),endZ-bend+bend*Math.sin(a)];tube(last,next,.036,steel);last=next;}
+    tube(last,[x,top+.035,endZ],.036,steel);
+    box(x,top+.018,endZ,.15,.036,.17,steel);
     for(const y of [.42,1.35,2.25,3.12]){
       tube([x,y,ladderZ],[x,y,-6.02],.031,steel);
       box(x,y,-6.025,.15,.17,.055,steel);
@@ -143,6 +147,7 @@ export function fitHell(scene,size,roofs,blocks,parts){
   }
   const ladderBatch=batch.splice(ladderStart);
   document.documentElement.dataset.hellLadderCage="4";
+  document.documentElement.dataset.hellLadderRoofFeet="2";
   document.documentElement.dataset.hellRoofLadder=String(rungCount);
   // Keep the swept footprint blocked while the brushes rotate.
   for(const s of [-1,1]) obstacles.push([ramp+s*1.52,-2.5,.4,.4]);

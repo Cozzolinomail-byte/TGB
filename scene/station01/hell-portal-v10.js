@@ -1,5 +1,6 @@
 import {hellRed} from "./hell-palette.js";
 import * as T from "three";
+import {meshPanel} from "./neon-mesh.js";
 import {hellWomanPaths} from "./hell-woman.js";
 export function portal10(scene,world,{variant='10',indoor=false}={}){
  const goalpost=variant==='2';
@@ -29,6 +30,7 @@ function tube(path,kind,r=.024){let pts=sample(path).map(([x,y])=>[(500-x)*.0034
  const entry=world?.size.entrance;
  const group=new T.Group();group.name=indoor?"HELL’S · Mini neon":goalpost?"HELL’S · Goalpost Sign v2":"HELL’S · Portal Sign v10";
  if(indoor){group.scale.setScalar(.29);group.position.y=-3.98*.29;}else{group.position.set(entry.x,0,entry.z);group.rotation.y=entry.yaw;}scene.add(group);
+ group.add(meshPanel([[-1.28,6.24],[-1.78,6.80],[-1.77,7.62],[-1.12,8.60],[-.32,9.24],[.70,9.24],[1.55,8.53],[1.70,7.50],[1.38,6.26]],.045,-.045));
  const batches=new Map();
  for(const f of mesh){
    const key=f.col+"|"+f.kind+"|"+f.shade;

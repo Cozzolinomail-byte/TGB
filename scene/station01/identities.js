@@ -193,6 +193,14 @@ export function signatureRoof(box, id, name, x, z, w, d, y) {
     }
     band(name+" · fascia rossa",y,trim,true);
     band(name,y+trim,height-trim);
+    const rimShape=s.clone();
+    const hole=new T.Path();
+    const inset=.105;
+    const inside=s.getPoints(12).map(v=>new T.Vector2(v.x*(1-inset/a),v.y*(1-inset/b)));
+    hole.setFromPoints(inside.reverse());hole.closePath();rimShape.holes.push(hole);
+    const rim=slab(name+" · bordo giallo rialzato",1,1,1,y+height-.5);
+    rim.geometry=new T.ExtrudeGeometry(rimShape,{depth:.085,bevelEnabled:false,curveSegments:8}).rotateX(-Math.PI/2);
+    rim.userData.hellRaisedRim=true;
   } else return false;
   return true;
 }
