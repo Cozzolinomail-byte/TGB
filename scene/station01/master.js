@@ -115,6 +115,27 @@ export function master(
         m.material=new T.MeshStandardMaterial({color:hellRed,roughness:.36});
         m.scale.x-=.036;m.scale.y-=.036; // recessed leaf, no coincident jamb surfaces
       }
+      if(layout==="hell"&&name==="Scarico"){
+        m.material=new T.MeshStandardMaterial({color:0x899397,metalness:.43,roughness:.55});
+        const fittings=new T.Group();fittings.scale.set(1/m.scale.x,1/m.scale.y,1/m.scale.z);m.add(fittings);
+        const steel=new T.MeshStandardMaterial({color:0x77838a,metalness:.56,roughness:.45});
+        const dark=new T.MeshStandardMaterial({color:0x343b40,roughness:.58});
+        const hardware=(w,h,d,x,y,z,mat=steel)=>{const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),mat);mesh.position.set(x,y,z);fittings.add(mesh);return mesh;};
+        function rib(a,b,s){const A=new T.Vector3(a[0],a[1],s*.043),B=new T.Vector3(b[0],b[1],s*.043),v=B.clone().sub(A);
+          const beam=hardware(.065,v.length(),.023,0,0,0);beam.position.copy(A).lerp(B,.5);beam.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());}
+        for(const s of [-1,1]){
+          rib([-length/2+.065,-1.12],[length/2-.065,1.12],s);
+          rib([-length/2+.065,1.12],[length/2-.065,-1.12],s);
+          for(const x of [-length/2+.04,length/2-.04])hardware(.055,2.38,.028,x,0,s*.043);
+          for(const y of [-1.19,1.19])hardware(length-.04,.055,.028,0,y,s*.043);
+        }
+        for(const x of [-length*.37,length*.37])hardware(.10,.09,.075,x,-.18,.081,dark);
+        hardware(length*.76,.065,.060,0,-.18,.132,steel);
+        hardware(.12,.25,.016,length*.34,-.16,-.043,steel);
+        hardware(.038,.038,.115,length*.34,-.105,-.095,dark);
+        hardware(.15,.038,.036,length*.34-.055,-.105,-.145,steel);
+        document.documentElement.dataset.hellRearDoor="ribbed-panic-bar";
+      }
       doors.push({ x, z, m, side, length });
       return;
     }
@@ -570,6 +591,23 @@ export function master(
         "floor",
       );
       road.rotation.x = -Math.atan(0.1);
+      if(layout==="hell"){
+        const cv=document.createElement("canvas");cv.width=cv.height=128;const ctx=cv.getContext("2d");
+        ctx.fillStyle="#818b90";ctx.fillRect(0,0,128,128);
+        for(let j=0;j<4;j++)for(let q=0;q<4;q++){
+          ctx.save();ctx.translate(q*32+16,j*32+16);ctx.rotate((j+q)%2?Math.PI/4:-Math.PI/4);
+          ctx.fillStyle="#57636a";ctx.fillRect(-3,-11,6,22);ctx.fillStyle="#b1babd";ctx.fillRect(-2,-11,3,20);ctx.restore();
+        }
+        const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(10,20);
+        road.material=new T.MeshStandardMaterial({map:tex,metalness:.42,roughness:.59});road.userData.preserveFinish=true;
+        const skirtMat=new T.MeshStandardMaterial({color:0x67737a,metalness:.44,roughness:.63});
+        const shape=new T.Shape();shape.moveTo(-13.5,-.75);shape.lineTo(-6,-.75);shape.lineTo(-6,0);shape.closePath();
+        for(const s of [-1,1]){
+          const geo=new T.ExtrudeGeometry(shape,{depth:.085,bevelEnabled:false});geo.rotateY(-Math.PI/2);
+          const panel=new T.Mesh(geo,skirtMat);panel.position.x=ramp+s*1.78+.04;panel.name="Fianco chiuso rampa";scene.add(panel);
+        }
+        document.documentElement.dataset.hellRamp="metal-closed";
+      }
       for (const s of [-1, 1]) {
         const edge = box(
           "Bordo rampa",
@@ -581,9 +619,10 @@ export function master(
           -0.385,
         );
         edge.rotation.x = road.rotation.x;
+        if(layout==="hell"){edge.material=new T.MeshStandardMaterial({color:0x768086,metalness:.4,roughness:.62});edge.userData.preserveFinish=true;}
       }
     }
-    const landing=size.landingDepth??1.7,extra=landing-1.7;
+    const landing=size.landingDepth??1.7,extra=landing-1.7,stairsX=size.stairsX??2.5;
     box("Pianerottolo", 2.5, -6-landing/2, 2.4, landing, .75, -.75, "floor");
     if(layout==="hell"){
       box("Pianerottolo ampliato",4.55,-7.275,1.7,2.55,.75,-.75,"floor");
@@ -592,7 +631,7 @@ export function master(
     for (let i = 0; i < 4; i++)
       box(
         "Gradino " + (i + 1),
-        2.5,
+        stairsX,
         -7.9 - extra - i * 0.4,
         2.4,
         0.4,
@@ -612,7 +651,8 @@ export function master(
       return Math.max(-0.75, (z + 6) * 0.1);
     x *= mirror;
     if(layout==="hell"&&x>=3.7&&x<=5.4&&z>=-8.55&&z<=-6)return 0;
-    if (Math.abs(x - 2.5) > 1.2) return -0.75;
+    if(layout==="hell"&&x>=1.3&&x<=5.4&&z>=-8.55&&z<=-6)return 0;
+    if (Math.abs(x - (size.stairsX??2.5)) > 1.2) return -0.75;
     return -0.15 * Math.min(5, Math.max(0, 1 + Math.floor((-z - 6 - (size.landingDepth??1.7)) / 0.4)));
   }
   function canopy() {

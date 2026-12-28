@@ -25,7 +25,7 @@ export function carWashSign(){
  geo.scale(scale,-scale,1);geo.translate(-620*scale,1040*scale,-.04);geo.computeVertexNormals();group.add(new T.Mesh(geo,red));
  const ns="http://www.w3.org/2000/svg",helper=document.createElementNS(ns,"svg");helper.style.cssText="position:absolute;width:0;height:0;pointer-events:none";document.body.appendChild(helper);
  for(const [key,paths] of Object.entries(carWashPaths)){
-  const material=new T.MeshStandardMaterial({color:key==="red"?0xff6a53:0xffe359,emissive:key==="red"?0xff291c:0xffce22,emissiveIntensity:2.5,roughness:.32});
+  const material=new T.MeshStandardMaterial({color:key==="red"?0xff6a53:0xffe359,emissive:key==="red"?0xff291c:0xffce22,emissiveIntensity:3.6,roughness:.32,toneMapped:false});
   const tubes=[];
   for(const d of paths){
    const path=document.createElementNS(ns,"path");path.setAttribute("d",d);helper.appendChild(path);
@@ -33,7 +33,7 @@ export function carWashSign(){
    for(let j=0;j<=count;j++){const v=path.getPointAtLength(j*length/count);pts.push(point(v.x,v.y,.055));}path.remove();
    const closed=d.trim().endsWith("Z");if(closed)pts.pop();
    const curve=new T.CatmullRomCurve3(pts,closed,"centripetal");
-   tubes.push(new T.TubeGeometry(curve,count,.016,8,closed));
+   tubes.push(new T.TubeGeometry(curve,count,.021,8,closed));
   }
   group.add(new T.Mesh(mergeGeometries(tubes),material));
  }

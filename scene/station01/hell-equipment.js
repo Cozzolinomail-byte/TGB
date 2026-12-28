@@ -68,7 +68,7 @@ export function fitHell(scene,size,roofs,blocks,parts){
 
   tube([tank,.24,-6.42],[tank,top+.45,-6.42],.06,steel);
   tube([tank,.24,-6.42],[tank,.24,-5.98],.06,steel);
-  for(const y of [.65,2.55])box(tank,y,-6.23,.16,.07,.5,dark);
+  for(const y of [.65,2.55])box(tank,y,-6.23,.16,.07,.5,steel);
   function cabinet(x,z){
     box(x,1.65,z,.85,1.07,.19,steel);
     box(x,1.65,z-.11,.76,.98,.04,zinc);
@@ -89,18 +89,22 @@ export function fitHell(scene,size,roofs,blocks,parts){
   const obstacles=[[tank,-6.23,.09,.24],[-.8,-6.13,.43,.13],
     [outer+.12,-2,.13,.36],[outer+.07,-3.45,.08,.21]];
   const extra=(size.landingDepth??1.7)-1.7;
-  for(const x of [1.4,3.6]){
+  const stairX=size.stairsX??2.5;
+  for(const x of [stairX-1.1,stairX+1.1]){
     tube([x,.94,-7.35-extra],[x,.94,-7.7-extra],.043,steel);
     tube([x,.94,-7.7-extra],[x,.19,-9.7-extra],.043,steel);
-    for(const [z,y,b] of [[-7.45,.94,0],[-8.5,.64,-.45],[-9.7,.19,-.75]])
-      tube([x,b,z-extra],[x,y,z-extra],.034,steel);
+    for(const [z,y,b] of [[-7.45,.94,0],[-8.5,.64,-.30],[-9.7,.19,-.75]]){
+      tube([x,b,z-extra],[x,y,z-extra],.034,steel);box(x,b+.016,z-extra,.125,.032,.125,steel);
+    }
     obstacles.push([x,-8.53-extra,.045,1.22]);
   }
   // Outer landing edge rail, leaving the full stair opening accessible.
-  tube([3.7,.94,-8.55],[5.4,.94,-8.55],.043,steel);
+  tube([4.2,.94,-8.55],[5.4,.94,-8.55],.043,steel);
+  tube([1.3,.94,-8.55],[1.8,.94,-8.55],.043,steel);
   tube([5.4,.94,-8.55],[5.4,.94,-7.2],.043,steel);
-  for(const [x,z] of [[3.7,-8.55],[5.4,-8.55],[5.4,-7.2]])tube([x,0,z],[x,.94,z],.034,steel);
-  obstacles.push([4.55,-8.55,.85,.045],[5.4,-7.875,.045,.675]);
+  for(const [x,z] of [[4.2,-8.55],[5.4,-8.55],[5.4,-7.2],[1.3,-8.55],[1.8,-8.55]]){tube([x,0,z],[x,.94,z],.034,steel);box(x,.016,z,.13,.032,.13,steel);}
+  obstacles.push([4.8,-8.55,.60,.045],[1.55,-8.55,.25,.045],[5.4,-7.875,.045,.675]);
+  document.documentElement.dataset.hellRailFlanges="true";
   // Fixed iron service ladder on the rear wall, between the stairs and tank pipe.
   // Lower ground -0.75 m; rails rise 0.95 m beyond the existing roof.
   const ladderX=4.72, ladderZ=-6.43, ladderBottom=0, ladderTop=top+.95;
@@ -117,9 +121,9 @@ export function fitHell(scene,size,roofs,blocks,parts){
     tube(last,[x,top+.95,-5.70],.036,steel);
     for(const y of [.42,1.35,2.25,3.12]){
       tube([x,y,ladderZ],[x,y,-6.02],.031,steel);
-      box(x,y,-6.025,.15,.17,.055,dark);
+      box(x,y,-6.025,.15,.17,.055,steel);
     }
-    box(x,ladderBottom+.035,ladderZ,.14,.07,.17,dark);
+    box(x,ladderBottom+.035,ladderZ,.14,.07,.17,steel);
   }
   let rungCount=0;
   for(let y=ladderBottom+.24;y<top+.08;y+=.24){

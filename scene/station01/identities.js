@@ -238,11 +238,11 @@ export function mirrorPanes(scene, world) {
     const innerMat=corner.material.clone();innerMat.side=T.BackSide;
     inside=new T.Mesh(corner.geometry,innerMat);inside.position.copy(corner.position);inside.scale.copy(corner.scale);inside.rotation.copy(corner.rotation);
     inside.name="Vetrata curva · interno trasparente";scene.add(inside);
-    corner.material=new T.MeshPhysicalMaterial({color:0xd9dde5,metalness:1,roughness:.035,envMap:cubeTarget.texture,envMapIntensity:1.9,side:T.FrontSide,clearcoat:.65});
+    corner.material=new T.MeshPhysicalMaterial({color:0x73737a,metalness:1,roughness:.045,envMap:cubeTarget.texture,envMapIntensity:1.16,side:T.FrontSide,clearcoat:.65});
     cube.position.copy(corner.position).add(new T.Vector3(-1.75,0,1.75));scene.add(cube);
     world.pumpReady.then(()=>{pumpReady=true}).catch(()=>{});
     document.documentElement.dataset.hellCornerReflection="environment";
-    document.documentElement.dataset.hellReflectiveFinish="silver";
+    document.documentElement.dataset.hellReflectiveFinish="matched-smoke";
   }
   for(const m of world.parts){
     if(m.userData.kind!=="glass"||m.name.toLowerCase().includes("scaldavivande")||m.userData.hellCorner)continue;

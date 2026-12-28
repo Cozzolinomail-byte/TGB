@@ -23,7 +23,7 @@ if(!indoor&&goalpost){
  for(const side of [-1,1])beam([side*1.04,3.98,0],[side*1.04,4.18,0],.065);
 }
 if(!indoor){beam([-half,4.14,0],[half,4.14,0],.035);beam([-half,5.08,0],[half,5.08,0],.033);for(const x of [-2.38,-1.34,0,1.34,2.38])beam([x,3.98,0],[x,5.08,0],.029);beam([0,5.08,0],[0,6.20,0],.025);}for(const side of (indoor?[1]:[-1,1]))glyphs.forEach((g,i)=>channel(g,side,i===5?.012:.025));
-function tube(path,kind,r=.018){let pts=sample(path).map(([x,y])=>[(500-x)*.00345,6.30+(1017-y)*.00285,0]),rings=pts.map((p,i)=>{let a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return Array.from({length:6},(_,j)=>{let t=j*Math.PI/3;return[p[0]-dy/l*r*Math.cos(t),p[1]+dx/l*r*Math.cos(t),p[2]+r*Math.sin(t)]})});for(let i=0;i<rings.length-1;i++)for(let j=0;j<6;j++){let k=(j+1)%6;face([rings[i][j],rings[i][k],rings[i+1][k],rings[i+1][j]],'#ffdb3c',kind,[.90,1,.85,.90,1,.85][j])}face(rings[0],'#ffdb3c',kind);face(rings.at(-1),'#ffdb3c',kind)}core.forEach(v=>tube(v,'body'));tube(hair,'hair');legs.forEach((v,i)=>tube(v,'leg'+i));if(!indoor)beam([0,6.27,-.065],[0,6.27,.065],.018);
+function tube(path,kind,r=.024){let pts=sample(path).map(([x,y])=>[(500-x)*.00345,6.30+(1017-y)*.00285,0]),rings=pts.map((p,i)=>{let a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return Array.from({length:6},(_,j)=>{let t=j*Math.PI/3;return[p[0]-dy/l*r*Math.cos(t),p[1]+dx/l*r*Math.cos(t),p[2]+r*Math.sin(t)]})});for(let i=0;i<rings.length-1;i++)for(let j=0;j<6;j++){let k=(j+1)%6;face([rings[i][j],rings[i][k],rings[i+1][k],rings[i+1][j]],'#ffdb3c',kind,[.90,1,.85,.90,1,.85][j])}face(rings[0],'#ffdb3c',kind);face(rings.at(-1),'#ffdb3c',kind)}core.forEach(v=>tube(v,'body'));tube(hair,'hair');legs.forEach((v,i)=>tube(v,'leg'+i));if(!indoor)beam([0,6.27,-.065],[0,6.27,.065],.018);
 
  svg.remove();
  const entry=world?.size.entrance;
@@ -46,7 +46,7 @@ function tube(path,kind,r=.018){let pts=sample(path).map(([x,y])=>[(500-x)*.0034
  for(const batch of batches.values()){
    if(!batch.points.length)continue;
    const geo=new T.BufferGeometry();geo.setAttribute("position",new T.Float32BufferAttribute(batch.points,3));geo.computeVertexNormals();
-   const mat=new T.MeshBasicMaterial({color:batch.col,side:T.DoubleSide});
+   const mat=new T.MeshBasicMaterial({color:batch.col,side:T.DoubleSide,toneMapped:false});
    if(batch.kind==="red") Object.assign(mat,{polygonOffset:true,polygonOffsetUnits:-3});
    const obj=new T.Mesh(geo,mat);obj.name=(goalpost?"Goalpost v2 · ":"Portale v10 · ")+(batch.kind||"struttura");group.add(obj);
    if(batch.kind) animated.push({mat,...batch});
@@ -66,7 +66,7 @@ function tube(path,kind,r=.018){let pts=sample(path).map(([x,y])=>[(500-x)*.0034
   group.visible=on;
   const phase=Math.floor(seconds/.85)%4;
   for(const {mat,kind,shade} of animated){
-   let c=kind==="red"?hellRed:kind==="hair"?(shade===1?"#ff8065":"#ff3828"):kind==="body"?(shade===1?"#fff3ac":"#ffdb3c"):((kind==="leg0"&&phase===1)||(kind==="leg1"&&phase===2))?(shade===1?"#fff3ac":"#ffdb3c"):"#655b46";
+   let c=kind==="red"?hellRed:kind==="hair"?(shade===1?"#ffb299":"#ff4935"):kind==="body"?(shade===1?"#fffbd7":"#ffe449"):((kind==="leg0"&&phase===1)||(kind==="leg1"&&phase===2))?(shade===1?"#fff3ac":"#ffdb3c"):"#655b46";
    mat.color.set(c);
   }
  };

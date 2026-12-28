@@ -46,7 +46,7 @@ for (const id of ["fossil", "hell", "gasino", "exx"]) {
     identity: id,
     sign: id === "exx" ? -1 : 1,
     gw: id === "hell" ? 6.5 : layouts["04"].gw,
-    ...(id==="hell"?{rearOverhang:4.55,canopyWidth:9.18,landingDepth:2.55}:{}),
+    ...(id==="hell"?{rearOverhang:4.55,canopyWidth:9.18,landingDepth:2.55,stairsX:3.0}:{}),
     ramp: id === "hell" ? 10.75 : id === "fossil" ? -4.6 : null,
 
   };
