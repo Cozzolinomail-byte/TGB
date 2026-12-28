@@ -597,7 +597,7 @@ export function prop(id){
     add(new T.TubeGeometry(line,3,.005,4,false),0,0,0,id===93?0xd2574c:0xeed465);
   }break;}
  case 95:case 96:case 97:case 98:case 99:case 100:case 101:case 109:case 110:{
-  const names={95:"ENTER",96:"EXIT",97:"ONE WAY",98:"STOP",99:"DIESEL ONLY",100:"NO PARKING",101:"CAR WASH →",109:"5 MPH",110:"TRUCK PARKING"};
+  const names={95:"ENTER",96:"EXIT",97:"ONE WAY ←",98:"STOP",99:"DIESEL ONLY",100:"NO PARKING",101:"CAR WASH →",109:"5 MPH",110:"TRUCK PARKING"};
   const stop=id===98,w=stop?.61:id===97?.66:id===109?.39:.70,h=stop?.61:id===109?.53:.30;
   box(0,.88,0,.055,1.76,.055,steel);
   box(0,.026,0,.15,.052,.15,steel);
@@ -1286,7 +1286,7 @@ export function furnish(scene,world){
  put(6,6.62,-2.53,desk);put(8,5.91,-2.52,desk);
  put(85,7.00,-.58,desk,-.20);put(86,7.16,-2.01,floor+1.35,-right);
  // Keep security monitor lower, clear of the centered neon.
- put(7,7.035,-1.64,floor+2.10,-right);
+ put(7,7.035,-.85,floor+2.10,-right);
  const mini=put(10,5.94,-2.80,floor+2.12);mini.scale.setScalar(.78);
  document.documentElement.dataset.hellMiniNeonCentered="true";
  // Sexy-shop against the left glass next to the bathroom, facing into the room.
@@ -1391,7 +1391,7 @@ export function furnish(scene,world){
  document.documentElement.dataset.hellCostumeFinishes="latex-sequins";
  document.documentElement.dataset.hellDressingProps="3";
  stand(36,4.65,-5.51);stand(37,6.18,-5.51);
- put(91,6.99,-4.43,floor,-right);put(92,6.95,-3.87,floor+.04,-right);
+ put(91,7.16,-4.24,floor,-right);put(92,6.96,-4.92,floor+.04,-right);
  stand(38,2.36,-4.70,right);
  // Front bathroom wall, clear of the doorless WC and the main walking aisle.
  stand(39,1.00,-5.54,0);
@@ -1481,7 +1481,7 @@ export function furnish(scene,world){
  document.documentElement.dataset.hellTirePlanters="5";
  document.documentElement.dataset.hellGardenBeds=String(beds.length);
  put(93,-4.28,-1.95,world.ground(-4.28,-1.95),-right,true);put(94,-4.28,-.97,world.ground(-4.28,-.97),-right,true);
- for(const [id,x,z,a] of [[95,10.60,20.72,0],[96,-10.60,20.72,Math.PI],[97,-10.0,17.1,0],[98,-10.2,21.64,Math.PI],[99,-3.25,12.25,0],[100,8.0,3.8,0],[101,15.2,3.5,0],[109,10.35,19.65,0],[110,-10.5,15.7,0]])put(id,x,z,world.ground(x,z),a,true);
+ for(const [id,x,z,a] of [[95,10.60,20.72,0],[96,-10.60,20.72,Math.PI],[97,-10.0,17.1,0],[98,-10.70,21.64,Math.PI],[99,-3.25,12.25,0],[100,8.0,3.8,0],[101,15.2,3.5,0],[109,10.35,19.65,0],[110,-10.5,15.7,0]])put(id,x,z,world.ground(x,z),a,true);
  document.documentElement.dataset.hellVerticalSigns='9';
  document.documentElement.dataset.hellStorageDress='stocked-vintage';
  // Reuse the same red PUSH bin, facing the customer aisle and the wash approach.

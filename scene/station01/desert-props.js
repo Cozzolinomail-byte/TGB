@@ -29,7 +29,7 @@ export function desertProp(id){
    else{const latitude=-.63+1.55*h;leaf(a,r*Math.sqrt(1-latitude*latitude),r*latitude,angle,r*.045,col[j%4]);}
   }
  }
- function trunk(a,b,r,top){stem(a,b,r,top,0x8f785b);const A=new T.Vector3(...a),B=new T.Vector3(...b);for(let j=0;j<7;j++){const v=A.clone().lerp(B,(j+.5)/7);const rr=r+(top-r)*(j+.5)/7;const band=new T.CylinderGeometry(rr*1.04,rr*1.04,.025,7);band.quaternion;add(band,0x9c876b,v.toArray());}}
+ function trunk(a,b,r,top){stem(a,b,r,top,0x8f785b);const A=new T.Vector3(...a),B=new T.Vector3(...b);for(let j=0;j<7;j++){const v=A.clone().lerp(B,(j+.5)/7);const rr=r+(top-r)*(j+.5)/7;const band=new T.CylinderGeometry(rr*1.04,rr*1.04,.025,7);add(band,0x9c876b,v.toArray());}}
  function ribbedCactus(a,points,r){
   const curve=new T.CatmullRomCurve3(points.map(v=>new T.Vector3(...v))),N=16,M=10,frames=curve.computeFrenetFrames(M,false),ps=[],idx=[],uv=[];
   for(let j=0;j<=M;j++){
