@@ -1368,7 +1368,7 @@ export function furnish(scene,world){
   for(let j=0;j<5;j++){const px=x+(j-2)*(w-.70)/5,pz=bedZ+(j%2?.28:-.24),id=j%3===0?83:j%3===1?82:84;put(id,px,pz,.165,(j+index)*1.27);}
   put(84,x+w*.29,bedZ-.40,.165,index*.9);
  }
- put(81,0,bedZ+.26,.165,Math.PI);
+ put(81,.72,bedZ+.26,.165,Math.PI);
  document.documentElement.dataset.hellGardenBeds=String(beds.length);
  // Reuse the same red PUSH bin, facing the customer aisle and the wash approach.
  put(51,1.40,1.60,floor,Math.PI,true);
