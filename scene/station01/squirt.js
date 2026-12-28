@@ -3,7 +3,7 @@ import {trident} from "./hell-trident.js";
 import * as T from "three";
 import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";
 
-function lettering(c,ink,cream){
+export function lettering(c,ink,cream){
  // Custom angular lettering, including the projecting tail of the Q.
  const word=new Path2D([
   "M58 0H15L0 16V52L34 79V96H1V121H43L58 106V67L24 42V25H58Z",

@@ -1,4 +1,5 @@
-import {squirtDecal,squirtCan,coolerHeader,coolerSides,coolerTop} from "./squirt.js";
+import {squirtDecal,squirtCan,coolerHeader,coolerSides,coolerTop,lettering} from "./squirt.js";
+import {cornerFloor} from "./hell-corner.js";
 import {SVGLoader} from "three/addons/loaders/SVGLoader.js";
 import {trident} from "./hell-trident.js";
 import {register} from "./cash-register.js";
@@ -296,19 +297,19 @@ export function prop(id){
   box(0,.032,.145,.20,.052,.045,red);
   sign("SQUIRT",0,.032,.169,.188,.041,white,red);
   const rotor=new T.Group();rotor.position.y=.074;rotor.userData.rpm=6;group.add(rotor);
-  rotor.add(new T.Mesh(new T.CylinderGeometry(.145,.145,.012,20),new T.MeshStandardMaterial({color:0xc2e8e9,metalness:.22,roughness:.32})));
-  for(const zero of [false,true]){const can=squirtCan(zero);can.position.set(zero?.048:-.048,.030,0);can.rotation.z=zero?-.28:.28;rotor.add(can);}
-  const pole=new T.Mesh(new T.CylinderGeometry(.005,.005,.23,8),new T.MeshStandardMaterial({color:chrome,metalness:.65,roughness:.3}));pole.position.set(0,.125,-.04);rotor.add(pole);
+  const iceBase=new T.Mesh(new T.CylinderGeometry(.145,.145,.012,16),new T.MeshStandardMaterial({color:0xc2e8e9,metalness:.22,roughness:.32}));iceBase.position.y=.074;group.add(iceBase);
+  for(const zero of [false,true]){const can=squirtCan(zero);can.position.set(zero?.081:-.081,.029,0);can.rotation.z=zero?-.28:.28;rotor.add(can);}
+  const pole=new T.Mesh(new T.CylinderGeometry(.005,.005,.23,8),new T.MeshStandardMaterial({color:chrome,metalness:.65,roughness:.3}));pole.position.set(0,.199,0);pole.scale.y=1.18;group.add(pole);
   const cv=document.createElement("canvas");cv.width=512;cv.height=256;
   const cx=cv.getContext("2d");cx.fillStyle="#ffdc25";cx.strokeStyle="#18151b";cx.lineWidth=12;
   const flash=new Path2D("M12 119L63 88L34 16L152 43L190 4L236 45L328 9L343 45L478 20L454 86L504 126L455 161L479 233L362 207L328 249L258 212L192 248L158 209L35 240L59 164Z");
-  cx.fill(flash);cx.stroke(flash);cx.textAlign="center";cx.fillStyle="#ac1527";cx.font="900 70px Arial";cx.fillText("TAKE A",256,105,390);cx.font="900 93px Arial";cx.fillText("SQUIRT!",256,193,420);
+  cx.fill(flash);cx.stroke(flash);cx.textAlign="center";cx.fillStyle="#ac1527";cx.font="900 70px Arial";cx.fillText("TAKE A",256,85,340);cx.save();cx.translate(88,99);cx.scale(.95,.90);lettering(cx,"#18151b","#fff0bf");cx.restore();cx.fillStyle="#ac1527";cx.font="900 96px Arial";cx.fillText("!",440,203);
   const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;
-  for(const s of [-1,1]){const banner=new T.Mesh(new T.PlaneGeometry(.245,.122),new T.MeshBasicMaterial({map:tex,alphaTest:.5}));banner.position.set(0,.247,-.04+s*.001);banner.rotation.y=s<0?Math.PI:0;rotor.add(banner);}
+  for(const s of [-1,1]){const banner=new T.Mesh(new T.PlaneGeometry(.245,.122),new T.MeshBasicMaterial({map:tex,alphaTest:.5}));banner.position.set(0,.321,s*.002);banner.rotation.y=s<0?Math.PI:0;group.add(banner);}
   const mat=new T.MeshPhysicalMaterial({color:0xc4e9f1,roughness:.23,clearcoat:1,flatShading:true});
   for(let i=0;i<13;i++){const a=i*2.39996,r=.078+(i%3)*.016;
    const ice=new T.Mesh(new T.IcosahedronGeometry(.025+(i%3)*.004,0),mat);
-   ice.position.set(r*Math.cos(a),.019+(i%3)*.005,r*Math.sin(a));ice.rotation.set(i*.41,i*.8,i*.21);rotor.add(ice);}
+   ice.position.set(r*Math.cos(a),.093+(i%3)*.005,r*Math.sin(a));ice.rotation.set(i*.41,i*.8,i*.21);group.add(ice);}
   break;}
  case 6:
   box(0,.065,0,.56,.13,.36,steel);
@@ -422,8 +423,8 @@ export function prop(id){
   stock(length,.34,[.34,.32,.29,.26,.23],true);
   break;}
  case 15:{
-  round(0,.035,0,.23,.07,black);round(0,.87,0,.036,1.68,chrome);
-  box(0,.97,0,.22,1.38,.22,steel);
+  round(0,.035,0,.265,.07,black);round(0,.87,0,.036,1.68,chrome);
+  box(0,.97,0,.31,1.38,.31,steel);
   // Parker's exact angular lens outline, adapted to the smaller retail scale.
   const parker=[[-.235,.155],[.257,.155],[.257,.088],[.209,-.118],[.158,-.163],[-.133,-.163],[-.194,-.118],[-.235,.064]];
   const shapes=[parker,Array.from({length:14},(_,j)=>[.235*Math.cos(j*Math.PI/7),.20*Math.sin(j*Math.PI/7)]),[[-.245,.15],[.245,.15],[.20,-.16],[-.20,-.16]],[[ -.24,.12],[.27,.20],[.19,-.11],[0,-.18],[-.18,-.08]]];
@@ -432,13 +433,13 @@ export function prop(id){
    const face=new T.Group();face.rotation.y=side*Math.PI/2;group.add(face);
    for(let j=0;j<7;j++){
     const y=.43+j*.175,col=frames[(j+side)%frames.length];
-    const g=new T.Group();g.position.set(0,y,.145);face.add(g);
+    const g=new T.Group();g.position.set(0,y,.204);face.add(g);
     const mat=new T.MeshStandardMaterial({color:col,roughness:.37}),lens=new T.MeshStandardMaterial({color:0x242a34,metalness:.18,roughness:.24});
     for(const s of [-1,1]){
      const shape=new T.Shape();shapes[side].forEach(([x,y],j)=>shape[j?"lineTo":"moveTo"](s*x*.25,y*.25));shape.closePath();
      const obj=new T.Mesh(new T.ExtrudeGeometry(shape,{depth:.012,bevelEnabled:false}),mat);obj.position.x=s*.067;g.add(obj);
      const glass=new T.Mesh(new T.ShapeGeometry(shape),lens);glass.position.set(s*.067,-.002,.013);glass.scale.set(.80,.76,1);g.add(glass);
-     const temple=new T.Mesh(new T.BoxGeometry(.009,.013,.082),mat);temple.position.set(s*.119,.029,-.035);g.add(temple);
+     const temple=new T.Mesh(new T.BoxGeometry(.009,.013,.044),mat);temple.position.set(s*.119,.029,-.018);g.add(temple);
     }
     const bridge=new T.Mesh(new T.BoxGeometry(.032,.009,.012),mat);bridge.position.y=.018;g.add(bridge);
    }
@@ -874,8 +875,7 @@ export function prop(id){
  case 53:{
   // Mounted extinguisher, domed shoulder, distinct valve, squeeze handle, hose and nozzle.
   textileLighting();
-  finish(new T.CylinderGeometry(.104,.104,.48,12),0,.29,0,red,latex);
-  finish(new T.SphereGeometry(.104,12,6,0,Math.PI*2,0,Math.PI/2).scale(1,.70,1),0,.53,0,red,latex);
+  const fireBody=new T.LatheGeometry([[0,.05],[.096,.05],[.104,.065],[.104,.50],[.098,.54],[.075,.575],[.034,.60],[0,.60]].map(v=>new T.Vector2(...v)),8).toNonIndexed();fireBody.computeVertexNormals();add(fireBody,0,0,0,red);
   round(0,.045,0,.104,.043,black);
   round(0,.624,0,.036,.048,chrome);box(0,.658,0,.068,.035,.055,steel);
   box(-.033,.698,0,.145,.019,.042,black,-.12);
@@ -883,8 +883,8 @@ export function prop(id){
   add(new T.TorusGeometry(.015,.003,6,10),.047,.669,.026,chrome);
   add(new T.CylinderGeometry(.022,.022,.012,12).rotateX(Math.PI/2),.033,.638,.035,white);
   const hose=new T.CatmullRomCurve3([[.035,.651,.006],[.112,.618,.035],[.139,.505,.032],[.139,.334,.018],[.117,.263,.016]].map(v=>new T.Vector3(...v)));
-  add(new T.TubeGeometry(hose,16,.014,7,false),0,0,0,black);
-  finish(new T.CylinderGeometry(.018,.014,.072,9),.117,.232,.016,black,latex);
+  add(new T.TubeGeometry(hose,8,.014,5,false),0,0,0,black);
+  add(new T.CylinderGeometry(.018,.014,.072,6),.117,.232,.016,black);
   box(0,.37,.104,.13,.16,.008,white);
   sign("FIRE",0,.402,.109,.116,.045,red,white);
   box(0,.31,-.114,.16,.33,.022,steel);box(0,.47,-.103,.14,.026,.057,black);
@@ -892,9 +892,9 @@ export function prop(id){
  case 75:case 76:{
   // Reusable ribbed 55-gallon-style drum, one gently crushed variant.
   const profile=[[0,0],[.257,0],[.278,.018],[.278,.045],[.265,.065],[.266,.25],[.288,.265],[.288,.292],[.266,.31],[.266,.58],[.288,.595],[.288,.622],[.266,.64],[.266,.80],[.28,.815],[.28,.85],[.252,.865],[0,.865]];
-  const geo=new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),16);
+  const geo=new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),10);
   if(id===76){const pos=geo.attributes.position;for(let j=0;j<pos.count;j++){const x=pos.getX(j),y=pos.getY(j),z=pos.getZ(j),a=Math.atan2(z,x),dent=Math.exp(-((y-.67)**2)/.027)*Math.max(0,Math.cos(a+.6))**4;pos.setX(j,x*(1-.30*dent));pos.setZ(j,z*(1-.30*dent));pos.setY(j,y-.03*dent);}geo.computeVertexNormals();}
-  finish(geo,0,0,0,0xecc329,latex);
+  const faceted=geo.toNonIndexed();faceted.computeVertexNormals();add(faceted,0,0,0,0xecc329);
   round(.13,.871,.05,.037,.016,steel);round(-.115,.87,-.065,.024,.016,steel);
   // Actual HELL artwork printed on a curved label section.
   const canvas=document.createElement("canvas");canvas.width=768;canvas.height=256;
@@ -903,12 +903,45 @@ export function prop(id){
   ctx.fill(new Path2D("M66 103 H94 V154 H143 V103 H171 V232 H143 V180 H94 V232 H66Z M190 103 H280 V128 H218 V153 H270 V178 H218 V207 H280 V232 H190Z "+trident+"V205 H355 V232Z M408 103 H436 V205 H498 V232 H408Z"));
   ctx.translate(144,0);ctx.fill(new Path2D("M365 109 H378 V139 H365Z M382 123 L402 103 H487 V129 H412 V153 H467 L487 173 V212 L467 232 H382 V206 H457 V180 H402 L382 160Z"));ctx.restore();
   const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;
-  const label=new T.Mesh(new T.CylinderGeometry(.268,.268,.203,14,1,true,-.94,1.88),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,alphaTest:.4}));
+  const label=new T.Mesh(new T.CylinderGeometry(.270,.270,.203,10,1,true,-.94,1.88),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,alphaTest:.4}));
   label.position.y=.445;group.add(label);break;}
- case 56:
-  box(0,.66,0,1.44,1.32,.68,white);
-  for(const s of [-1,1]){box(.344*s,.61,.35,.64,1,.038,blue);box(.344*s,.61,.38,.57,.91,.03,chrome);box(.1*s,.6,.41,.035,.22,.04,black)}
-  sign('ICE',0,1.21,.346,1.13,.205,blue,white);break;
+ case 56:{
+  const enamel=new T.MeshStandardMaterial({color:0xe9e6db,roughness:.58,flatShading:true});
+  const metal=new T.MeshStandardMaterial({color:0xbfc6c9,metalness:.48,roughness:.48,flatShading:true});
+  const dark=new T.MeshStandardMaterial({color:0x41464a,roughness:.68});
+  const bodyW=1.44,depth=.76,base=.67,top=1.32,front=.38,upper=.12;
+  const shape=new T.Shape();for(const [j,[z,y]] of [[-depth/2,.045],[front,.045],[front,base],[upper,top],[-depth/2,top]].entries())shape[j?"lineTo":"moveTo"](z,y);shape.closePath();
+  const geo=new T.ExtrudeGeometry(shape,{depth:bodyW,bevelEnabled:false,curveSegments:1});geo.translate(0,0,-bodyW/2);geo.rotateY(-Math.PI/2);
+  group.add(new T.Mesh(geo,enamel));box(0,.025,0,1.43,.05,.74,black);
+  const tilt=-Math.atan2(front-upper,top-base),slope=Math.hypot(front-upper,top-base);
+  for(const side of [-1,1]){
+   const door=new T.Group();door.position.set(side*.345,(base+top)/2,(front+upper)/2);door.rotation.x=tilt;group.add(door);
+   const part=(w,h,d,x,y,z,mat)=>{const a=new T.Mesh(new T.BoxGeometry(w,h,d),mat);a.position.set(x,y,z);door.add(a);};
+   part(.635,slope-.06,.022,0,0,.009,dark);part(.603,slope-.083,.025,0,0,.023,metal);
+   for(const y of [-.21,.21])part(.041,.085,.025,side*.302,y,.040,metal);
+   const x=-side*.212;
+   for(const y of [-.065,.065])part(.027,.031,.064,x,y,.062,dark);
+   part(.027,.153,.032,x,0,.092,dark);part(.045,.037,.023,-side*.285,-.13,.041,metal);
+  }
+  box(0,1.45,-.10,.59,.26,.48,0xdedbd2);
+  for(let j=0;j<7;j++)box(0,1.35+j*.031,.144,.49,.016,.009,steel);
+  for(const side of [-1,1])for(let j=0;j<7;j++)box(side*.298,1.35+j*.031,-.10,.009,.016,.39,steel);
+  const cv=document.createElement("canvas");cv.width=768;cv.height=256;const ctx=cv.getContext("2d");
+  ctx.textAlign="center";ctx.textBaseline="alphabetic";ctx.font="900 190px Arial";
+  for(const [x,ch] of [[145,"I"],[384,"C"],[623,"E"]]){
+    ctx.lineWidth=7;ctx.strokeStyle="#713028";ctx.strokeText(ch,x,210);ctx.fillStyle="#c52226";ctx.fillText(ch,x,210);
+    ctx.save();ctx.globalCompositeOperation="source-atop";ctx.fillStyle="#f8fcff";
+    ctx.beginPath();ctx.moveTo(x-91,38);for(let j=0;j<=12;j++)ctx.lineTo(x-91+j*15,65+Math.cos(j*2.7)*9);ctx.lineTo(x+89,25);ctx.closePath();ctx.fill();ctx.restore();
+  }
+  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;
+  function iceLabel(w,h,x,y,z,angle){const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.3,depthWrite:false}));m.position.set(x,y,z);m.rotation.y=angle;group.add(m);}
+  iceLabel(1.16,.41,0,.33,.382,0);
+  for(const side of [-1,1]){const v=document.createElement("canvas");v.width=256;v.height=768;const q=v.getContext("2d");for(let j=0;j<3;j++)q.drawImage(cv,j*256,0,256,256,0,j*256,256,256);
+   const tx=new T.CanvasTexture(v);tx.colorSpace=T.SRGBColorSpace;const a=new T.Mesh(new T.PlaneGeometry(.29,1.05),new T.MeshBasicMaterial({map:tx,transparent:true,alphaTest:.3,depthWrite:false}));a.position.set(side*.722,.665,-.11);a.rotation.y=side*Math.PI/2;group.add(a);}
+  box(0,1.475,.19,.59,.285,.06,0xe6e1d5);
+  sign("PACKAGED",0,1.55,.222,.54,.092,0x423e3e,0xe6e1d5);
+  iceLabel(.44,.143,0,1.405,.222,0);
+  break;}
  case 57:
   box(0,.72,0,1.89,1.16,1.04,0x335850);
   for(const s of [-1,1]){box(.48*s,1.34,0,.949,.1,1.1,black);for(const t of [-1,1])round(.75*s,.103,.38*t,.103,.07,black,Math.PI/2)}
@@ -1104,12 +1137,13 @@ export function furnish(scene,world){
  stand(11,2.75,-2.57).traverse(child=>{if(child.userData.rpm)moving.push(child)});
  const wallShelves=[stand(65,1.67,-2.67)];
  document.documentElement.dataset.hellRetailStock="grouped-sku";
- document.documentElement.dataset.hellCounterPromo="tilted-flash";
+ document.documentElement.dataset.hellCounterPromo="fixed-wordmark";
  document.documentElement.dataset.hellMiniNeon="animated";
  // Compact parallel gondolas: clear walking space around all four sides.
  const gondolas=[stand(14,2.26,-.15,right),stand(14,3.62,-.15,right)];
  stand(13,7.14,.73,-right);
- const carousel=stand(15,4.72,1.46);
+ const carousel=stand(15,4.76,1.46);
+ document.documentElement.dataset.hellEyewearClearance='wide-four-face';
  document.documentElement.dataset.hellGondolaDepth="0.44";
  document.documentElement.dataset.hellWallShelves=String(wallShelves.length);
  document.documentElement.dataset.hellRetailHeight="1.80";
