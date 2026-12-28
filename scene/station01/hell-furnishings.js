@@ -493,13 +493,56 @@ export function prop(id){
  case 27:{
   box(0,0,0,1.18,.065,.09,black);
   const lampMat=new T.MeshStandardMaterial({color:0x252329,roughness:.36,metalness:.35});
-  const lensMat=new T.MeshBasicMaterial({color:0xffe6c6});
+  const lensColors=[0xf34582,0x69d1ff,0xffd64b];
   for(let j=-1;j<=1;j++){
    const arm=new T.Group();arm.position.set(j*.42,-.14,0);
    arm.quaternion.setFromUnitVectors(new T.Vector3(0,-1,0),new T.Vector3(-j*.42,-1.7,.95).normalize());
    const body=new T.Mesh(new T.CylinderGeometry(.071,.094,.18,12),lampMat);arm.add(body);
-   const lens=new T.Mesh(new T.CylinderGeometry(.077,.077,.014,12),lensMat);lens.position.y=-.095;arm.add(lens);group.add(arm);
+   const lens=new T.Mesh(new T.CylinderGeometry(.077,.077,.014,12),new T.MeshBasicMaterial({color:lensColors[j+1],toneMapped:false}));lens.position.y=-.095;arm.add(lens);group.add(arm);
   }
+  break;}
+ case 77:{
+  box(0,-.055,0,1.8,.11,.21,black);
+  const lit=new T.MeshStandardMaterial({color:0xfff0d7,emissive:0xfff1d0,emissiveIntensity:2.6,toneMapped:false});
+  for(const z of [-.058,.058]){const tube=new T.Mesh(new T.CylinderGeometry(.018,.018,1.68,8).rotateZ(Math.PI/2),lit);tube.position.set(0,-.121,z);group.add(tube);}
+  for(const x of [-.72,.72]){box(x,.19,0,.022,.38,.022,steel);box(x,.386,0,.12,.028,.12,steel);}
+  break;}
+ case 78:{
+  box(0,-.018,0,.47,.036,.32,0xcac9c2);box(0,-.04,0,.395,.009,.25,black);
+  for(let j=-4;j<=4;j++)box(j*.039,-.05,0,.023,.02,.245,0xb7b9b8);break;}
+ case 79:{
+  round(0,-.025,0,.077,.05,white);round(0,-.056,0,.059,.02,0xc3c6c1);
+  for(let j=0;j<8;j++){const a=j*Math.PI/4;box(.049*Math.cos(a),-.063,.049*Math.sin(a),.015,.007,.015,black);}
+  round(0,-.069,0,.008,.004,red);break;}
+ case 80:{
+  round(0,-.013,0,.042,.026,chrome);round(0,-.048,0,.012,.06,steel);
+  for(const x of [-.016,.016])box(x,-.077,0,.007,.05,.008,steel);
+  round(0,-.10,0,.023,.009,chrome);round(0,-.079,0,.004,.046,red);break;}
+ case 81:{
+  for(const x of [-.38,.38]){box(x,.65,0,.05,1.30,.05,steel);box(x,.028,0,.16,.055,.16,steel);}
+  box(0,1.08,0,1.10,.43,.075,0x43464a);box(0,1.08,.044,1.02,.35,.013,0xe2d6be);break;}
+ case 82:{
+  const greens=[0x697b4f,0x778857,0x8c9767,0x536846];
+  for(let j=0;j<17;j++){
+    const a=j*2.399963,reach=.24+(j%4)*.078,high=.33+(j%5)*.084,wide=.045+(j%3)*.012;
+    const r=new T.Vector3(Math.cos(a),0,Math.sin(a)),side=new T.Vector3(-r.z,0,r.x);
+    const base=new T.Vector3(0,.045,0),mid=r.clone().multiplyScalar(reach*.49).add(new T.Vector3(0,high*.72,0)),tip=r.clone().multiplyScalar(reach).add(new T.Vector3(0,high,0));
+    const ps=[base,mid.clone().addScaledVector(side,wide),mid.clone().add(new T.Vector3(0,.035,0)),mid.clone().addScaledVector(side,-wide),tip];
+    const geo=new T.BufferGeometry();geo.setAttribute("position",new T.Float32BufferAttribute(ps.flatMap(v=>v.toArray()),3));geo.setAttribute("uv",new T.Float32BufferAttribute([.5,0,0,.5,.5,.5,1,.5,.5,1],2));geo.setIndex([0,1,2,0,2,3,1,4,2,2,4,3]);geo.computeVertexNormals();
+    finish(geo,0,0,0,greens[j%4],ceramic);
+  }break;}
+ case 83:{
+  const cactus=0x6d8050;
+  add(new T.CylinderGeometry(.085,.108,.97,7),0,.485,0,cactus);
+  add(new T.SphereGeometry(.085,7,4,0,Math.PI*2,0,Math.PI/2),0,.97,0,cactus);
+  for(const side of [-1,1]){
+    const y=side<0?.42:.58,high=side<0?.77:.95;
+    const branch=new T.CatmullRomCurve3([[0,y,0],[side*.21,y+.06,0],[side*.24,y+.16,0],[side*.24,high,0]].map(v=>new T.Vector3(...v)));
+    add(new T.TubeGeometry(branch,7,.055,6,false),0,0,0,cactus);
+    add(new T.SphereGeometry(.055,6,4,0,Math.PI*2,0,Math.PI/2),side*.24,high,0,cactus);
+  }break;}
+ case 84:{
+  for(const [x,z,r,h,col] of [[0,0,.24,.14,0xa18b70],[.25,.12,.14,.08,0xb5a089],[-.21,.12,.10,.07,0x8f7c67]])add(new T.DodecahedronGeometry(r,0).scale(1,h/r,.83),x,h*.62,z,col);
   break;}
  case 73:{
   // Shallow rectangular commercial ceiling luminaire.
@@ -1124,6 +1167,17 @@ export function furnish(scene,world){
  put(64,size.entry+1.62,size.front+.53,floor,0,true);
  put(74,size.entry-1.77,size.front+.53,floor,0,true);
  document.documentElement.dataset.hellSandwichBoards="2";
+ const panelCanvas=document.createElement("canvas");panelCanvas.width=panelCanvas.height=128;
+ const pc=panelCanvas.getContext("2d");pc.fillStyle="#672028";pc.fillRect(0,0,128,128);pc.fillStyle="#ad222e";pc.fillRect(2,2,124,124);pc.fillStyle="#b72934";pc.fillRect(3,3,122,3);
+ const panelTex=new T.CanvasTexture(panelCanvas);panelTex.colorSpace=T.SRGBColorSpace;panelTex.wrapS=panelTex.wrapT=T.RepeatWrapping;panelTex.repeat.set(size.width/.60,size.depth/.60);
+ const ceiling=new T.Mesh(cornerFloor(size.width,size.depth,.022),new T.MeshStandardMaterial({map:panelTex,roughness:.76,side:T.DoubleSide}));
+ ceiling.name="Controsoffitto rosso · pannelli 60 cm";ceiling.position.set(size.left+size.width/2,floor+3.378,size.front-size.depth/2);scene.add(ceiling);roofs.push(ceiling);
+ put(77,5.94,-.66,floor+2.99,0,false,true);
+ const counterLight=new T.PointLight(0xffeed6,5.3,4,2);counterLight.position.set(5.94,floor+2.76,-.66);scene.add(counterLight);
+ for(const [x,z] of [[1.1,-.60],[4.4,-2.1],[-.25,-4.55],[5.3,-4.65]])put(78,x,z,floor+3.378,0,false,true);
+ for(const [x,z] of [[.9,.45],[4.4,.15],[.3,-4.2]])put(79,x,z,floor+3.378,0,false,true);
+ for(const [x,z] of [[-.35,-.65],[1.8,.15],[3.6,-.65],[6.3,-1.7],[.15,-4.85],[4.5,-4.85]])put(80,x,z,floor+3.378,0,false,true);
+ document.documentElement.dataset.hellCeilingPanels="red-grid";
  const desk=floor+1.03;
  put(4,5.02,-.58,desk);put(1,5.56,-.39,desk);
  put(63,6.07,-.52,desk).traverse(child=>{if(child.userData.rpm)moving.push(child)});
@@ -1185,8 +1239,8 @@ export function furnish(scene,world){
  put(27,clubX,clubZ+.88,floor+3.36,Math.PI,false,true);
  for(const [x,z] of [[1.50,.78],[3.58,.78],[1.68,-1.75],[3.7,-1.75],[5.87,-.25],[5.87,-2.25],[4.2,-4.55]])put(73,x,z,floor+3.36,0,false,true);
  const target=new T.Object3D();target.position.set(clubX,floor+1.20,clubZ);scene.add(target);
- for(const [x,z,col] of [[clubX-.42,clubZ-.95,0xffddb5],[clubX+.42,clubZ+.88,0xffb6c4]]){
-  const spot=new T.SpotLight(col,8.5,5,.36,.55,2);spot.position.set(x,floor+3.15,z);spot.target=target;scene.add(spot);
+ for(const [x,z,col] of [[clubX-.42,clubZ-.95,0xff397c],[clubX+.42,clubZ+.88,0x4abaff],[clubX,clubZ-.95,0xffc635]]){
+  const spot=new T.SpotLight(col,12,5,.36,.55,2);spot.position.set(x,floor+3.15,z);spot.target=target;scene.add(spot);
  }
  document.documentElement.dataset.hellCeilingLights="7";
  document.documentElement.dataset.hellPoleSpots="6";
@@ -1243,7 +1297,14 @@ export function furnish(scene,world){
  const lane=size.ramp;
  put(43,lane,-2.49,0);put(44,lane+2.05,.57,2.38);
  put(45,13.61,-.92,0,-right,true);put(46,13.59,-4.61,0,-right,true);
- put(47,13.66,-2.39,1.44,-right);put(48,lane,-5.29,0);
+ put(47,13.66,-2.39,1.44,-right);
+ for(const z of [-5.29,-3.18,-.93])put(48,lane,z,.006);
+ const washCanvas=document.createElement("canvas");washCanvas.width=washCanvas.height=128;const wc=washCanvas.getContext("2d");
+ wc.fillStyle="#6a6b69";wc.fillRect(0,0,128,128);wc.fillStyle="#b7bbb7";wc.fillRect(2,2,124,124);wc.fillStyle="#c4c6bf";wc.fillRect(3,3,122,4);
+ const washTex=new T.CanvasTexture(washCanvas);washTex.colorSpace=T.SRGBColorSpace;washTex.wrapS=washTex.wrapT=T.RepeatWrapping;washTex.repeat.set(size.gw/.40,size.gd/.40);
+ const washFloor=new T.Mesh(new T.PlaneGeometry(size.gw,size.gd).rotateX(-Math.PI/2),new T.MeshStandardMaterial({map:washTex,roughness:.7,metalness:.03}));
+ washFloor.position.set(lane,.004,size.garageFront-size.gd/2);washFloor.receiveShadow=true;washFloor.name="Lavaggio · piastrelle 40 cm";scene.add(washFloor);
+ document.documentElement.dataset.hellWashTiles="3-drains";
  const washRoof=parts.find(m=>m.name==="Tetto rimessa");
  const washTop=new T.Box3().setFromObject(washRoof).max.y;
  put(49,lane,.29,washTop,0,false,true);
@@ -1267,10 +1328,10 @@ export function furnish(scene,world){
  // Front ice dispenser, against the facade left of the show board.
  put(56,-.56,2.40,floor,0,true);
  // Deliberate disorder outside the service routes.
- put(75,-1.8,-7.65,world.ground(-1.8,-7.65),.14,true);
- put(76,-.95,-7.88,world.ground(-.95,-7.88),-.30,true);
- put(75,8.48,-7.55,world.ground(8.48,-7.55),.46,true);
- const tipped=put(76,-1.68,-8.63,world.ground(-1.68,-8.63)+.289,0);
+ put(75,-2.54,-8.22,world.ground(-2.54,-8.22),.14,true);
+ put(76,-1.82,-8.06,world.ground(-1.82,-8.06),-.30,true);
+ put(75,-1.06,-8.11,world.ground(-1.06,-8.11),.46,true);
+ const tipped=put(76,-2.46,-7.52,world.ground(-2.46,-7.52)+.289,0);
  tipped.rotation.set(0,.35,Math.PI/2);tipped.updateMatrixWorld(true);
  {const b=new T.Box3().setFromObject(tipped),center=b.getCenter(new T.Vector3()),extent=b.getSize(new T.Vector3());blocks.push({x:center.x,z:center.z,a:extent.x/2,b:extent.z/2,m:tipped});parts.push(tipped);}
  document.documentElement.dataset.hellOilDrums="4";
@@ -1298,6 +1359,17 @@ export function furnish(scene,world){
  document.documentElement.dataset.hellGuideProfile=templates.get(43).userData.guideProfile;
  document.documentElement.dataset.hellCarWashArtwork="reference-trace";
  put(60,-8.6,6.48,-.004,0);
+ const borderMat=new T.MeshStandardMaterial({color:0xd9cbb4,roughness:.95}),soilMat=new T.MeshStandardMaterial({color:0xb79a73,roughness:1});
+ const near=size.traffic.roadZ-size.traffic.roadWidth/2,bedZ=(20.1+near)/2,bedD=near-20.1-.44;
+ const beds=[[-21,5.4],[-7.1,6.5],[0,6.5],[7.1,6.5],[21,5.4]];
+ for(const [index,[x,w]] of beds.entries()){
+  const bed=new T.Mesh(new T.BoxGeometry(w,.15,bedD),borderMat);bed.position.set(x,.075,bedZ);bed.name="Aiuola desertica";scene.add(bed);parts.push(bed);bed.userData.kind="solid";blocks.push({x,z:bedZ,a:w/2,b:bedD/2,m:bed});
+  const fill=new T.Mesh(new T.BoxGeometry(w-.23,.035,bedD-.23),soilMat);fill.position.set(x,.145,bedZ);scene.add(fill);
+  for(let j=0;j<5;j++){const px=x+(j-2)*(w-.70)/5,pz=bedZ+(j%2?.28:-.24),id=j%3===0?83:j%3===1?82:84;put(id,px,pz,.165,(j+index)*1.27);}
+  put(84,x+w*.29,bedZ-.40,.165,index*.9);
+ }
+ put(81,0,bedZ+.26,.165,Math.PI);
+ document.documentElement.dataset.hellGardenBeds=String(beds.length);
  // Reuse the same red PUSH bin, facing the customer aisle and the wash approach.
  put(51,1.40,1.60,floor,Math.PI,true);
  put(51,14.55,.45,world.ground(14.55,.45),0,true);
