@@ -56,7 +56,7 @@ function graphic(spec){
   else{label(spec.head,186,95,white);if(spec.lines.length)label(spec.lines[0],355,83,white);}
  }else if(spec.type==="exit"||spec.type==="red"||spec.type==="guide"){
   label(spec.head,spec.lines.length?160:256,spec.lines.length?94:170,white);if(spec.lines.length)label(spec.lines[0],365,124,white);
- }else if(spec.type==="diamond"){g.save();g.translate(384,256);g.rotate(-Math.PI/4);g.translate(-384,-256);label("SLOW",204,105);label("PEDESTRIANS",298,52);g.restore();}
+ }else if(spec.type==="diamond"){g.save();g.translate(384,256);g.rotate(Math.PI/4);g.translate(-384,-256);label("SLOW",204,105);label("PEDESTRIANS",298,52);g.restore();}
  else{
   const header=spec.type==="danger"?red:spec.type==="notice"?blue:spec.type==="white"?"#f5f2e9":ink;
   g.fillStyle=header;g.fillRect(22,22,724,116);label(spec.head,83,87,spec.type==="white"?red:spec.type==="caution"?yellow:white);
