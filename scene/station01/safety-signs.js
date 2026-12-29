@@ -23,7 +23,7 @@ function graphic(spec){
  if(spec.type==="restriction"){
   g.fillStyle="#b9242b";g.beginPath();g.arc(256,256,224,0,Math.PI*2);g.fill();g.fillStyle="#f2f0e7";g.fillRect(59,221,394,69);label("DO NOT",156,68,"#f2f0e7");label("ENTER",355,72,"#f2f0e7");
  }else if(spec.type==="exit"){label("EXIT",256,215,"#fff4e8");}
- else if(spec.type==="diamond"){label("SLOW",192,91,"#242323");label("PEDESTRIANS",298,57,"#242323");}
+ else if(spec.type==="diamond"){g.save();g.translate(256,256);g.rotate(-Math.PI/4);g.translate(-256,-256);label("SLOW",215,86,"#242323");label("PEDESTRIANS",305,48,"#242323");g.restore();}
  else{
   const header=spec.type==="danger"?"#ad222c":spec.type==="notice"?"#22577a":"#252525";g.fillStyle=header;g.fillRect(18,18,476,126);
   label(spec.head,84,86,yellow?"#f6d344":"#f5f2e9");
