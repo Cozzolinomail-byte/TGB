@@ -1522,15 +1522,22 @@ export function furnish(scene,world){
   const bed=new T.Mesh(new T.BoxGeometry(w,.15,bedD),borderMat);bed.position.set(x,.075,bedZ);bed.name="Aiuola desertica";scene.add(bed);parts.push(bed);bed.userData.kind="solid";blocks.push({x,z:bedZ,a:w/2,b:bedD/2,m:bed});
   const fill=new T.Mesh(new T.BoxGeometry(w-.23,.035,bedD-.23),soilMat);fill.position.set(x,.145,bedZ);scene.add(fill);
   const palette=[[102,103,105,107,84],[106,82,102,83,84],[102,107,106,82,84],[103,102,105,106,84],[108,104,102,83,84]][index];
-  for(let j=0;j<5;j++){let px=x+(j-2)*(w-.75)/5,pz=bedZ+(j%2?.28:-.24);
-   // Reserve clear space around the frontage sign mast and price-board legs.
-   if(index===4&&Math.abs(px-21.4)<.85)px=22.6;
-   if(index===3&&Math.abs(px-8.1)<.70)px=9.35;
-   put(palette[j],px,pz,.165,(j+index)*1.27);}
-  for(let j=0;j<5;j++)put(84,x+(j-2)*w*.16,bedZ+.59*(j%2?-1:1),.166,index*.9+j);
-  put(107,x-w*.28,bedZ-.46,.165,index);
-  put(82,x+w*.30,bedZ-.49,.165,index*.7);
-  put(106,x-w*.08,bedZ+.42,.165,index+1.6);
+  // Reserve view corridors and physical mast/tyre footprints before planting.
+  const exclusions=[[-18.80,21.65],[-10.02,20.82],[-9.6,21.75],[-7.10,21.5],[-4.60,21.18],[-4.40,20.42],[-.9,21.15],[2.25,21.48],[8.1,bedZ],[10.25,21.48],[18.75,20.92],[19.65,21.82],[-22.3,bedZ+.10],[.72,bedZ+.53]];
+  const occupied=[];
+  function plant(id,preferredX,preferredZ,angle,required=true){
+   const radius=id===102?.73:[103,104,108].includes(id)?.42:[83,105,106,82].includes(id)?.31:.21;
+   const points=[];for(let i=0;i<21;i++)for(const dz of [0,-.38,.38])points.push([x-w/2+.38+i*(w-.76)/20,bedZ+dz]);
+   points.sort((a,b)=>Math.hypot(a[0]-preferredX,a[1]-preferredZ)-Math.hypot(b[0]-preferredX,b[1]-preferredZ));
+   const p=points.find(([px,pz])=>px-radius>x-w/2+.08&&px+radius<x+w/2-.08&&exclusions.every(([sx,sz])=>Math.hypot(px-sx,pz-sz)>radius+.30)&&occupied.every(([ox,oz,rr])=>Math.hypot(px-ox,pz-oz)>radius+rr+.04));
+   if(!p){if(!required)return;templates.set(id,templates.get(id)||prop(id));return;}
+   put(id,p[0],p[1],.165,angle);occupied.push([...p,radius]);
+  }
+  // Tires first so each planter remains visible and the count stays stable.
+  const order=[102,...palette.filter(id=>id!==102)];
+  for(let j=0;j<order.length;j++)plant(order[j],x+(j-2)*(w-.75)/5,bedZ+(j%2?.28:-.24),(j+index)*1.27);
+  for(let j=0;j<5;j++)plant(84,x+(j-2)*w*.16,bedZ+.38*(j%2?-1:1),index*.9+j,false);
+  plant(107,x-w*.28,bedZ-.40,index,false);plant(82,x+w*.30,bedZ-.40,index*.7,false);plant(106,x-w*.08,bedZ+.38,index+1.6,false);
  }
  put(81,.72,bedZ+.53,.165,Math.PI);
  document.documentElement.dataset.hellTirePlanters="5";
@@ -1547,8 +1554,8 @@ export function furnish(scene,world){
  for(const [id,x,z,a,base] of [
    [95,18.75,20.92,0,.165],[109,19.65,21.82,0,.165],
    [98,-18.80,21.65,Math.PI,.165],[96,-10.02,20.82,Math.PI,.165],
-   [97,-7.10,21.5,0,.165],[99,3.02,11.0,right,.12],
-   [100,15.42,.85,-right,0],[101,14.60,1.20,0,.12],
+   [97,-7.10,21.5,0,.165],[99,2.95,11.0,right,.12],
+   [100,15.65,.85,-right,0],[101,15.20,1.20,0,0],
    [110,-22.35,-17.25,right,-.75]
  ])addPost(id,x,z,a,base);
  document.documentElement.dataset.hellStorageDress='stocked-vintage';
@@ -1616,7 +1623,7 @@ export function furnish(scene,world){
  put(130,1.50,-5.43,floor,0);
  mount(146,-2.61,1.64,-5.5,-right);
  function verge(id,x,z,a,base=.165,y=1.65){
-  const m=put(id,x,z,base+y,a);m.userData.roadPost=true;
+  const m=put(id,x+Math.sin(a)*.045,z+Math.cos(a)*.045,base+y,a);m.userData.roadPost=true;
   const metal=new T.MeshStandardMaterial({color:0x858b8a,metalness:.40,roughness:.72});
   const pole=new T.Mesh(new T.BoxGeometry(.058,y,.058),metal);pole.position.set(x,base+y/2,z);pole.name="Palo · "+signSpecs[id].head;scene.add(pole);
   blocks.push({x,z,a:.06,b:.06,m:pole});parts.push(pole);posted.push({id,x,z});return m;
@@ -1627,7 +1634,7 @@ export function furnish(scene,world){
  verge(140,-.9,21.15,right);
  verge(141,-4.60,21.18,right,.165,1.94);
  verge(142,2.25,21.48,0,.165,2.15);
- verge(143,-4.40,20.26,Math.PI,.165,1.48);
+ verge(143,-4.40,20.42,Math.PI,.165,1.48);
  for(const p of posted){if(p.z>=20.1&&p.z<=22.3&&[size.traffic.entryX,size.traffic.exitX].some(x=>Math.abs(p.x-x)<size.traffic.drivewayWidth/2-.06))throw Error("Road sign in driveway "+p.id);if(p.z>22.3&&p.z<29.7)throw Error("Road sign on carriageway "+p.id);}
  document.documentElement.dataset.hellDoorPlaques="4-mounted";
  document.documentElement.dataset.hellSafetySigns=String(new Set([...signPlacements.map(m=>m.userData.id),130]).size);
