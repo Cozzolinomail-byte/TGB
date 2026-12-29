@@ -53,6 +53,7 @@ const costumeColors={black:0x17141c,rose:0xf18dad,fuchsia:0xe51a86,red:0xc70c33,
 export function prop(id){
  const group=new T.Group(), faces=[],finishes=new Map();
  group.name=approved[id][1];group.userData.id=id;
+ if(id>=111&&id<=124){const model=({111:()=>openAccordion(5.9,3.08),112:cagePendant,113:()=>metalAdvert("ROUTE 69",.50,.66,"#444c48"),114:()=>metalAdvert("MOTOR OIL",.58,.78,"#8d3529"),115:()=>metalAdvert("AUTO PARTS",.65,.53,"#3d6263"),116:()=>metalAdvert("LUBE CHANGE",.55,.69,"#98733d"),117:()=>metalAdvert("SQUIRT",.52,.83,"#97362e",true),118:fuelPriceBoard,119:()=>paperScrap(false,0),120:()=>paperScrap(true,0),121:()=>crushedSquirt(false),122:()=>crushedSquirt(true),123:satelliteDish,124:facadeFlag})[id]();group.add(model);return group;}
  function add(g,x,y,z,c,rz=0){
   g.rotateZ(rz);g.translate(x,y,z);
   const a=new Float32Array(g.attributes.position.count*3),color=new T.Color(c);
@@ -607,14 +608,14 @@ export function prop(id){
   if(stop){
    const shape=new T.Shape();for(let j=0;j<8;j++){const a=(j+.5)*Math.PI/4;shape[j?"lineTo":"moveTo"](Math.cos(a)*w/2,Math.sin(a)*h/2);}shape.closePath();
    add(new T.ExtrudeGeometry(shape,{depth:.024,bevelEnabled:false}),0,1.66,.03,bg);
-   const inner=shape.clone();
-   add(new T.ShapeGeometry(inner).scale(.94,.94,1),0,1.66,.055,white);
-   add(new T.ShapeGeometry(shape).scale(.88,.88,1),0,1.66,.056,bg);
-   sign("STOP",0,1.66,.058,.43,.17,white,null);
+   const ring=new T.Shape(),hole=new T.Path();
+   for(let j=0;j<8;j++){const a=(j+.5)*Math.PI/4,b=(7-j+.5)*Math.PI/4;ring[j?"lineTo":"moveTo"](Math.cos(a)*w*.47,Math.sin(a)*h*.47);hole[j?"lineTo":"moveTo"](Math.cos(b)*w*.44,Math.sin(b)*h*.44);}
+   ring.closePath();hole.closePath();ring.holes.push(hole);add(new T.ShapeGeometry(ring),0,1.66,.059,white);
+   sign("STOP",0,1.66,.060,.43,.17,white,null);
   }else{
    box(0,1.61,.043,w,h,.031,0x6f787b);box(0,1.61,.060,w-.024,h-.024,.008,bg);
-   sign(id===109?"5":names[id],0,id===109?1.54:1.61,.066,w-.055,id===109?.23:.18,ink,bg);
-   if(id===109){sign("SPEED LIMIT",0,1.76,.067,.32,.075,ink,bg);sign("MPH",0,1.39,.068,.23,.06,ink,bg);}
+   sign(id===109?"5":names[id],0,id===109?1.54:1.61,.069,w-.055,id===109?.23:.18,ink,null);
+   if(id===109){sign("SPEED LIMIT",0,1.76,.069,.32,.075,ink,null);sign("MPH",0,1.39,.069,.23,.06,ink,null);}
   }break;}
  case 77:{
   box(0,-.055,0,1.8,.11,.21,black);
@@ -1492,30 +1493,32 @@ export function furnish(scene,world){
  document.documentElement.dataset.hellVerticalSigns='9';
  document.documentElement.dataset.hellStorageDress='stocked-vintage';
  // Patch 50–51: independent props preserve original approved asset IDs.
- function dress(m,x,y,z,a=0,solid=false,ceiling=false){
+ function dress(m,x,y,z,a=0,solid=false,ceiling=false,id){
+  if(id){if(!templates.has(id))templates.set(id,m.clone());m.userData.id=id;}
   m.position.set(x,y,z);m.rotation.y=a;m.userData.kind="trim";scene.add(m);
   if(ceiling)roofs.push(m);
   if(solid){const b=new T.Box3().setFromObject(m),p=b.getCenter(new T.Vector3()),s=b.getSize(new T.Vector3());blocks.push({x:p.x,z:p.z,a:s.x/2,b:s.z/2,m});parts.push(m);}
   return m;
  }
  const opening=size.gw-.6;
- dress(openAccordion(opening,3.08),lane,0,size.garageFront-.10);
- dress(openAccordion(opening,3.08),lane,0,-5.4,Math.PI);
- dress(openAccordion(1.5,2.44),7.4,floor,-4.25,right);
+ dress(openAccordion(opening,3.08),lane,0,size.garageFront-.10,0,false,false,111);
+ dress(openAccordion(opening,3.08),lane,0,-5.4,Math.PI,false,false,111);
+ dress(openAccordion(1.5,2.44),7.4,floor,-4.25,right,false,false,111);
  document.documentElement.dataset.hellOpenAccordion="3";
- for(const x of [3.15,6.35])dress(cagePendant(),x,floor+3.355,-4.65,0,false,true);
+ for(const x of [3.15,6.35])dress(cagePendant(),x,floor+3.355,-4.65,0,false,true,112);
  document.documentElement.dataset.hellWarehousePendants="2";
- for(const [x,z,label,w,h,tone,card] of [[-1.6,-6.27,"ROUTE 69",.50,.66,"#444c48",false],[-.92,-6.31,"MOTOR OIL",.58,.78,"#8d3529",false],[-.20,-6.30,"AUTO PARTS",.65,.53,"#3d6263",false],[.48,-6.35,"LUBE CHANGE",.55,.69,"#98733d",false],[-.75,-6.53,"SQUIRT",.52,.83,"#97362e",true]]){
-  const m=dress(metalAdvert(label,w,h,tone,card),x,world.ground(x,z),z);m.rotation.x=.22;m.rotation.y=.08;
+ for(const [id,x,z,label,w,h,tone,card] of [[113,-1.6,-6.27,"ROUTE 69",.50,.66,"#444c48",false],[114,-.92,-6.31,"MOTOR OIL",.58,.78,"#8d3529",false],[115,-.20,-6.30,"AUTO PARTS",.65,.53,"#3d6263",false],[116,.48,-6.35,"LUBE CHANGE",.55,.69,"#98733d",false],[117,-.75,-6.53,"SQUIRT",.52,.83,"#97362e",true]]){
+  const m=dress(metalAdvert(label,w,h,tone,card),x,world.ground(x,z),z,0,false,false,id);m.rotation.x=.22;m.rotation.y=.08;
  }
- dress(fuelPriceBoard(),21.8,world.ground(21.8,19.15),19.15,0,true);
- for(const [i,[x,z]] of [[-17.5,7.1],[-21.5,13.2],[15.4,4.7],[-5.3,-1.7],[19.9,17.6],[.35,18.9]].entries())dress(paperScrap(false,i),x,world.ground(x,z)+.006,z,i*1.72);
- for(const [i,[x,z]] of [[-1.35,-4.36],[.35,-5.11],[.90,-4.28]].entries())dress(paperScrap(true,i),x,floor+.009,z,i*1.36);
- for(const [i,[x,z]] of [[-18.2,6.8],[14.9,4.9],[-6.2,-1.5],[21.5,bedZ+.43]].entries())dress(crushedSquirt(i%2===1),x,i===3?.17:world.ground(x,z)+.009,z,i*1.21);
- dress(paperScrap(false,1),-20.1,.17,bedZ-.40,.66);
+ dress(fuelPriceBoard(),21.8,world.ground(21.8,19.15),19.15,0,true,false,118);
+ for(const [i,[x,z]] of [[-17.5,7.1],[-21.5,13.2],[15.4,4.7],[-5.3,-1.7],[19.9,17.6],[.35,18.9]].entries())dress(paperScrap(false,i),x,world.ground(x,z)+.006,z,i*1.72,false,false,119);
+ for(const [i,[x,z]] of [[-1.35,-4.36],[.35,-5.11],[.90,-4.28]].entries())dress(paperScrap(true,i),x,floor+.009,z,i*1.36,false,false,120);
+ for(const [i,[x,z]] of [[-18.2,6.8],[14.9,4.9],[-6.2,-1.5],[21.5,bedZ+.43]].entries())dress(crushedSquirt(i%2===1),x,i===3?.17:world.ground(x,z)+.009,z,i*1.21,false,false,i%2===1?122:121);
+ dress(paperScrap(false,1),-20.1,.17,bedZ-.40,.66,false,false,119);
  const shopRoof=parts.find(m=>m.name==="Tetto negozio");
- if(shopRoof){const roofY=new T.Box3().setFromObject(shopRoof).max.y;dress(satelliteDish(),5.9,roofY,-4.9,0,false,true);}
- dress(facadeFlag(),7.12,floor+2.25,size.front+.10,0,false,true);
+ if(!shopRoof)throw Error("Missing roof for HELL satellite dish");
+ const roofY=new T.Box3().setFromObject(shopRoof).max.y;dress(satelliteDish(),5.9,roofY,-4.9,0,false,true,123);
+ dress(facadeFlag(),7.12,floor+2.25,size.front+.10,0,false,true,124);
  document.documentElement.dataset.hellServiceDress="50-51";
  // Reuse the same red PUSH bin, facing the customer aisle and the wash approach.
  put(51,1.40,1.60,floor,Math.PI,true);
