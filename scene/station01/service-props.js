@@ -14,13 +14,14 @@ const box=(g,w,h,d,x,y,z,mat=steel)=>mesh(g,new T.BoxGeometry(w,h,d),mat,x,y,z);
 function rod(g,a,b,r=.014,mat=steel){const A=new T.Vector3(...a),B=new T.Vector3(...b),v=B.clone().sub(A),m=mesh(g,new T.CylinderGeometry(r,r,v.length(),5),mat);m.position.copy(A).lerp(B,.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());return m;}
 function compact(g){g.updateMatrixWorld(true);const batches=new Map();for(const m of [...g.children]){if(!m.isMesh||Array.isArray(m.material)||m.material.map)continue;const geo=(m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone()).applyMatrix4(m.matrix);if(!batches.has(m.material))batches.set(m.material,[]);batches.get(m.material).push(geo);g.remove(m);}for(const [mat,geos] of batches){const geo=mergeGeometries(geos);if(geo)mesh(g,geo,mat);else for(const x of geos)mesh(g,x,mat);}return g;}
 function print(w,h,draw){const cv=document.createElement("canvas");cv.width=w;cv.height=h;draw(cv.getContext("2d"),w,h);const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;return new T.MeshStandardMaterial({map,roughness:.93,side:T.DoubleSide});}
-export function openAccordion(width,height){
+export function openAccordion(width,height,yellow=false){
+ const frame=yellow?new T.MeshStandardMaterial({color:0xe9c029,metalness:.35,roughness:.65}):steel;
  const g=make("Cancello estensibile a pantografo · aperto"),stack=Math.min(.35,width*.20),start=-width/2+.035,end=start+stack;
- box(g,width,.044,.08,0,height-.022,0);box(g,.042,height,.065,start,height/2,0);
+ box(g,width,.044,.08,0,height-.022,0,frame);box(g,.042,height,.065,start,height/2,0,frame);
  // A recessed lower track, with no raised sill in the walking or driving path.
  box(g,width,.008,.045,0,.004,0,dark);
- for(let i=0;i<5;i++){const x=start+i*stack/5,z=(i%2?.055:-.055),next=x+stack/5;for(let j=0;j<4;j++){const a=.08+j*(height-.16)/4,b=a+(height-.16)/4;rod(g,[x,a,z],[next,b,-z],.013);rod(g,[x,b,z],[next,a,-z],.013,rust);}}
- box(g,.037,height-.09,.06,end,height/2,0);box(g,.035,.14,.08,end+.035,1.05,0,dark);
+ for(let i=0;i<5;i++){const x=start+i*stack/5,z=(i%2?.055:-.055),next=x+stack/5;for(let j=0;j<4;j++){const a=.08+j*(height-.16)/4,b=a+(height-.16)/4;rod(g,[x,a,z],[next,b,-z],.013,frame);rod(g,[x,b,z],[next,a,-z],.013,yellow?frame:rust);}}
+ box(g,.037,height-.09,.06,end,height/2,0,frame);box(g,.035,.14,.08,end+.035,1.05,0,dark);
  return compact(g);
 }
 export function cagePendant(){
