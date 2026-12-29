@@ -534,10 +534,10 @@ export function master(
     slab(right, right+walk, garageFront, front);
     slab(outer, outer+walk, -6, garageFront);
     // Retaining base matches the existing rear landing, leaving the ramp clear.
-    slab(left-walk, 1.3, -6-walk, -6, 0);
+    slab(left-walk, 1.3, layout==="hell"?-8.55:-6-walk, -6, 0);
     // Leave enough depth for a pedestrian to clear the existing tank pipe.
-    slab(layout==="hell"?5.4:3.7, right, layout==="hell"?-7.60:-6-walk, -6, 0);
-    slab(outer, outer+walk, -6-walk, -6, 0);
+    slab(layout==="hell"?5.4:3.7, right, layout==="hell"?-8.55:-6-walk, -6, 0);
+    slab(outer, outer+walk, layout==="hell"?-8.55:-6-walk, -6, 0);
     // Flush border and expansion joints share a single mesh.
     const lines = [];
     function strip(x,z,w,d) {
@@ -587,7 +587,16 @@ export function master(
       surfaceGeo.rotateX(-Math.PI/2);
       const asphalt=new T.Mesh(surfaceGeo,new T.MeshStandardMaterial({map:tex,roughness:.99}));
       asphalt.position.set(0,pavement+.002,7.05);asphalt.receiveShadow=true;asphalt.name="Piazzale · asfalto vissuto";scene.add(asphalt);
-      document.documentElement.dataset.hellAsphalt="worn";
+      // Rear service apron at the lower datum; the ramp and stairs remain unchanged.
+       const rearOutline=new T.Shape();rearOutline.moveTo(-22,6.8);rearOutline.lineTo(22,6.8);
+       for(let j=1;j<=18;j++){const v=6.8-j*13.6/18;rearOutline.lineTo(22-(.15+rand()*.36),v);}
+       for(let j=1;j<=32;j++)rearOutline.lineTo(22-j*44/32,-6.8+rand()*.28);
+       for(let j=1;j<=18;j++)rearOutline.lineTo(-22+rand()*.35,-6.8+j*13.6/18);
+       rearOutline.closePath();const rg=new T.ShapeGeometry(rearOutline),rp=rg.attributes.position,ru=rg.attributes.uv;
+       for(let j=0;j<rp.count;j++)ru.setXY(j,(rp.getX(j)+22)/44,(rp.getY(j)+6.8)/13.6);rg.rotateX(-Math.PI/2);
+       const rearAsphalt=new T.Mesh(rg,asphalt.material);rearAsphalt.position.set(0,-.748,-12.8);rearAsphalt.receiveShadow=true;rearAsphalt.name="Piazzale asfaltato di servizio";scene.add(rearAsphalt);
+       document.documentElement.dataset.hellRearAsphalt="44x13.6";
+       document.documentElement.dataset.hellAsphalt="worn";
     }
     box("Dislivello", 0, -5.99, 120, 0.02, 0.74, -0.75, "floor");
     if (ramp != null) {
@@ -645,7 +654,7 @@ export function master(
     if(layout==="hell"){
       box("Pianerottolo continuo",3.35,-6-landing/2,4.1,landing,.75,-.75,"floor");
       document.documentElement.dataset.hellLanding="2.55";
-      document.documentElement.dataset.hellLandingContinuous="4.10x2.55";
+      document.documentElement.dataset.hellLandingContinuous="11.20x2.55";
     }else box("Pianerottolo",2.5,-6-landing/2,2.4,landing,.75,-.75,"floor");
     for (let i = 0; i < 4; i++)
       box(
@@ -669,8 +678,7 @@ export function master(
     if (ramp != null && Math.abs(x - ramp) < 1.8)
       return Math.max(-0.75, (z + 6) * 0.1);
     x *= mirror;
-    if(layout==="hell"&&x>=3.7&&x<=5.4&&z>=-8.55&&z<=-6)return 0;
-    if(layout==="hell"&&x>=1.3&&x<=5.4&&z>=-8.55&&z<=-6)return 0;
+    if(layout==="hell"&&x>=left-walk&&x<=left+width&&z>=-8.55&&z<=-6)return 0;
     if (Math.abs(x - (size.stairsX??2.5)) > 1.2) return -0.75;
     return -0.15 * Math.min(5, Math.max(0, 1 + Math.floor((-z - 6 - (size.landingDepth??1.7)) / 0.4)));
   }
@@ -1011,35 +1019,41 @@ export function master(
       // Shape points toward -Z before rotation.
       mesh.position.set(x,.032,z);mesh.rotation.y=yaw;mesh.scale.setScalar(scale);mesh.name="Freccia senso di marcia";scene.add(mesh);
     }
-    // -X on station-side lane, +X opposite lane.
-    for(const x of (layout==="hell"?[-23,23]:[-23,-8,8,23])){arrow(x,roadZ-1.85,Math.PI/2,1.1);arrow(x,roadZ+1.85,-Math.PI/2,1.1);}
-    // Inbound toward -Z, outbound toward +Z.
-    arrow(entryX,21.1,0,1.45);arrow(exitX,21.1,Math.PI,1.45);
-    for(const x of (layout==="hell"?[-7]:[-7,7])){
-      arrow(x,lane,Math.PI/2,1.25);
-      arrow(x,pumpZ-2.1,Math.PI/2,1.0);
-    }
-    function word(label,x,z,rotation){
-      const canvas=document.createElement("canvas");canvas.width=512;canvas.height=128;
-      const ctx=canvas.getContext("2d");ctx.fillStyle="#ece8de";ctx.font="900 88px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(label,256,64);
+    function word(label,x,z,rotation,w=3,h=.75){
+      const canvas=document.createElement("canvas");canvas.width=768;canvas.height=256;
+      const ctx=canvas.getContext("2d");ctx.fillStyle="#ece8de";ctx.font="900 174px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(label,384,128,720);
+      // A restrained worn paint mask, not a solid rectangle.
+      ctx.globalCompositeOperation="destination-out";for(let i=0;i<100;i++){ctx.globalAlpha=.30;ctx.fillRect((i*73)%768,(i*113)%256,2+i%8,1+i%3);}
       const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;
-      const mesh=new T.Mesh(new T.PlaneGeometry(3,.75).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,alphaTest:.1}));
+      const mesh=new T.Mesh(new T.PlaneGeometry(w,h).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,alphaTest:.1}));
       mesh.position.set(x,.036,z);mesh.rotation.y=rotation;mesh.name="Segnaletica · "+label;scene.add(mesh);
     }
-    word("ENTER",entryX,19,0);word("EXIT",exitX,19,Math.PI);
-    if(layout==="hell"){
-      word("STOP",exitX,20.0,Math.PI);word("DIESEL ONLY",6.4,lane,Math.PI/2);word("SLOW",6.7,pumpZ-2.1,Math.PI/2);word("CAR WASH",10.75,3.8,0);
-      surface("Stop bar",exitX,20.55,3.1,.16,whitePaint,.038);
+    if(layout!=="hell"){
+      for(const x of [-23,-8,8,23]){arrow(x,roadZ-1.85,Math.PI/2,1.1);arrow(x,roadZ+1.85,-Math.PI/2,1.1);}
+      arrow(entryX,21.1,0,1.45);arrow(exitX,21.1,Math.PI,1.45);
+      for(const x of [-7,7]){arrow(x,lane,Math.PI/2,1.25);arrow(x,pumpZ-2.1,Math.PI/2,1);}
+      word("ENTER",entryX,19,0);word("EXIT",exitX,19,Math.PI);
+    }else{
+      // Station access only: keep the public road markings conventional (double yellow and white edges).
+      // Entrance and exit are 7 m wide; no paint is placed on the planting strips or stall rows.
+      arrow(entryX,19.5,0,1.25);word("ENTER",entryX,17.6,0,2.7,.73);
+      word("STOP",exitX,20.0,Math.PI,2.6,.79);surface("Linea arresto uscita",exitX,21.30,6.65,.18,whitePaint,.038);
+      arrow(exitX,17.7,Math.PI,1.25);word("EXIT",exitX,15.9,Math.PI,2.6,.73);
+      // Position before the pump islands, read while travelling toward -X.
+      word("DIESEL ONLY",9.0,lane,Math.PI/2,3.8,.85);word("GAS",9.2,pumpZ,Math.PI/2,2.2,.73);
+      // The car-wash approach is northbound, centered on the tunnel.
+      word("CAR WASH",10.75,4.3,0,3.2,.80);arrow(10.75,2.6,0,.90);
       function turn(points,material){
-        const curve=new T.CatmullRomCurve3(points.map(([x,z])=>new T.Vector3(x,.037,z)));
+        const curve=new T.CatmullRomCurve3(points.map(([x,z])=>new T.Vector3(x,.037,z)),false,"centripetal");
         const positions=[];const n=32;
-        for(let i=0;i<n;i++){const a=curve.getPoint(i/n),b=curve.getPoint((i+1)/n),v=b.clone().sub(a).normalize(),side=new T.Vector3(-v.z,0,v.x).multiplyScalar(.055);const p=a.clone().add(side),q=a.clone().sub(side),r=b.clone().add(side),t=b.clone().sub(side);positions.push(...p.toArray(),...r.toArray(),...q.toArray(),...q.toArray(),...r.toArray(),...t.toArray());}
-        const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(positions,3));g.computeVertexNormals();const m=new T.Mesh(g,material.clone());m.material.side=T.DoubleSide;m.name="Linea curva di svolta";scene.add(m);
+        for(let i=0;i<n;i++){const a=curve.getPoint(i/n),b=curve.getPoint((i+1)/n),v=b.clone().sub(a).normalize(),side=new T.Vector3(-v.z,0,v.x).multiplyScalar(.065);const p=a.clone().add(side),q=a.clone().sub(side),r=b.clone().add(side),t=b.clone().sub(side);positions.push(...p.toArray(),...r.toArray(),...q.toArray(),...q.toArray(),...r.toArray(),...t.toArray());}
+        const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(positions,3));g.computeVertexNormals();const m=new T.Mesh(g,material.clone());m.material.side=T.DoubleSide;m.name="Linea di raccordo svolta";scene.add(m);
       }
-      turn([[12.1,21.5],[12.1,17.8],[10.9,15.4],[8.9,14.4],[6.3,14.4]],whitePaint);
-      turn([[-6.3,14.4],[-9.4,14.4],[-12.0,15.7],[-12.4,18.3],[-12.4,20.3]],whitePaint);
-      turn([[13.2,12.7],[13.2,7.3],[12.7,5.1],[11.3,4.7]],yellow);
-      document.documentElement.dataset.hellRoadPaint="words-curves";
+      // Two inner edge curves guide right-hand circulation at the mouths, not through the middle of parking stalls.
+      turn([[11.12,21.9],[11.12,19.5],[10.65,17.2],[9.2,15.8],[7.3,15.4]],whitePaint);
+      turn([[-7.3,15.4],[-9.2,15.8],[-10.65,17.2],[-11.12,19.5],[-11.12,21.9]],whitePaint);
+      turn([[12.95,9.3],[12.95,6.8],[12.55,5.1],[12.45,3.3],[12.45,1.0]],yellow);
+      document.documentElement.dataset.hellRoadPaint="53-flow-edges";
     }
     document.documentElement.dataset.trafficFlow="right-in-left-out";
     document.documentElement.dataset.trafficAccess=[entryX,exitX,roadZ].join(",");
