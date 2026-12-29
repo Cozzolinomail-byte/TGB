@@ -157,7 +157,7 @@
  ],
  "51": [
   "Piazzale ed esterni",
-  "Pattumiera rossa · sportello inclinato inox, PUSH a rilievo"
+  "Cestino PUSH · corpo e sportello metallizzati, calotta rossa"
  ],
  "53": [
   "Piazzale ed esterni",
@@ -289,7 +289,7 @@
  ],
  "88": [
   "Magazzino e personale",
-  "Sedia girevole da ufficio"
+  "Sedia da ufficio vintage imbottita · braccioli e ruote"
  ],
  "89": [
   "Magazzino e personale",
@@ -305,7 +305,7 @@
  ],
  "92": [
   "Magazzino e personale",
-  "Lettere scatolate di ricambio"
+  "Lettere scatolate di ricambio su cartone"
  ],
  "93": [
   "Piazzale ed esterni",
@@ -466,5 +466,61 @@
  "132": [
   "Piazzale ed esterni",
   "CAUTION · slow pedestrians"
+ ],
+ "133": [
+  "Bagno",
+  "RESTROOM · pittogrammi uomo/donna"
+ ],
+ "134": [
+  "Magazzino e personale",
+  "STAFF ONLY · storage"
+ ],
+ "135": [
+  "Magazzino e personale",
+  "DANGER · high voltage / risk of death"
+ ],
+ "136": [
+  "Magazzino e personale",
+  "ELECTRICAL PANEL"
+ ],
+ "137": [
+  "Piazzale ed esterni",
+  "FIRE EXTINGUISHER"
+ ],
+ "138": [
+  "Magazzino e personale",
+  "EMERGENCY EXIT"
+ ],
+ "139": [
+  "Magazzino e personale",
+  "PRIVATE · staff only"
+ ],
+ "140": [
+  "Piazzale ed esterni",
+  "ROUTE 69 · scudo stradale"
+ ],
+ "141": [
+  "Piazzale ed esterni",
+  "CAUTION · famiglia in attraversamento"
+ ],
+ "142": [
+  "Piazzale ed esterni",
+  "LAS VEGAS WEST · direzionale"
+ ],
+ "143": [
+  "Piazzale ed esterni",
+  "RESERVED PARKING · accessibile"
+ ],
+ "144": [
+  "Piazzale ed esterni",
+  "WRONG WAY"
+ ],
+ "145": [
+  "Autolavaggio",
+  "DANGER · moving parts"
+ ],
+ "146": [
+  "Piazzale ed esterni",
+  "NO PARKING · fire lane"
  ]
 }
