@@ -535,7 +535,8 @@ export function master(
     slab(outer, outer+walk, -6, garageFront);
     // Retaining base matches the existing rear landing, leaving the ramp clear.
     slab(left-walk, 1.3, -6-walk, -6, 0);
-    slab(layout==="hell"?5.4:3.7, right, -6-walk, -6, 0);
+    // Leave enough depth for a pedestrian to clear the existing tank pipe.
+    slab(layout==="hell"?5.4:3.7, right, layout==="hell"?-7.60:-6-walk, -6, 0);
     slab(outer, outer+walk, -6-walk, -6, 0);
     // Flush border and expansion joints share a single mesh.
     const lines = [];
@@ -923,7 +924,7 @@ export function master(
       });
       for (const s of slabs) {
         const x=(s.l+s.r)/2, z=(s.back+s.end)/2;
-        if (ground(x,z)!==s.top || !free(x,z,0)) throw Error("Sidewalk blocked");
+        if (ground(x,z)!==s.top || !free(x,z,0)) throw Error("Sidewalk blocked at "+x.toFixed(2)+","+z.toFixed(2));
       }
       if (ground(entry,front+.5)!==ground(entry,front-.5) ||
           ground(ramp,garageFront+.5)!==0) throw Error("Incorrect threshold");
