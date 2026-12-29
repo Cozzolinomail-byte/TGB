@@ -654,7 +654,10 @@ export function master(
     if(layout==="hell"){
       box("Pianerottolo continuo",3.35,-6-landing/2,4.1,landing,.75,-.75,"floor");
       document.documentElement.dataset.hellLanding="2.55";
-      document.documentElement.dataset.hellLandingContinuous="11.20x2.55";
+      // Complete both wash-side wings, preserving the 3.60 m ramp opening.
+       box("Pianerottolo ala lavaggio sinistra",(7.5+ramp-1.8)/2,-6-landing/2,ramp-1.8-7.5,landing,.75,-.75,"floor");
+       box("Pianerottolo ala lavaggio destra",(ramp+1.8+14)/2,-6-landing/2,14-ramp-1.8,landing,.75,-.75,"floor");
+       document.documentElement.dataset.hellLandingContinuous="full-width-ramp-clear";
     }else box("Pianerottolo",2.5,-6-landing/2,2.4,landing,.75,-.75,"floor");
     for (let i = 0; i < 4; i++)
       box(
@@ -678,7 +681,7 @@ export function master(
     if (ramp != null && Math.abs(x - ramp) < 1.8)
       return Math.max(-0.75, (z + 6) * 0.1);
     x *= mirror;
-    if(layout==="hell"&&x>=left-walk&&x<=left+width&&z>=-8.55&&z<=-6)return 0;
+    if(layout==="hell"&&x>=left-walk&&x<=left+width+gw+walk&&z>=-8.55&&z<=-6)return 0;
     if (Math.abs(x - (size.stairsX??2.5)) > 1.2) return -0.75;
     return -0.15 * Math.min(5, Math.max(0, 1 + Math.floor((-z - 6 - (size.landingDepth??1.7)) / 0.4)));
   }
