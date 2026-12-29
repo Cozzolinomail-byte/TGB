@@ -1539,8 +1539,9 @@ export function furnish(scene,world){
  put(129,size.entry,size.front-.11,floor+2.55,Math.PI);
  put(130,1.50,-5.43,floor,0);
  const roadStand=(id,x,z,a)=>{const m=put(id,x,z,1.58,a);const pole=new T.Mesh(new T.BoxGeometry(.055,1.6,.055),borderMat);pole.position.set(x,.8,z);pole.name="Palo segnaletica";scene.add(pole);return m;};
- roadStand(131,-10.65,20.72,0);roadStand(132,10.05,17.7,Math.PI/2);
+ roadStand(131,-9.15,20.72,0);roadStand(132,10.05,17.7,Math.PI/2);
  document.documentElement.dataset.hellSafetySigns="8";
+ document.documentElement.dataset.hellVerticalSigns="11";
  document.documentElement.dataset.hellServiceDress="52";
  // Reuse the same red PUSH bin, facing the customer aisle and the wash approach.
  put(51,1.40,1.60,floor,Math.PI,true);
