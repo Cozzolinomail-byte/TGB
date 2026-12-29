@@ -1,13 +1,12 @@
 import {hellRed} from "./hell-palette.js";
 import * as T from "three";
-import {meshPanel} from "./neon-mesh.js";
 import {hellWomanPaths} from "./hell-woman.js";
 export function portal10(scene,world,{variant='10',indoor=false}={}){
  const goalpost=variant==='2';
  const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");svg.style.cssText="position:absolute;width:0;height:0;pointer-events:none";document.body.appendChild(svg);
  function sample(d,step=9){let p=document.createElementNS(ns,'path');p.setAttribute('d',d);svg.appendChild(p);let l=p.getTotalLength(),n=Math.ceil(l/step),a=[];for(let i=0;i<=n;i++){let q=p.getPointAtLength(i*l/n);a.push([q.x,q.y])}p.remove();return a}
 function outline(d){let tok=d.match(/[MLHVCQZ]|-?(?:\d+(?:\.\d*)?|\.\d+)/g),i=0,x=0,y=0,v=[];const num=()=>+tok[i++],put=(a,b)=>{x=a;y=b;v.push([x,y])};while(i<tok.length){let k=tok[i++];if(k==='M'||k==='L')put(num(),num());else if(k==='H')put(num(),y);else if(k==='V')put(x,num());else if(k==='C'){let a=x,b=y,c=num(),e=num(),f=num(),g=num(),h=num(),j=num();for(let n=1;n<=12;n++){let t=n/12,u=1-t;put(u*u*u*a+3*u*u*t*c+3*u*t*t*f+t*t*t*h,u*u*u*b+3*u*u*t*e+3*u*t*t*g+t*t*t*j)}}else if(k==='Q'){let a=x,b=y,c=num(),e=num(),f=num(),g=num();for(let n=1;n<=10;n++){let t=n/10,u=1-t;put(u*u*a+2*u*t*c+t*t*f,u*u*b+2*u*t*e+t*t*g)}}else if(k==='Z')break}return v}
-const glyphs=[['M66 103 H94 V154 H143 V103 H171 V232 H143 V180 H94 V232 H66Z',-255,66],['M190 103 H280 V128 H218 V153 H270 V178 H218 V207 H280 V232 H190Z',-141,190],['M299 232 V94 C241 88 237 58 256 33 L243 35 L268 0 Q290 30 273 55 Q262 75 299 78 L305 32 L290 34 L313 0 L336 34 L321 32 L327 78 Q364 75 353 55 Q336 30 358 0 L383 35 L370 33 C389 58 385 88 327 94 V205 H355 V232Z',0,313],['M408 103 H436 V205 H498 V232 H408Z',51,408],['M0 123 L20 103 H105 V129 H30 V153 H85 L105 173 V212 L85 232 H0 V206 H75 V180 H20 L0 160Z',161,0],['M0 109 H13 V139 H0Z',144,0]].map(([d,o,x])=>[outline(d),o,x]);
+const glyphs=[['M66 103 H94 V154 H143 V103 H171 V232 H143 V180 H94 V232 H66Z',-255,66],['M190 103 H280 V128 H218 V153 H270 V178 H218 V207 H280 V232 H190Z',-141,190],['M299 232 V94 C241 88 237 58 256 33 L243 35 L268 0 Q290 30 273 55 Q262 75 299 78 L305 32 L290 34 L313 0 L336 34 L321 32 L327 78 Q364 75 353 55 Q336 30 358 0 L383 35 L370 33 C389 58 385 88 327 94 V205 H355 V232Z',0,313],['M408 103 H436 V205 H488 V232 H408Z',51,408],['M0 123 L20 103 H105 V129 H30 V153 H85 L105 173 V212 L85 232 H0 V206 H75 V180 H20 L0 160Z',161,0],['M0 109 H13 V139 H0Z',144,0]].map(([d,o,x])=>[outline(d),o,x]);
 const core=hellWomanPaths.slice(0,5),hair=hellWomanPaths[5],legs=hellWomanPaths.slice(6);
 const mesh=[],steel=['#435158','#657379','#526168','#7c8688'];function face(v,col,kind='',shade=1){mesh.push({v,col,kind,shade})}function beam(u,v,r,cols=steel){let d=v.map((x,i)=>x-u[i]),l=Math.hypot(...d)||1;d=d.map(x=>x/l);const k=Math.abs(d[1])>.9?[1,0,0]:[0,1,0];let e=[d[1]*k[2]-d[2]*k[1],d[2]*k[0]-d[0]*k[2],d[0]*k[1]-d[1]*k[0]],n=Math.hypot(...e);e=e.map(x=>x/n*r);let f=[d[1]*e[2]-d[2]*e[1],d[2]*e[0]-d[0]*e[2],d[0]*e[1]-d[1]*e[0]];let p=[u,v].map(q=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>q.map((x,k)=>x+i*e[k]+j*f[k])));for(let i=0;i<4;i++){let j=(i+1)%4;face([p[0][i],p[0][j],p[1][j],p[1][i]],cols[i%cols.length])}face(p[0],cols[0]);face(p[1],cols[0])}
 function inset(poly,r){let n=poly.length,area=poly.reduce((s,p,i)=>{let q=poly[(i+1)%n];return s+p[0]*q[1]-p[1]*q[0]},0),sign=area>=0?1:-1;function norm(a,b){let x=b[0]-a[0],y=b[1]-a[1],l=Math.hypot(x,y)||1;return[-y/l*sign,x/l*sign]}return poly.map((p,i)=>{let a=norm(poly[(i+n-1)%n],p),b=norm(p,poly[(i+1)%n]),den=Math.max(.35,1+a[0]*b[0]+a[1]*b[1]);return[p[0]+r*(a[0]+b[0])/den,p[1]+r*(a[1]+b[1])/den]})}
@@ -30,7 +29,7 @@ function tube(path,kind,r=.024){let pts=sample(path).map(([x,y])=>[(500-x)*.0034
  const entry=world?.size.entrance;
  const group=new T.Group();group.name=indoor?"HELL’S · Mini neon":goalpost?"HELL’S · Goalpost Sign v2":"HELL’S · Portal Sign v10";
  if(indoor){group.scale.setScalar(.29);group.position.y=-3.98*.29;}else{group.position.set(entry.x,0,entry.z);group.rotation.y=entry.yaw;}scene.add(group);
- group.add(meshPanel([[-1.28,6.24],[-1.78,6.80],[-1.77,7.62],[-1.12,8.60],[-.32,9.24],[.70,9.24],[1.55,8.53],[1.70,7.50],[1.38,6.26]],.045,-.045));
+ // Patch 52: open neon silhouette, no mesh backing.
  const batches=new Map();
  for(const f of mesh){
    const key=f.col+"|"+f.kind+"|"+f.shade;
