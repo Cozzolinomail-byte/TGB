@@ -52,7 +52,7 @@ export function paperScrap(toilet=false,variant=0){
  const g=make(toilet?"Carta igienica a terra":"Carta abbandonata"),w=toilet?.095:.15,h=toilet?.105:.20;
  const p=[-w/2,.006,-h/2,w/2,.014,-h*.43,w*.47,.005,h*.48,-w*.43,.009,h/2,0,.027,0];
  const geo=new T.BufferGeometry();geo.setAttribute("position",new T.Float32BufferAttribute(p,3));geo.setIndex([0,4,1,1,4,2,2,4,3,3,4,0]);geo.computeVertexNormals();
- mesh(g,geo,new T.MeshStandardMaterial({color:toilet?0xd9d3c5:variant%2?0xa9a08c:0xc3bba4,side:T.DoubleSide,roughness:1,flatShading:true}));
+ mesh(g,geo,new T.MeshStandardMaterial({color:toilet?0xf2eee3:variant%2?0xa9a08c:0xc3bba4,side:T.DoubleSide,roughness:1,flatShading:true}));
  return g;
 }
 export function crushedSquirt(zero=false){
@@ -63,7 +63,7 @@ export function crushedSquirt(zero=false){
  can.rotation.z=Math.PI/2;can.position.y=.036;g.add(can);return g;
 }
 export function satelliteDish(){
- const g=make("Parabola satellitare");box(g,.32,.045,.30,0,.023,0);rod(g,[0,.04,0],[0,.68,0],.04);const dish=make("Riflettore concavo");dish.position.set(0,.66,0);dish.rotation.x=-.48;
+ const g=make("Parabola satellitare");box(g,.32,.045,.30,0,.023,0);rod(g,[0,.04,0],[0,1.05,0],.055);const dish=make("Riflettore concavo");dish.position.set(0,1.05,0);dish.scale.setScalar(1.48);dish.rotation.x=-.48;
  const points=[new T.Vector2(0,0),new T.Vector2(.17,.015),new T.Vector2(.32,.058),new T.Vector2(.43,.11),new T.Vector2(.44,.125)];
  mesh(dish,new T.LatheGeometry(points,12),new T.MeshStandardMaterial({color:0xc2bdb0,roughness:.79,side:T.DoubleSide,flatShading:true})).rotation.x=Math.PI/2;
  rod(dish,[0,-.34,.08],[0,-.05,.44],.022);box(dish,.09,.08,.14,0,-.05,.44,dark);g.add(compact(dish));return g;
