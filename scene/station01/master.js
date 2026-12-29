@@ -275,7 +275,8 @@ export function master(
     span("Scarico", loadingL, loadingR, -5.9, "door");
     span("Magazzino", loadingR, 7.5, -5.9);
     side("Magazzino", 7.4, -6, -5);
-    side("Accesso rimessa", 7.4, -5, -3.5, "door");
+    if(layout==="hell")box("Architrave accesso rimessa",7.4,-4.25,t,1.5,h-2.45,2.45,"trim");
+    else side("Accesso rimessa", 7.4, -5, -3.5, "door");
     side("Magazzino", 7.4, -3.5, split);
   }
   function garage() {
@@ -574,7 +575,16 @@ export function master(
       for(let i=0;i<22;i++){const x=rand()*1024,y=rand()*512,w=18+rand()*78,d=12+rand()*44;
        c.fillStyle=i%3?"rgba(72,73,71,.16)":"rgba(175,166,148,.15)";c.beginPath();c.moveTo(x,y);c.lineTo(x+w*.82,y-3);c.lineTo(x+w,y+d*.65);c.lineTo(x+w*.69,y+d);c.lineTo(x+3,y+d*.9);c.closePath();c.fill();}
       const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
-      const asphalt=new T.Mesh(new T.PlaneGeometry(48,26.1).rotateX(-Math.PI/2),new T.MeshStandardMaterial({map:tex,roughness:.99}));
+      // Keep driveway frontage and parking geometry fixed; chip the desert-facing sides only.
+      const outline=new T.Shape();outline.moveTo(-24,13.05);outline.lineTo(24,13.05);
+      for(let j=1;j<=26;j++){const v=13.05-j*26.1/26;outline.lineTo(24-(j===26?0:.05+rand()*.36),v);}
+      outline.lineTo(-24,-13.05);
+      for(let j=1;j<=26;j++){const v=-13.05+j*26.1/26;outline.lineTo(-24+(j===26?0:.05+rand()*.36),v);}
+      outline.closePath();
+      const surfaceGeo=new T.ShapeGeometry(outline),pos=surfaceGeo.attributes.position,uv=surfaceGeo.attributes.uv;
+      for(let j=0;j<pos.count;j++)uv.setXY(j,(pos.getX(j)+24)/48,(pos.getY(j)+13.05)/26.1);
+      surfaceGeo.rotateX(-Math.PI/2);
+      const asphalt=new T.Mesh(surfaceGeo,new T.MeshStandardMaterial({map:tex,roughness:.99}));
       asphalt.position.set(0,pavement+.002,7.05);asphalt.receiveShadow=true;asphalt.name="Piazzale · asfalto vissuto";scene.add(asphalt);
       document.documentElement.dataset.hellAsphalt="worn";
     }
