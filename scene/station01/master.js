@@ -535,7 +535,7 @@ export function master(
     slab(outer, outer+walk, -6, garageFront);
     // Retaining base matches the existing rear landing, leaving the ramp clear.
     slab(left-walk, 1.3, -6-walk, -6, 0);
-    slab(3.7, right, -6-walk, -6, 0);
+    slab(layout==="hell"?5.4:3.7, right, -6-walk, -6, 0);
     slab(outer, outer+walk, -6-walk, -6, 0);
     // Flush border and expansion joints share a single mesh.
     const lines = [];
@@ -629,15 +629,15 @@ export function master(
           -0.385,
         );
         edge.rotation.x = road.rotation.x;
-        if(layout==="hell"){edge.material=new T.MeshStandardMaterial({color:0x768086,metalness:.4,roughness:.62});edge.userData.preserveFinish=true;}
+        if(layout==="hell"){const cv=document.createElement("canvas");cv.width=16;cv.height=256;const c=cv.getContext("2d");for(let j=0;j<12;j++){c.fillStyle=j%2?"#dfbf24":"#bf2829";c.fillRect(0,j*256/12,16,256/12+1);}const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;edge.material=new T.MeshStandardMaterial({map:tex,color:0xffffff,roughness:.78});const red=new T.MeshStandardMaterial({color:0xc92529,roughness:.78}),yellow=new T.MeshStandardMaterial({color:0xe8c72b,roughness:.78});edge.material=[edge.material,edge.material,edge.material,edge.material,red,yellow];edge.userData.preserveFinish=true;document.documentElement.dataset.hellRampCurb="red-yellow";}
       }
     }
     const landing=size.landingDepth??1.7,extra=landing-1.7,stairsX=size.stairsX??2.5;
-    box("Pianerottolo", 2.5, -6-landing/2, 2.4, landing, .75, -.75, "floor");
     if(layout==="hell"){
-      box("Pianerottolo ampliato",4.55,-7.275,1.7,2.55,.75,-.75,"floor");
+      box("Pianerottolo continuo",3.35,-6-landing/2,4.1,landing,.75,-.75,"floor");
       document.documentElement.dataset.hellLanding="2.55";
-    }
+      document.documentElement.dataset.hellLandingContinuous="4.10x2.55";
+    }else box("Pianerottolo",2.5,-6-landing/2,2.4,landing,.75,-.75,"floor");
     for (let i = 0; i < 4; i++)
       box(
         "Gradino " + (i + 1),
@@ -1003,10 +1003,10 @@ export function master(
       mesh.position.set(x,.032,z);mesh.rotation.y=yaw;mesh.scale.setScalar(scale);mesh.name="Freccia senso di marcia";scene.add(mesh);
     }
     // -X on station-side lane, +X opposite lane.
-    for(const x of [-23,-8,8,23]){arrow(x,roadZ-1.85,Math.PI/2,1.1);arrow(x,roadZ+1.85,-Math.PI/2,1.1);}
+    for(const x of (layout==="hell"?[-23,23]:[-23,-8,8,23])){arrow(x,roadZ-1.85,Math.PI/2,1.1);arrow(x,roadZ+1.85,-Math.PI/2,1.1);}
     // Inbound toward -Z, outbound toward +Z.
     arrow(entryX,21.1,0,1.45);arrow(exitX,21.1,Math.PI,1.45);
-    for(const x of [-7,7]){
+    for(const x of (layout==="hell"?[-7]:[-7,7])){
       arrow(x,lane,Math.PI/2,1.25);
       arrow(x,pumpZ-2.1,Math.PI/2,1.0);
     }
@@ -1018,6 +1018,20 @@ export function master(
       mesh.position.set(x,.036,z);mesh.rotation.y=rotation;mesh.name="Segnaletica · "+label;scene.add(mesh);
     }
     word("ENTER",entryX,19,0);word("EXIT",exitX,19,Math.PI);
+    if(layout==="hell"){
+      word("STOP",exitX,20.0,Math.PI);word("DIESEL ONLY",6.4,lane,Math.PI/2);word("SLOW",6.7,pumpZ-2.1,Math.PI/2);word("CAR WASH",10.75,3.8,0);
+      surface("Stop bar",exitX,20.55,3.1,.16,whitePaint,.038);
+      function turn(points,material){
+        const curve=new T.CatmullRomCurve3(points.map(([x,z])=>new T.Vector3(x,.037,z)));
+        const positions=[];const n=32;
+        for(let i=0;i<n;i++){const a=curve.getPoint(i/n),b=curve.getPoint((i+1)/n),v=b.clone().sub(a).normalize(),side=new T.Vector3(-v.z,0,v.x).multiplyScalar(.055);const p=a.clone().add(side),q=a.clone().sub(side),r=b.clone().add(side),t=b.clone().sub(side);positions.push(...p.toArray(),...r.toArray(),...q.toArray(),...q.toArray(),...r.toArray(),...t.toArray());}
+        const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(positions,3));g.computeVertexNormals();const m=new T.Mesh(g,material.clone());m.material.side=T.DoubleSide;m.name="Linea curva di svolta";scene.add(m);
+      }
+      turn([[12.1,21.5],[12.1,17.8],[10.9,15.4],[8.9,14.4],[6.3,14.4]],whitePaint);
+      turn([[-6.3,14.4],[-9.4,14.4],[-12.0,15.7],[-12.4,18.3],[-12.4,20.3]],whitePaint);
+      turn([[13.2,12.7],[13.2,7.3],[12.7,5.1],[11.3,4.7]],yellow);
+      document.documentElement.dataset.hellRoadPaint="words-curves";
+    }
     document.documentElement.dataset.trafficFlow="right-in-left-out";
     document.documentElement.dataset.trafficAccess=[entryX,exitX,roadZ].join(",");
   }
