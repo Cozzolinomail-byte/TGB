@@ -1,3 +1,4 @@
+import {safetySign} from "./safety-signs.js";
 import {squirtDecal,squirtCan,coolerHeader,coolerSides,coolerTop,lettering} from "./squirt.js";
 import {cornerFloor} from "./hell-corner.js";
 import {desertProp} from "./desert-props.js";
@@ -53,6 +54,7 @@ const costumeColors={black:0x17141c,rose:0xf18dad,fuchsia:0xe51a86,red:0xc70c33,
 export function prop(id){
  const group=new T.Group(), faces=[],finishes=new Map();
  group.name=approved[id][1];group.userData.id=id;
+ if(id>=125&&id<=132){group.add(safetySign(id));return group;}
  if(id>=111&&id<=124){const model=({111:()=>openAccordion(5.9,3.08),112:cagePendant,113:()=>metalAdvert("ROUTE 69",.50,.66,"#444c48"),114:()=>metalAdvert("MOTOR OIL",.58,.78,"#8d3529"),115:()=>metalAdvert("AUTO PARTS",.65,.53,"#3d6263"),116:()=>metalAdvert("LUBE CHANGE",.55,.69,"#98733d"),117:()=>metalAdvert("SQUIRT",.52,.83,"#97362e",true),118:fuelPriceBoard,119:()=>paperScrap(false,0),120:()=>paperScrap(true,0),121:()=>crushedSquirt(false),122:()=>crushedSquirt(true),123:satelliteDish,124:facadeFlag})[id]();group.add(model);return group;}
  function add(g,x,y,z,c,rz=0){
   g.rotateZ(rz);g.translate(x,y,z);
@@ -1479,7 +1481,11 @@ export function furnish(scene,world){
   const bed=new T.Mesh(new T.BoxGeometry(w,.15,bedD),borderMat);bed.position.set(x,.075,bedZ);bed.name="Aiuola desertica";scene.add(bed);parts.push(bed);bed.userData.kind="solid";blocks.push({x,z:bedZ,a:w/2,b:bedD/2,m:bed});
   const fill=new T.Mesh(new T.BoxGeometry(w-.23,.035,bedD-.23),soilMat);fill.position.set(x,.145,bedZ);scene.add(fill);
   const palette=[[102,103,105,107,84],[106,82,102,83,84],[102,107,106,82,84],[103,102,105,106,84],[108,104,102,83,84]][index];
-  for(let j=0;j<5;j++){const px=x+(j-2)*(w-.75)/5,pz=bedZ+(j%2?.28:-.24);put(palette[j],px,pz,.165,(j+index)*1.27);}
+  for(let j=0;j<5;j++){let px=x+(j-2)*(w-.75)/5,pz=bedZ+(j%2?.28:-.24);
+   // Reserve clear space around the frontage sign mast and price-board legs.
+   if(index===4&&Math.abs(px-21.4)<.85)px=22.6;
+   if(index===3&&Math.abs(px-8.1)<.70)px=9.35;
+   put(palette[j],px,pz,.165,(j+index)*1.27);}
   for(let j=0;j<5;j++)put(84,x+(j-2)*w*.16,bedZ+.59*(j%2?-1:1),.166,index*.9+j);
   put(107,x-w*.28,bedZ-.46,.165,index);
   put(82,x+w*.30,bedZ-.49,.165,index*.7);
@@ -1510,16 +1516,32 @@ export function furnish(scene,world){
  for(const [id,x,z,label,w,h,tone,card] of [[113,-1.6,-6.27,"ROUTE 69",.50,.66,"#444c48",false],[114,-.92,-6.31,"MOTOR OIL",.58,.78,"#8d3529",false],[115,-.20,-6.30,"AUTO PARTS",.65,.53,"#3d6263",false],[116,.48,-6.35,"LUBE CHANGE",.55,.69,"#98733d",false],[117,-.75,-6.53,"SQUIRT",.52,.83,"#97362e",true]]){
   const m=dress(metalAdvert(label,w,h,tone,card),x,world.ground(x,z),z,0,false,false,id);m.rotation.x=.22;m.rotation.y=.08;
  }
- dress(fuelPriceBoard(),21.8,world.ground(21.8,19.15),19.15,0,true,false,118);
- for(const [i,[x,z]] of [[-17.5,7.1],[-21.5,13.2],[15.4,4.7],[-5.3,-1.7],[19.9,17.6],[.35,18.9]].entries())dress(paperScrap(false,i),x,world.ground(x,z)+.006,z,i*1.72,false,false,119);
- for(const [i,[x,z]] of [[-1.35,-4.36],[.35,-5.11],[.90,-4.28]].entries())dress(paperScrap(true,i),x,floor+.009,z,i*1.36,false,false,120);
- for(const [i,[x,z]] of [[-18.2,6.8],[14.9,4.9],[-6.2,-1.5],[21.5,bedZ+.43]].entries())dress(crushedSquirt(i%2===1),x,i===3?.17:world.ground(x,z)+.009,z,i*1.21,false,false,i%2===1?122:121);
+ dress(fuelPriceBoard(),8.1,.165,bedZ,Math.PI/2,true,false,118);
+ document.documentElement.dataset.hellPriceBoard="median-road-facing";
+ for(const [i,[x,z]] of [[-17.5,7.1],[-21.5,13.2],[15.4,4.7],[-5.3,-1.7],[19.9,17.6],[.35,18.9],[-16.4,6.1],[-12.6,13.7],[12.2,6.3],[6.8,17.5],[1.3,15.2],[-7.6,17.9]].entries())dress(paperScrap(false,i),x,world.ground(x,z)+.006,z,i*1.72,false,false,119);
+ for(const [i,[x,z]] of [[-1.35,-4.36],[.35,-5.11],[.90,-4.28],[-.55,-4.95],[1.35,-5.2],[1.18,-3.96]].entries())dress(paperScrap(true,i),x,floor+.009,z,i*1.36,false,false,120);
+ for(const [i,[x,z]] of [[-18.2,6.8],[14.9,4.9],[-6.2,-1.5],[21.5,bedZ+.43],[-17.2,8.2],[12.4,5.4],[6.6,18.1]].entries())dress(crushedSquirt(i%2===1),x,i===3?.17:world.ground(x,z)+.009,z,i*1.21,false,false,i%2===1?122:121);
  dress(paperScrap(false,1),-20.1,.17,bedZ-.40,.66,false,false,119);
+ dress(crushedSquirt(true),1.22,floor+.009,-5.25,.78,false,false,122);
+ dress(paperScrap(false,0),-7.3,.17,bedZ+.35,1.2,false,false,119);
  const shopRoof=parts.find(m=>m.name==="Tetto negozio");
  if(!shopRoof)throw Error("Missing roof for HELL satellite dish");
- const roofY=new T.Box3().setFromObject(shopRoof).max.y;dress(satelliteDish(),5.9,roofY,-4.9,0,false,true,123);
+ const roofY=new T.Box3().setFromObject(shopRoof).max.y;dress(satelliteDish(),5.9,roofY,.35,-.65,false,true,123);
+ document.documentElement.dataset.hellDish="roof-front-visible";
  dress(facadeFlag(),7.12,floor+2.25,size.front+.10,0,false,true,124);
- document.documentElement.dataset.hellServiceDress="50-51";
+ // Patch 52: wall-mounted enamel signage at functional points.
+ for(const col of parts.filter(m=>m.userData.hellIslandColumn)){
+  put(125,col.position.x,col.position.z+.356,1.57,0);
+  put(126,col.position.x,col.position.z-.356,1.57,Math.PI);
+ }
+ put(127,13.55,.37,1.75,-right);
+ put(128,4.78,-2.765,floor+1.65,0);
+ put(129,size.entry,size.front-.11,floor+2.55,Math.PI);
+ put(130,1.50,-5.43,floor,0);
+ const roadStand=(id,x,z,a)=>{const m=put(id,x,z,1.58,a);const pole=new T.Mesh(new T.BoxGeometry(.055,1.6,.055),borderMat);pole.position.set(x,.8,z);pole.name="Palo segnaletica";scene.add(pole);return m;};
+ roadStand(131,-10.65,20.72,0);roadStand(132,10.05,17.7,Math.PI/2);
+ document.documentElement.dataset.hellSafetySigns="8";
+ document.documentElement.dataset.hellServiceDress="52";
  // Reuse the same red PUSH bin, facing the customer aisle and the wash approach.
  put(51,1.40,1.60,floor,Math.PI,true);
  put(51,14.55,.45,world.ground(14.55,.45),0,true);
