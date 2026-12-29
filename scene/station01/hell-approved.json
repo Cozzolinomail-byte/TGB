@@ -345,7 +345,7 @@
  ],
  "102": [
   "Paesaggio desertico",
-  "Fioriera ricavata da pneumatico"
+  "Fioriera pneumatico TIR · battistrada e carcassa 52"
  ],
  "103": [
   "Paesaggio desertico",
@@ -434,5 +434,37 @@
  "124": [
   "Piazzale ed esterni",
   "Bandiera USA · asta facciata 45°"
+ ],
+ "125": [
+  "Piazzale ed esterni",
+  "DANGER · FLAMMABLE / NO SMOKING"
+ ],
+ "126": [
+  "Piazzale ed esterni",
+  "NOTICE · STOP ENGINE"
+ ],
+ "127": [
+  "Autolavaggio",
+  "CAUTION · automatic car wash"
+ ],
+ "128": [
+  "Magazzino e personale",
+  "NOTICE · authorized personnel only"
+ ],
+ "129": [
+  "Magazzino e personale",
+  "EXIT · uscita"
+ ],
+ "130": [
+  "Bagno",
+  "CAUTION · wet floor"
+ ],
+ "131": [
+  "Piazzale ed esterni",
+  "DO NOT ENTER · divieto di accesso"
+ ],
+ "132": [
+  "Piazzale ed esterni",
+  "CAUTION · slow pedestrians"
  ]
 }
