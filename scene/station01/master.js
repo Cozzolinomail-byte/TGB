@@ -629,7 +629,15 @@ export function master(
           -0.385,
         );
         edge.rotation.x = road.rotation.x;
-        if(layout==="hell"){const cv=document.createElement("canvas");cv.width=16;cv.height=256;const c=cv.getContext("2d");for(let j=0;j<12;j++){c.fillStyle=j%2?"#dfbf24":"#bf2829";c.fillRect(0,j*256/12,16,256/12+1);}const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;edge.material=new T.MeshStandardMaterial({map:tex,color:0xffffff,roughness:.78});const red=new T.MeshStandardMaterial({color:0xc92529,roughness:.78}),yellow=new T.MeshStandardMaterial({color:0xe8c72b,roughness:.78});edge.material=[edge.material,edge.material,edge.material,edge.material,red,yellow];edge.userData.preserveFinish=true;document.documentElement.dataset.hellRampCurb="red-yellow";}
+        if(layout==="hell"){
+          // Individual painted steel sections follow the ramp gradient on all faces.
+          const colors=[0xc82b2c,0xe5c42e].map(color=>new T.MeshStandardMaterial({color,roughness:.72}));
+          edge.material=new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false});
+          edge.userData.preserveFinish=true;edge.castShadow=false;
+          const n=12,seg=7.54/n,axis=new T.Vector3(0,0,1).applyEuler(edge.rotation);
+          for(let j=0;j<n;j++){const m=new T.Mesh(new T.BoxGeometry(.12,.18,seg-.002),colors[j%2]);m.position.copy(edge.position).addScaledVector(axis,(j-(n-1)/2)*seg);m.rotation.copy(edge.rotation);m.castShadow=m.receiveShadow=true;m.name="Cordolo rampa · "+(j%2?"giallo":"rosso");scene.add(m);}
+          document.documentElement.dataset.hellRampCurb="red-yellow";
+        }
       }
     }
     const landing=size.landingDepth??1.7,extra=landing-1.7,stairsX=size.stairsX??2.5;
