@@ -654,7 +654,7 @@ export function prop(id){
   round(0,-.10,0,.023,.009,chrome);round(0,-.079,0,.004,.046,red);break;}
  case 81:{
   for(const x of [-.38,.38]){box(x,.65,0,.05,1.30,.05,steel);box(x,.028,0,.16,.055,.16,steel);}
-  box(0,1.08,0,1.10,.43,.075,0x43464a);box(0,1.08,.044,1.02,.35,.013,0xe2d6be);break;}
+  box(0,1.08,0,1.10,.43,.075,0x43464a);box(0,1.08,.044,1.02,.35,.013,0xe2d6be);sign("KEEP OFF LANDSCAPING",0,1.08,.055,.95,.15,0x353d35,null);break;}
  case 82:case 83:case 84:case 102:case 103:case 104:case 105:case 106:case 107:case 108:group.add(desertProp(id));break;
  case 73:{
   // Shallow rectangular commercial ceiling luminaire.
@@ -1622,7 +1622,7 @@ export function furnish(scene,world){
  mount(128,4.76,floor+1.68,-2.879,0);
  mount(137,4.78,floor+1.46,-2.766,0);mount(137,13.63,1.44,-1.55,-right);mount(137,6.95,floor+1.46,-3.15,Math.PI);
  put(130,1.50,-5.43,floor,0);
- mount(146,-2.61,1.64,-5.5,-right);
+ mount(146,-2.517,1.64,-5.5,-right);
  function verge(id,x,z,a,base=.165,y=1.65){
   const m=put(id,x+Math.sin(a)*.045,z+Math.cos(a)*.045,base+y,a);m.userData.roadPost=true;
   const metal=new T.MeshStandardMaterial({color:0x858b8a,metalness:.40,roughness:.72});
