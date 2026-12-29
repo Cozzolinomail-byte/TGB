@@ -56,7 +56,7 @@ export function prop(id){
  const group=new T.Group(), faces=[],finishes=new Map();
  group.name=approved[id][1];group.userData.id=id;
  if(id>=125&&id<=146){group.add(safetySign(id));return group;}
- if(id>=111&&id<=124){const model=({111:()=>openAccordion(5.9,3.08),112:cagePendant,113:()=>metalAdvert("ROUTE 69",.50,.66,"#444c48"),114:()=>metalAdvert("MOTOR OIL",.58,.78,"#8d3529"),115:()=>metalAdvert("AUTO PARTS",.65,.53,"#3d6263"),116:()=>metalAdvert("LUBE CHANGE",.55,.69,"#98733d"),117:()=>metalAdvert("SQUIRT",.52,.83,"#97362e",true),118:fuelPriceBoard,119:()=>paperScrap(false,0),120:()=>paperScrap(true,0),121:()=>crushedSquirt(false),122:()=>crushedSquirt(true),123:satelliteDish,124:facadeFlag})[id]();group.add(model);return group;}
+ if(id>=111&&id<=124){const model=({111:()=>openAccordion(5.9,3.08,true),112:cagePendant,113:()=>metalAdvert("ROUTE 69",.50,.66,"#444c48"),114:()=>metalAdvert("MOTOR OIL",.58,.78,"#8d3529"),115:()=>metalAdvert("AUTO PARTS",.65,.53,"#3d6263"),116:()=>metalAdvert("LUBE CHANGE",.55,.69,"#98733d"),117:()=>metalAdvert("SQUIRT",.52,.83,"#97362e",true),118:fuelPriceBoard,119:()=>paperScrap(false,0),120:()=>paperScrap(true,0),121:()=>crushedSquirt(false),122:()=>crushedSquirt(true),123:satelliteDish,124:facadeFlag})[id]();group.add(model);return group;}
  function add(g,x,y,z,c,rz=0){
   g.rotateZ(rz);g.translate(x,y,z);
   const a=new Float32Array(g.attributes.position.count*3),color=new T.Color(c);
@@ -1568,8 +1568,8 @@ export function furnish(scene,world){
   return m;
  }
  const washOpening=size.gw-.6;
- dress(openAccordion(washOpening,3.08),lane,0,size.garageFront-.10,0,false,false,111);
- dress(openAccordion(washOpening,3.08),lane,0,-5.4,Math.PI,false,false,111);
+ dress(openAccordion(washOpening,3.08,true),lane,0,size.garageFront-.10,0,false,false,111);
+ dress(openAccordion(washOpening,3.08,true),lane,0,-5.4,Math.PI,false,false,111);
  dress(openAccordion(1.5,2.44),7.4,floor,-4.25,right,false,false,111);
  document.documentElement.dataset.hellOpenAccordion="3";
  for(const x of [3.15,6.35])dress(cagePendant(),x,floor+3.355,-4.65,0,false,true,112);
@@ -1589,7 +1589,8 @@ export function furnish(scene,world){
  if(!shopRoof)throw Error("Missing roof for HELL satellite dish");
  const roofY=new T.Box3().setFromObject(shopRoof).max.y;dress(satelliteDish(),5.9,roofY,.35,-.65,false,true,123);
  document.documentElement.dataset.hellDish="roof-front-visible";
- dress(facadeFlag(),7.31,roofY-.16,size.front-.10,Math.PI/4,false,true,124);
+ const roofBox=new T.Box3().setFromObject(shopRoof),cornerOffset=.68*(1-Math.SQRT1_2);
+ dress(facadeFlag(),roofBox.max.x-cornerOffset+.024,roofY-.16,roofBox.max.z-cornerOffset+.024,Math.PI/4,false,true,124);
  // Door labels follow the actual sliding door leaves.
  const signPlacements=[];
  function mount(id,x,y,z,a,host){
@@ -1636,7 +1637,11 @@ export function furnish(scene,world){
  verge(142,2.25,21.48,0,.165,2.15);
  verge(143,-4.40,20.42,Math.PI,.165,1.48);
  for(const p of posted){if(p.z>=20.1&&p.z<=22.3&&[size.traffic.entryX,size.traffic.exitX].some(x=>Math.abs(p.x-x)<size.traffic.drivewayWidth/2-.06))throw Error("Road sign in driveway "+p.id);if(p.z>22.3&&p.z<29.7)throw Error("Road sign on carriageway "+p.id);}
- document.documentElement.dataset.hellDoorPlaques="4-mounted";
+ const doorSigns=signPlacements.filter(m=>[133,134,139].includes(m.userData.id));
+ if(doorSigns.length!==4||doorSigns.some(m=>m.parent===scene||m.parent.name!==m.userData.mount))throw Error("Door plaque missing its door host");
+ const actualTires=scene.children.filter(m=>m.userData.id===102).length;
+ if(actualTires!==5)throw Error("Missing truck tyre planter: "+actualTires);
+ document.documentElement.dataset.hellDoorPlaques=doorSigns.length+"-mounted";
  document.documentElement.dataset.hellSafetySigns=String(new Set([...signPlacements.map(m=>m.userData.id),130]).size);
  document.documentElement.dataset.hellVerticalSigns=String(posted.length+1);
  document.documentElement.dataset.hellServiceDress="53";
@@ -1691,7 +1696,7 @@ export function furnish(scene,world){
  document.documentElement.dataset.hellCentreAisle="clear";
  document.documentElement.dataset.hellGondolaLoops="clear";
  document.documentElement.dataset.hellClubApproach="clear";
- if(templates.size!==Object.keys(approved).length||moving.length!==5)throw Error('Incomplete HELL furnishings');
+ if(templates.size!==Object.keys(approved).length||moving.length!==5)throw Error('Incomplete HELL furnishings: '+Object.keys(approved).filter(id=>!templates.has(Number(id))).join(','));
  document.documentElement.dataset.hellProps=String(templates.size);
  return dt=>{
   carousel.rotation.y+=dt*.32;
