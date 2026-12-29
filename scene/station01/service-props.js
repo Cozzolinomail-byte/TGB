@@ -35,6 +35,16 @@ export function cagePendant(){
 export function metalAdvert(label,w=.54,h=.72,tone="#8d3529",cardboard=false){
  const g=make("Insegna dismessa · "+label);
  const mat=cardboard?ivory:rust;
+ if(label==="ROUTE 69"){
+  const points=[[-.50,.39],[-.34,.50],[0,.44],[.34,.50],[.50,.39],[.44,.15],[.42,-.19],[.25,-.36],[0,-.50],[-.25,-.36],[-.42,-.19],[-.44,.15]];
+  const shape=new T.Shape();points.forEach(([x,y],i)=>shape[i?"lineTo":"moveTo"](x*w,y*h));shape.closePath();
+  const body=new T.ExtrudeGeometry(shape,{depth:.014,bevelEnabled:false});mesh(g,body,rust,0,h/2,-.007);
+  const c=document.createElement("canvas");c.width=256;c.height=320;const ctx=c.getContext("2d");ctx.fillStyle="#e0dac3";ctx.fillRect(0,0,256,320);ctx.strokeStyle="#303236";ctx.lineWidth=7;ctx.beginPath();points.forEach(([x,y],i)=>ctx[i?"lineTo":"moveTo"](128+x*243,160-y*307));ctx.closePath();ctx.stroke();ctx.fillStyle="#292d30";ctx.textAlign="center";ctx.font="900 43px Arial";ctx.fillText("ROUTE",128,104);ctx.fillRect(40,119,176,6);ctx.font="900 111px Arial";ctx.fillText("69",128,233);
+  for(let i=0;i<36;i++){ctx.fillStyle=i%2?"rgba(111,72,48,.25)":"rgba(132,112,85,.18)";ctx.fillRect((i*73+11)%256,(i*97+4)%320,2+i%8,2+i%5);}
+  const geo=new T.ShapeGeometry(shape),p=geo.attributes.position,uv=geo.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/w+.5,p.getY(i)/h+.5);
+  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;const face=mesh(g,geo,new T.MeshStandardMaterial({map:tex,side:T.DoubleSide,roughness:.88}),0,h/2,-.009);face.rotation.y=Math.PI;
+  return g;
+ }
  box(g,w,h,cardboard?.025:.014,0,h/2,0,mat);
  const tex=print(256,320,(c,W,H)=>{c.fillStyle=tone;c.fillRect(0,0,W,H);c.strokeStyle="#ddc999";c.lineWidth=7;c.strokeRect(12,12,W-24,H-24);c.fillStyle="#ede0b8";c.textAlign="center";c.font="900 42px Arial";const words=label.split(" ");words.forEach((s,i)=>c.fillText(s,W/2,88+i*48,W-28));c.fillStyle="#d4ab72";c.fillRect(25,H-60,W-50,10);for(let i=0;i<20;i++){c.fillStyle=i%2?"#72574a":"#b99770";c.fillRect((i*73+11)%W,(i*97+4)%H,3+i%9,2+i%4);}});
  mesh(g,new T.PlaneGeometry(w-.018,h-.018),tex,0,h/2,-.017).rotation.y=Math.PI;
