@@ -1500,9 +1500,9 @@ export function furnish(scene,world){
   if(solid){const b=new T.Box3().setFromObject(m),p=b.getCenter(new T.Vector3()),s=b.getSize(new T.Vector3());blocks.push({x:p.x,z:p.z,a:s.x/2,b:s.z/2,m});parts.push(m);}
   return m;
  }
- const opening=size.gw-.6;
- dress(openAccordion(opening,3.08),lane,0,size.garageFront-.10,0,false,false,111);
- dress(openAccordion(opening,3.08),lane,0,-5.4,Math.PI,false,false,111);
+ const washOpening=size.gw-.6;
+ dress(openAccordion(washOpening,3.08),lane,0,size.garageFront-.10,0,false,false,111);
+ dress(openAccordion(washOpening,3.08),lane,0,-5.4,Math.PI,false,false,111);
  dress(openAccordion(1.5,2.44),7.4,floor,-4.25,right,false,false,111);
  document.documentElement.dataset.hellOpenAccordion="3";
  for(const x of [3.15,6.35])dress(cagePendant(),x,floor+3.355,-4.65,0,false,true,112);
