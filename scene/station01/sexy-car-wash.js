@@ -7,7 +7,7 @@ export function carWashSign(){
  const group=new T.Group();group.name="SEXY CAR WASH · neon e lettere scatolate";
  const scale=.0035,point=(x,y,z=0)=>new T.Vector3((x-620)*scale,(1040-y)*scale,z);
  const red=new T.MeshStandardMaterial({color:0xe52521,roughness:.43,metalness:.12});
- const steel=new T.MeshStandardMaterial({color:0x526168,roughness:.55,metalness:.45});
+ const steel=new T.MeshStandardMaterial({color:0xe6bf26,roughness:.55,metalness:.35});
  function beam(x0,y0,x1,y1,w=.029){
   const a=point(x0,y0,-.10),b=point(x1,y1,-.10),dir=b.clone().sub(a);
   const m=new T.Mesh(new T.BoxGeometry(w,dir.length(),w),steel);m.position.copy(a).lerp(b,.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());group.add(m);
