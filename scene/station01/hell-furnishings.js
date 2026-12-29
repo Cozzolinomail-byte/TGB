@@ -617,7 +617,7 @@ export function prop(id){
     add(new T.TubeGeometry(line,3,.005,4,false),0,0,0,id===93?0xd2574c:0xeed465);
   }break;}
  case 95:case 96:case 97:case 98:case 99:case 100:case 101:case 109:case 110:{
-  const names={95:"ENTER",96:"EXIT",97:"ONE WAY ←",98:"STOP",99:"DIESEL ONLY",100:"NO PARKING",101:"CAR WASH →",109:"5 MPH",110:"TRUCK PARKING"};
+  const names={95:"ENTER",96:"EXIT",97:"ONE WAY ←",98:"STOP",99:"DIESEL ONLY",100:"NO PARKING",101:"CAR WASH ←",109:"5 MPH",110:"TRUCK PARKING"};
   const stop=id===98,w=stop?.61:id===97?.66:id===109?.39:.70,h=stop?.61:id===109?.53:.30;
   box(0,.88,0,.055,1.76,.055,steel);
   box(0,.026,0,.15,.052,.15,steel);
@@ -1502,7 +1502,19 @@ export function furnish(scene,world){
  document.documentElement.dataset.hellGuideProfile=templates.get(43).userData.guideProfile;
  document.documentElement.dataset.hellCarWashArtwork="reference-trace";
  put(60,-19.5,4.5,.008,right);
- document.documentElement.dataset.hellParking='four-aligned-stalls';
+ // Extra passenger stalls along the western desert edge, frontage and rear apron.
+ const parkPaint=new T.MeshBasicMaterial({color:0xe9e5d9});
+ function paintBar(x,z,w,d,y=.014){const m=new T.Mesh(new T.BoxGeometry(w,.006,d),parkPaint);m.position.set(x,y,z);m.name="Parcheggio · linea stallo";scene.add(m);}
+ for(let j=0;j<=3;j++)paintBar(-19.5,10.05+j*2.7,5.23,.09);
+ paintBar(-22.135,14.1,.10,8.2);
+ for(const x of [-6.0,-2.8,-1.6,1.1,3.8,6.5])paintBar(x,17.625,.09,4.85);
+ paintBar(.25,20.05,12.5,.10);
+ for(let j=0;j<7;j++){const m=new T.Mesh(new T.BoxGeometry(.08,.006,1.48),parkPaint);m.rotation.y=-Math.PI/4;m.position.set(-2.2,.015,15.9+j*.60);scene.add(m);}
+ for(let j=0;j<=4;j++)paintBar(-20.1+j*2.7,-10.65,.09,4.8,-.736);
+ paintBar(-14.7,-8.25,10.8,.10,-.736);
+ paintBar(-13.25,-19.05,15.5,.10,-.736);paintBar(-13.25,-15.55,15.5,.10,-.736);
+ paintBar(-21,-17.3,.10,3.5,-.736);paintBar(-5.5,-17.3,.10,3.5,-.736);
+ document.documentElement.dataset.hellParking="53-front-west-rear";
  const borderMat=new T.MeshStandardMaterial({color:0xd9cbb4,roughness:.95}),soilMat=new T.MeshStandardMaterial({color:0xb79a73,roughness:1});
  const near=size.traffic.roadZ-size.traffic.roadWidth/2,bedZ=(20.1+near)/2,bedD=near-20.1-.44;
  const beds=[[-21,5.4],[-7.1,6.5],[0,6.5],[7.1,6.5],[21,5.4]];
@@ -1523,9 +1535,22 @@ export function furnish(scene,world){
  put(81,.72,bedZ+.53,.165,Math.PI);
  document.documentElement.dataset.hellTirePlanters="5";
  document.documentElement.dataset.hellGardenBeds=String(beds.length);
- put(93,-4.28,-1.95,world.ground(-4.28,-1.95),-right,true);put(94,-4.28,-.97,world.ground(-4.28,-.97),-right,true);
- for(const [id,x,z,a] of [[95,10.60,20.72,0],[96,-10.60,20.72,Math.PI],[97,-7.2,17.8,0],[98,-10.70,21.64,Math.PI],[99,-3.25,12.25,0],[100,8.0,3.8,0],[101,15.2,3.5,0],[109,18.55,19.3,0],[110,-10.5,15.7,0]])put(id,x,z,world.ground(x,z),a,true);
- document.documentElement.dataset.hellVerticalSigns='9';
+ for(const [id,x,z,a] of [[93,-4.65,-2.12,-1.25],[94,-4.78,-.76,-1.94],[93,-4.85,-3.45,-.7],[94,-5.82,-2.58,2.4],[93,16.3,-1.4,.62]])put(id,x,z,world.ground(x,z),a,true);
+ const fallen=put(94,-22.3,bedZ+.10,.165,0);fallen.rotation.set(.12,-.40,Math.PI/2);fallen.position.y=.48;
+
+ // Roadside posts sit in planting strips, on curbs or outside the paved travel lanes.
+ const posted=[];
+ function addPost(id,x,z,a,base=world.ground(x,z)){
+   const m=put(id,x,z,base,a);m.userData.roadPost=true;
+   blocks.push({x,z,a:.085,b:.085,m});parts.push(m);posted.push({id,x,z});return m;
+ }
+ for(const [id,x,z,a,base] of [
+   [95,18.75,20.92,0,.165],[109,19.65,21.82,0,.165],
+   [98,-18.80,21.65,Math.PI,.165],[96,-10.02,20.82,Math.PI,.165],
+   [97,-7.10,21.5,0,.165],[99,3.02,11.0,right,.12],
+   [100,15.42,.85,-right,0],[101,14.60,1.20,0,.12],
+   [110,-22.35,-17.25,right,-.75]
+ ])addPost(id,x,z,a,base);
  document.documentElement.dataset.hellStorageDress='stocked-vintage';
  // Patch 50–51: independent props preserve original approved asset IDs.
  function dress(m,x,y,z,a=0,solid=false,ceiling=false,id){
@@ -1558,20 +1583,56 @@ export function furnish(scene,world){
  const roofY=new T.Box3().setFromObject(shopRoof).max.y;dress(satelliteDish(),5.9,roofY,.35,-.65,false,true,123);
  document.documentElement.dataset.hellDish="roof-front-visible";
  dress(facadeFlag(),7.31,roofY-.16,size.front-.10,Math.PI/4,false,true,124);
- // Patch 52: wall-mounted enamel signage at functional points.
- for(const col of parts.filter(m=>m.userData.hellIslandColumn)){
-  put(125,col.position.x,col.position.z+.356,1.57,0);
-  put(126,col.position.x,col.position.z-.356,1.57,Math.PI);
+ // Door labels follow the actual sliding door leaves.
+ const signPlacements=[];
+ function mount(id,x,y,z,a,host){
+  const m=put(id,x,z,y,a);m.userData.mount=host?.name||"surface";signPlacements.push(m);
+  if(host){host.updateMatrixWorld(true);m.updateMatrixWorld(true);host.attach(m);}
+  return m;
  }
- put(127,13.55,.37,1.75,-right);
- put(128,4.78,-2.765,floor+1.65,0);
- put(129,size.entry,size.front-.11,floor+2.55,Math.PI);
+ function leaf(name){const host=parts.find(m=>m.name===name&&m.scale.y>2.3&&m.scale.y<2.5);if(!host)throw Error("Missing sign door "+name);return host;}
+ for(const [id,name] of [[133,"Porta bagno"],[134,"Porta magazzino"],[139,"Scarico"]]){
+  const h=leaf(name),side=name==="Scarico"?-1:1;
+  mount(id,h.position.x,floor+1.65,h.position.z+side*(h.scale.z/2+.019),side===1?0:Math.PI,h);
+ }
+ mount(139,-.78+.029,floor+1.38,-5.18,right,parts.find(m=>m.name==="Porta camerino occupato"));
+ mount(129,size.entry,floor+3.16,size.front-.093,Math.PI);
+ mount(138,3.0,floor+2.66,-5.781,0);
+ mount(138,7.285,floor+2.73,-4.25,-right);
+ for(const col of parts.filter(m=>m.userData.hellIslandColumn)){
+   const x=col.position.x,z=col.position.z,dy=col.scale.z/2+.014;
+   mount(125,x,1.94,z+dy,0,col);mount(126,x,1.94,z-dy,Math.PI,col);
+   mount(137,x,1.38,z+dy,0,col);
+ }
+ // Actual electrical cabinets: rear cabinet, exterior wash-side cabinet and control console.
+ mount(136,-.8,1.91,-6.264,Math.PI);mount(135,-.8,1.50,-6.264,Math.PI);
+ mount(136,14.243,1.91,-2,right);mount(135,14.243,1.51,-2,right);
+ mount(135,13.457,.61,-.92,-right);
+ mount(127,10.75,3.235,.405,0);
+ mount(145,13.785,1.90,-2.45,-right);
+ mount(128,7.285,1.75,-3.28,-right);
+ mount(128,4.76,floor+1.68,-2.879,0);
+ mount(137,4.78,floor+1.46,-2.766,0);mount(137,13.63,1.44,-1.55,-right);mount(137,6.95,floor+1.46,-3.15,Math.PI);
  put(130,1.50,-5.43,floor,0);
- const roadStand=(id,x,z,a)=>{const m=put(id,x,z,1.58,a);const pole=new T.Mesh(new T.BoxGeometry(.055,1.6,.055),borderMat);pole.position.set(x,.8,z);pole.name="Palo segnaletica";scene.add(pole);return m;};
- roadStand(131,-9.15,20.72,0);roadStand(132,10.05,17.7,Math.PI/2);
- document.documentElement.dataset.hellSafetySigns="8";
- document.documentElement.dataset.hellVerticalSigns="11";
- document.documentElement.dataset.hellServiceDress="52";
+ mount(146,-2.61,1.64,-5.5,-right);
+ function verge(id,x,z,a,base=.165,y=1.65){
+  const m=put(id,x,z,base+y,a);m.userData.roadPost=true;
+  const metal=new T.MeshStandardMaterial({color:0x858b8a,metalness:.40,roughness:.72});
+  const pole=new T.Mesh(new T.BoxGeometry(.058,y,.058),metal);pole.position.set(x,base+y/2,z);pole.name="Palo · "+signSpecs[id].head;scene.add(pole);
+  blocks.push({x,z,a:.06,b:.06,m:pole});parts.push(pole);posted.push({id,x,z});return m;
+ }
+ mount(131,-18.80,.165+1.66,21.65+.062,0);
+ verge(144,-9.6,21.75,0);
+ verge(132,10.25,21.48,0);
+ verge(140,-.9,21.15,right);
+ verge(141,-4.60,21.18,right,.165,1.94);
+ verge(142,2.25,21.48,0,.165,2.15);
+ verge(143,-4.40,20.26,Math.PI,.165,1.48);
+ for(const p of posted){if(p.z>=20.1&&p.z<=22.3&&[size.traffic.entryX,size.traffic.exitX].some(x=>Math.abs(p.x-x)<size.traffic.drivewayWidth/2-.06))throw Error("Road sign in driveway "+p.id);if(p.z>22.3&&p.z<29.7)throw Error("Road sign on carriageway "+p.id);}
+ document.documentElement.dataset.hellDoorPlaques="4-mounted";
+ document.documentElement.dataset.hellSafetySigns=String(new Set([...signPlacements.map(m=>m.userData.id),130]).size);
+ document.documentElement.dataset.hellVerticalSigns=String(posted.length+1);
+ document.documentElement.dataset.hellServiceDress="53";
  // Reuse the same red PUSH bin, facing the customer aisle and the wash approach.
  put(51,1.40,1.60,floor,Math.PI,true);
  put(51,14.55,.45,world.ground(14.55,.45),0,true);
