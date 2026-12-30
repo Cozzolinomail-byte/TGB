@@ -15,9 +15,10 @@ export function mountSignCensus({scene,world,layout,canvas,store,focus,showPlan,
   // Only top-level prop instances; do not count nested copies or separate pole geometry.
   for(let p=m.parent;p&&p!==scene;p=p.parent)if(isSign(p.userData.id))return;
   const pos=m.getWorldPosition(new T.Vector3()),box=new T.Box3().setFromObject(m),spec=signSpecs[id];
-  const road=[95,96,97,98,99,100,101,109,110].includes(id);
+  const road=[95,96,97,98,99,101,110].includes(id);
   const target=box.getCenter(new T.Vector3());
   if(road){target.copy(pos);target.y+=id===98?1.66:1.61;target.add(new T.Vector3(0,0,.075).applyQuaternion(m.getWorldQuaternion(new T.Quaternion())));}
+  if(id===118){target.copy(pos);target.y+=2.32;target.add(new T.Vector3(0,0,.075).applyQuaternion(m.getWorldQuaternion(new T.Quaternion())));}
   const local=m.worldToLocal(target.clone()),key=layout+"-"+id+"-"+(counts[id]=(counts[id]||0)+1);
   const zone=pos.z>=20.1?"Spartitraffico / strada":pos.z<-6?"Retro":pos.x>7.5&&pos.z<1?"Lavaggio":pos.x>=world.size.left&&pos.x<=7.5&&pos.z<world.size.front?(pos.z<world.size.split?(pos.x<(world.size.bathEnd??world.size.divider)?"Bagno":"Magazzino"):"Negozio"):"Piazzale";
   entries.push({key,id,m,local,zone,name:names[id]||[spec.head,...spec.lines].join(" "),initial:pos.toArray().map(n=>+n.toFixed(3)),road:road||!!m.userData.roadPost});
@@ -25,7 +26,7 @@ export function mountSignCensus({scene,world,layout,canvas,store,focus,showPlan,
  entries.sort((a,b)=>a.zone.localeCompare(b.zone,"it")||a.id-b.id||a.initial[0]-b.initial[0]||a.initial[2]-b.initial[2]);
  entries.forEach((e,i)=>e.number=i+1);
  if(!entries.length)return null;
- const storageKey="tgb.sign-census."+layout+".53";
+ const storageKey="tgb.sign-census."+layout+".54";
  let decisions={};try{decisions=JSON.parse(store.getItem(storageKey)||"{}")||{}}catch{}
  let selected=0,opened=false,overview=false,auditRun=0;
  const audits=new Map();
@@ -122,7 +123,7 @@ export function mountSignCensus({scene,world,layout,canvas,store,focus,showPlan,
   }
   requestAnimationFrame(next);
  }
- function payload(){return {version:"HELL 53 · censimento",layout,units:"m",signs:entries.map(e=>({number:e.number,key:e.key,asset:e.id,name:e.name,zone:e.zone,xyz:e.initial,mount:e.m.userData.mount||null,visibility:audits.get(e.key)||null,...(decisions[e.key]||{})}))};}
+ function payload(){return {version:"HELL 54 · censimento",layout,units:"m",signs:entries.map(e=>({number:e.number,key:e.key,asset:e.id,name:e.name,zone:e.zone,xyz:e.initial,mount:e.m.userData.mount||null,visibility:audits.get(e.key)||null,...(decisions[e.key]||{})}))};}
  async function exportNotes(){const json=JSON.stringify(payload(),null,2);output.value=json;output.hidden=false;output.focus();output.select();try{await navigator.clipboard.writeText(json);progress.textContent="JSON copiato"}catch{progress.textContent="Seleziona e copia il JSON";}}
  function frame(camera,plan){
   if(!opened)return;
