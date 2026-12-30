@@ -768,8 +768,11 @@ function draw() {
   actor.joints.head.visible = true;
 }
 r.setAnimationLoop(draw);
-if (query.has("test"))
+// The compiled station embeds layout parameters. Read the explicit test flag
+// independently, without replacing the embedded station identity or camera.
+if (query.has("test") || new URLSearchParams(location.search).has("test"))
   window.test = {
+    scene,
     walk,
     get path() {
       return path;
