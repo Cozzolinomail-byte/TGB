@@ -337,7 +337,7 @@
  ],
  "100": [
   "Piazzale ed esterni",
-  "Cartello NO PARKING"
+  "NO PARKING · targa da parete"
  ],
  "101": [
   "Piazzale ed esterni",
@@ -373,7 +373,7 @@
  ],
  "109": [
   "Piazzale ed esterni",
-  "Cartello SPEED LIMIT 5 MPH"
+  "SPEED LIMIT 5 MPH · targa su palo condiviso"
  ],
  "110": [
   "Piazzale ed esterni",
@@ -433,7 +433,7 @@
  ],
  "124": [
   "Piazzale ed esterni",
-  "Bandiera USA · asta facciata 45°"
+  "Bandiera USA · caduta naturale"
  ],
  "125": [
   "Piazzale ed esterni",
@@ -469,7 +469,7 @@
  ],
  "133": [
   "Bagno",
-  "RESTROOM · pittogrammi uomo/donna"
+  "Bagno · pittogrammi uomo, donna, accessibilità"
  ],
  "134": [
   "Magazzino e personale",
@@ -522,5 +522,9 @@
  "146": [
   "Piazzale ed esterni",
   "NO PARKING · fire lane"
+ ],
+ "147": [
+  "Magazzino e personale",
+  "Ventilatore a piantana · vintage, gabbia metallica"
  ]
 }
