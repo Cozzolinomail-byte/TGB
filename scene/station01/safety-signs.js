@@ -19,7 +19,7 @@ export const signSpecs={
  139:{head:"PRIVATE",lines:["STAFF ONLY"],type:"room",w:.38,h:.22},
  140:{head:"ROUTE",lines:["69"],type:"shield",w:.73,h:.81},
  141:{head:"CAUTION",lines:[],type:"family",w:1.04,h:.70},
- 142:{head:"LAS VEGAS",lines:["WEST  ←"],type:"guide",w:1.10,h:.46},
+ 142:{head:"LAS VEGAS",lines:["WEST  ↑"],type:"guide",w:1.10,h:.46},
  143:{head:"RESERVED",lines:["PARKING"],type:"parking",w:.34,h:.48,icon:"access"},
  144:{head:"WRONG WAY",lines:[],type:"red",w:.74,h:.37},
  145:{head:"DANGER",lines:["MOVING PARTS","KEEP CLEAR"],type:"danger",w:.43,h:.31},
