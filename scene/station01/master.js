@@ -1060,36 +1060,61 @@ export function master(
       for(const x of [-7,7]){arrow(x,lane,Math.PI/2,1.25);arrow(x,pumpZ-2.1,Math.PI/2,1);}
       word("ENTER",entryX,19,0);word("EXIT",exitX,19,Math.PI);
     }else{
-      // Station access only: keep the public road markings conventional (double yellow and white edges).
-      // Entrance and exit are 7 m wide; no paint is placed on the planting strips or stall rows.
-      arrow(entryX,19.5,0,1.25);word("ENTER",entryX,17.6,0,2.7,.73);
-      word("STOP",exitX,20.0,Math.PI,2.6,.79);surface("Linea arresto uscita",exitX,21.30,6.65,.18,whitePaint,.038);
-      arrow(exitX,17.7,Math.PI,1.25);word("EXIT",exitX,15.9,Math.PI,2.6,.73);
-      // Position before the pump islands, read while travelling toward -X.
-      word("DIESEL",7.7,lane-1.0,Math.PI/2,2.55,.88);
-       word("TRUCK",8.0,lane+3.9,Math.PI/2,2.55,.88);
-       word("NO TRUCK",8.5,pumpZ-1.55,Math.PI/2,2.7,.77);
-       word("SLOW",14.5,11.0,0,2.6,.80);
-       word("TRUCK EXIT",-10.0,12.9,Math.PI/2,3.1,.85);
-       word("NO TRUCK",-13.6,2.9,Math.PI,2.7,.75);
-       for(const z of [pumpZ,lane-2.6,lane+2.6]){
-         arrow(-5.4,z,Math.PI/2,.84);
-         arrow(5.5,z,-Math.PI/2,.84);
-       }
-       arrow(15.05,15.2,0,1.10);arrow(14.55,6.65,0,1.1);
-      // The car-wash approach is northbound, centered on the tunnel.
-      word("CAR WASH",10.75,4.3,0,3.2,.80);arrow(10.75,2.6,0,.90);
-      function turn(points,material){
-        const curve=new T.CatmullRomCurve3(points.map(([x,z])=>new T.Vector3(x,.037,z)),false,"centripetal");
-        const positions=[];const n=32;
-        for(let i=0;i<n;i++){const a=curve.getPoint(i/n),b=curve.getPoint((i+1)/n),v=b.clone().sub(a).normalize(),side=new T.Vector3(-v.z,0,v.x).multiplyScalar(.065);const p=a.clone().add(side),q=a.clone().sub(side),r=b.clone().add(side),t=b.clone().sub(side);positions.push(...p.toArray(),...r.toArray(),...q.toArray(),...q.toArray(),...r.toArray(),...t.toArray());}
-        const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(positions,3));g.computeVertexNormals();const m=new T.Mesh(g,material.clone());m.material.side=T.DoubleSide;m.name="Linea di raccordo svolta";scene.add(m);
+      // Rebuilt from the director's annotated plan, not an overlay on revision 53.
+      // Ground marks are exclusively white inside the lot. The orange marks in the
+      // reference designate the west return elevation, not painted lines.
+      const marks=[];
+      function flow(x,z,yaw,scale=1){arrow(x,z,yaw,scale);const m=scene.children.at(-1);m.userData.hellPaint54b="arrow";marks.push(m);}
+      function legend(label,x,z,yaw,w,h){word(label,x,z,yaw,w,h);const m=scene.children.at(-1);m.userData.hellPaint54b="legend";marks.push(m);}
+      function stroke(points,width=.13){
+        const curve=new T.CatmullRomCurve3(points.map(([x,z])=>new T.Vector3(x,0,z)),false,"centripetal");
+        const ps=[];const n=36;
+        for(let i=0;i<n;i++){
+          const a=curve.getPoint(i/n),b=curve.getPoint((i+1)/n),v=b.clone().sub(a).normalize(),side=new T.Vector3(-v.z,0,v.x).multiplyScalar(width/2);
+          const corners=[a.clone().add(side),b.clone().add(side),a.clone().sub(side),b.clone().sub(side)];
+          for(const j of [0,1,2,2,1,3]){const p=corners[j];p.y=ground(p.x,p.z)+.032;ps.push(...p.toArray());}
+        }
+        const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(ps,3));g.computeVertexNormals();
+        const m=new T.Mesh(g,whitePaint.clone());m.material.side=T.DoubleSide;m.name="Segnaletica 54B · bordo corsia";m.userData.hellPaint54b="edge";scene.add(m);marks.push(m);
       }
-      // Two inner edge curves guide right-hand circulation at the mouths, not through the middle of parking stalls.
-      turn([[11.12,21.9],[11.12,19.5],[10.65,17.2],[9.2,15.8],[7.3,15.4]],whitePaint);
-      turn([[-7.3,15.4],[-9.2,15.8],[-10.65,17.2],[-11.12,19.5],[-11.12,21.9]],whitePaint);
-      turn([[12.95,9.3],[12.95,6.8],[12.55,5.1],[12.45,3.3],[12.45,1.0]],yellow);
-      document.documentElement.dataset.hellRoadPaint="54-author-schema";
+      function bentArrow(points,scale=1){
+        stroke(points,.18*scale);
+        const end=points.at(-1),prev=points.at(-2),yaw=Math.atan2(prev[0]-end[0],prev[1]-end[1]);
+        flow(end[0],end[1],yaw,.68*scale);
+      }
+      // Right entrance: one continuous outer approach and a left turn into the forecourt.
+      // The former semicircle around front parking and the yellow wash stripe are gone.
+      stroke([[17.85,21.95],[17.85,17.4],[17.85,10.5],[17.25,5.4],[15.9,3.8]]);
+      flow(15.05,19.1,0,1.30);
+      legend("ENTER",15.05,21.0,0,2.4,.74);
+      bentArrow([[13.15,18.75],[13.15,17.2],[11.95,16.0],[10.45,16.0]],1.0);
+      flow(15.05,10.7,0,1.1);legend("SLOW",15.05,12.4,0,2.5,.80);
+      bentArrow([[14.8,7.1],[14.5,5.4],[12.9,4.0]],.95);
+      legend("CAR WASH",10.75,3.6,0,3.05,.78);
+      // Three paired arrows outside the pump island ends, as drawn in purple.
+      // The right side leaves the island toward the outer aisle (truck nose is east);
+      // left side returns toward the exit. Never paint over the concrete island.
+      const rows=[pumpZ,lane-2.6,lane+2.6];
+      for(const z of rows){
+        flow(-5.65,z,Math.PI/2,1.12);
+        flow(5.65,z,-Math.PI/2,1.12);
+      }
+      legend("NO TRUCK",8.65,pumpZ, -Math.PI/2,3.0,.90);
+      legend("DIESEL",9.15,lane-2.6,-Math.PI/2,2.7,.90);
+      legend("TRUCK",9.15,lane+2.6,-Math.PI/2,2.6,.90);
+      // Western departure turns into the left driveway; kept clear of stall ends.
+      bentArrow([[-8.0,10.0],[-10.25,10.0],[-12.6,11.0],[-13.65,12.4]],1);
+      bentArrow([[-8.0,15.1],[-10.4,15.1],[-12.4,16.0],[-13.7,17.15]],1);
+      legend("TRUCK EXIT",-11.3,13.3,Math.PI/2,3.2,.92);
+      legend("EXIT",exitX,18.5,Math.PI,2.6,.82);
+      flow(exitX,19.65,Math.PI,.90);
+      legend("STOP",exitX,20.55,Math.PI,2.5,.70);
+      const stop=surface("Linea arresto uscita",exitX,21.57,6.65,.18,whitePaint,.038);
+      stop.userData.hellPaint54b="stop";marks.push(stop);
+      if(marks.filter(m=>m.userData.hellPaint54b==="legend").length!==9)throw Error("Incomplete HELL road legends");
+      document.documentElement.dataset.hellRoadPaint="54b-rebuilt";
+      document.documentElement.dataset.hellRoadLegends=marks.filter(m=>m.userData.hellPaint54b==="legend").map(m=>m.name.replace("Segnaletica · ","")).join("|");
+      document.documentElement.dataset.hellRoadArrows=String(marks.filter(m=>m.userData.hellPaint54b==="arrow").length);
     }
     document.documentElement.dataset.trafficFlow="right-in-left-out";
     document.documentElement.dataset.trafficAccess=[entryX,exitX,roadZ].join(",");
