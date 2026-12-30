@@ -1321,11 +1321,14 @@ export function furnish(scene,world){
   return m;
  }
  const stand=(id,x,z,a=0)=>put(id,x,z,floor,a,true);
- put(64,size.entry+1.62,size.front+.53,floor,0,true);
- put(74,size.entry-1.77,size.front+.53,floor,0,true);
+ const layout54=globalThis.dam54?.placements ?? {board64:1.62,board74:-1.77,objects:[]};
+ put(64,size.entry+layout54.board64,size.front+.53,floor,0,true);
+ put(74,size.entry+layout54.board74,size.front+.53,floor,0,true);
  document.documentElement.dataset.hellSandwichBoards="2";
  const panelCanvas=document.createElement("canvas");panelCanvas.width=panelCanvas.height=128;
- const pc=panelCanvas.getContext("2d");pc.fillStyle="#672028";pc.fillRect(0,0,128,128);pc.fillStyle="#ad222e";pc.fillRect(2,2,124,124);pc.fillStyle="#b72934";pc.fillRect(3,3,122,3);
+ const pc=panelCanvas.getContext("2d");
+ const tiles=globalThis.dam54?.ceiling ?? [["#672028",0,0,128,128],["#ad222e",2,2,124,124],["#b72934",3,3,122,3]];
+ for(const [color,x,y,w,h] of tiles){pc.fillStyle=color;pc.fillRect(x,y,w,h);}
  const panelTex=new T.CanvasTexture(panelCanvas);panelTex.colorSpace=T.SRGBColorSpace;panelTex.wrapS=panelTex.wrapT=T.RepeatWrapping;panelTex.repeat.set(size.width/.60,size.depth/.60);
  const ceiling=new T.Mesh(cornerFloor(size.width,size.depth,.022),new T.MeshStandardMaterial({map:panelTex,roughness:.76,side:T.DoubleSide}));
  ceiling.name="Controsoffitto rosso · pannelli 60 cm";ceiling.position.set(size.left+size.width/2,floor+3.378,size.front-size.depth/2);scene.add(ceiling);roofs.push(ceiling);
@@ -1702,6 +1705,10 @@ export function furnish(scene,world){
  const bins=blocks.filter(b=>b.m.userData.id===51);
  if(bins.length!==5)throw Error("HELL bin placement incomplete");
  document.documentElement.dataset.hellBins=String(bins.length);
+ for(const {id,x,z,angle} of layout54.objects){
+  const m=put(id,x,z,world.ground(x,z),angle,true);
+  m.userData.pilotInstance=true;
+ }
  for(const [name,geometries] of batches){
   if(!geometries.length)continue;
   const mesh=new T.Mesh(mergeGeometries(geometries),paint);

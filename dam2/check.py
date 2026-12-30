@@ -1,0 +1,97 @@
+import json,sys,hashlib,threading,os
+from pathlib import Path
+from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+from functools import partial
+from playwright.sync_api import sync_playwright
+sys.path.insert(0,'studio/dam')
+from check54 import check54
+
+base=Path('.dam2')
+stage=base/'stage'
+state=json.loads((base/'state.json').read_text())
+manifest=json.loads((stage/state['release']).read_text())
+level=4 if '--full' in sys.argv else state['level']
+legacy='--legacy' in sys.argv
+def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+if not legacy:
+    assert digest(stage/'index.html')==state['index']
+    for name in [state['release'],*manifest['files']]:
+        assert digest(stage/name)==name.split('.')[0],name
+class Handler(SimpleHTTPRequestHandler):
+    def log_message(self,*args):pass
+server=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(stage)))
+threading.Thread(target=server.serve_forever,daemon=True).start()
+url='http://127.0.0.1:%s/'%server.server_port
+params='?test=1&pianta=hell&modo=orbita&tetti=1&vista=esterno&insegna=2'
+station=url+manifest['station']+params
+if legacy:station=(Path(os.getenv("LEGACY_ROOT","."))/'scene/station01/dist/stations/hell.html').resolve().as_uri()+'?test=1'
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader'])
+    errors=[]
+    def page(w=1050,h=720):
+        p=browser.new_page(viewport={'width':w,'height':h},has_touch=True)
+        p.on('pageerror',lambda e: (errors.append(str(e)),print(e,flush=True)))
+        p.on('response',lambda r:errors.append(r.url) if r.status>=400 else None)
+        p.set_default_timeout(90000)
+        return p
+    p=page(390,360) if level<3 else page()
+    p.goto(station)
+    p.wait_for_function('window.test?.scene?.isScene && document.documentElement.dataset.signCensusCount==="43"')
+    snap=p.evaluate("""()=>{
+      const {scene,world,census,actor}=test, geometry={},materials={},extra=[],boards=[];
+      let texture;
+      scene.traverse(m=>{
+        if(m.geometry){
+          const k=m.geometry.type+':'+m.geometry.attributes.position?.count;
+          geometry[k]=(geometry[k]||0)+1;
+        }
+        for(const mat of [m.material].flat().filter(Boolean)){
+          const key=[mat.type,mat.color?.getHex(),mat.roughness,mat.metalness,!!mat.map].join('/');
+          materials[key]=(materials[key]||0)+1;
+          const im=mat.map?.image;
+          if(im?.width===128&&im.height===128&&im.getContext && mat.map.repeat.x>2){
+            const ctx=im.getContext('2d');
+            if(ctx&&ctx.getImageData(0,0,1,1).data[0]===103)texture=Array.from(ctx.getImageData(10,10,1,1).data);
+          }
+        }
+      });
+      for(const b of world.blocks){
+        if(b.m?.userData.pilotInstance)extra.push([b.x,b.z,b.a,b.b]);
+        if(b.m?.userData.id===64)boards.push(b.m.position.x)
+      }
+      return {geometry,materials,extra,boards,texture,actor:!!actor,blocks:world.blocks.length,signs:census.payload().signs.map(s=>[s.asset,s.xyz,s.mount])}
+    }""")
+    print('L',level,'texture',snap.get('texture'),'board',snap['boards'],'extra',snap['extra'],'blocks',snap['blocks'],flush=True)
+    assert snap['actor'] and snap['geometry'] and snap['materials']
+    cfg=json.loads((stage/manifest['config']).read_text())
+    assert snap['texture']==list(bytes.fromhex(cfg['ceiling'][1][0][1:]))+[255]
+    assert len(snap['extra'])==len(cfg['placements']['objects'])
+    assert abs(snap['boards'][0]-2.95-cfg['placements']['board64'])<1e-5
+    if '--snapshot' in sys.argv:Path(sys.argv[-1]).write_text(json.dumps(snap,sort_keys=True))
+    if level>=2:
+        assert p.evaluate('test.world.blocks.every(b=>[b.x,b.z,b.a,b.b].every(Number.isFinite))')
+        if level==2:p.evaluate('test.census.open();test.census.close()')
+    if level>=3:check54(p,errors)
+    p.close()
+    if level>=4:
+        for identity in ['04','fossil','gasino','exx']:
+            p=page(520,360)
+            target=Path('scene/station01/dist/stations/'+identity+'.html').resolve().as_uri() if legacy else station.replace('pianta=hell','pianta='+identity)
+            p.goto(target)
+            p.wait_for_function("document.documentElement.dataset.trafficTruck==='exit' && document.documentElement.dataset.trafficFlow==='right-in-left-out'")
+            p.close()
+            print(identity,'OK',flush=True)
+        p=page(390,844)
+        p.goto((Path('studio/dam/CastDAM.html').resolve().as_uri() if legacy else url)+'#stazioni')
+        p.locator('article').filter(has_text='54B').get_by_text('Vista 3D').tap()
+        p.frame_locator('#demo iframe').locator('html[data-sign-census-count="43"]').wait_for()
+        p.locator('#leave').tap()
+        p.evaluate("location.hash='oggetti'")
+        p.locator('[id^=arredo-]').first.wait_for(state='attached')
+        assert p.locator('[id^=arredo-]').count()==132
+        p.close()
+        print('Touch DAM OK',flush=True)
+    browser.close()
+    assert not errors,errors
+if not legacy and not sys.flags.optimize:
+    (base/'checked.json').write_text(json.dumps(state))

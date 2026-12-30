@@ -33,8 +33,8 @@ for(const card of archive.stazioni){
 }
 archive.oggetti=JSON.parse(fs.readFileSync("oggetti.json"))
 for(const card of archive.oggetti)card.push(fs.readFileSync("oggetti/"+card[0]+".webp").toString("base64"))
-const game=fs.readFileSync(dist+'game.js').toString('base64')
-const page=fs.readFileSync(dist+'index.html','utf8').replace('src="game.js"','src="data:text/javascript;base64,'+game+'"')
+const game=process.env.DAM2_CATALOG?'':fs.readFileSync(dist+'game.js').toString('base64')
+const page=process.env.DAM2_CATALOG?'':fs.readFileSync(dist+'index.html','utf8').replace('src="game.js"','src="data:text/javascript;base64,'+game+'"')
 const pumpJS=(await build({entryPoints:['extra/hell-pump.mjs'],bundle:true,minify:true,write:false,define:{TGB_GLB_BASE64:JSON.stringify(fs.readFileSync('extra/hell-pump-11.glb').toString('base64'))}})).outputFiles[0].text
 const pumpPage=fs.readFileSync('extra/hell-pump.page.html','utf8').replace('/*APP*/',()=>pumpJS)
 fs.writeFileSync('pump-render.html',pumpPage.replace('<html lang="it">','<html lang="it" data-thumbnail>'))
@@ -58,6 +58,10 @@ const latest=[
  ['oggetti',"HELL'S · Distributore 11",'In revisione',"Piede grigio più chiaro, fiamme avvolgenti, testata gialla e bordo rosso. Modello originale presente su tutte e tre le isole della stazione HELL’S.",'pump',-1]
 ].map(([section,title,status,detail,file,logo])=>({section,title,status,detail,html:(file==='pump'?Buffer.from(pumpPage):file==='goalpost'?Buffer.from(goalpostPage):fs.readFileSync('extra/'+file)).toString('base64'),image:file==='goalpost'&&goalpostThumb?goalpostThumb:logo<0?pumpThumb:'data:image/svg+xml;base64,'+Buffer.from(currentLogos[logo][1]).toString('base64')}))
 const version=(process.env.GITHUB_SHA||'locale').slice(0,8)
+if(process.env.DAM2_CATALOG){
+ fs.writeFileSync(process.env.DAM2_CATALOG,JSON.stringify({archive,latest,currentLogos,refs,demos,data,js}))
+}else{
 fs.writeFileSync('CastDAM.html',fs.readFileSync('page.html','utf8').replace('/*ARCHIVE*/',()=>JSON.stringify(archive)).replace('/*LATEST_ASSETS*/',()=>JSON.stringify(latest)).replace('/*CURRENT_LOGOS*/',()=>JSON.stringify(currentLogos)).replace('/*BUILD_VERSION*/',()=>version).replace('/*STATION_PAGE*/',Buffer.from(page).toString('base64')).replace('/*REFS*/',()=>JSON.stringify(refs)).replace('/*DEMOS*/',()=>JSON.stringify(demos)).replace('/*CARDS*/',()=>JSON.stringify(data)).replace('/*APP*/',()=>js))
 fs.copyFileSync('CastDAM.html',dist+'dam.html')
+}
 }
