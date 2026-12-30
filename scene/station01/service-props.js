@@ -82,5 +82,12 @@ export function satelliteDish(){
 export function facadeFlag(){
  const g=make("Bandiera USA · asta facciata 45 gradi");box(g,.16,.22,.07,0,0,0);rod(g,[0,0,.035],[0,1.02,1.055],.025);mesh(g,new T.IcosahedronGeometry(.043,0),ivory,0,1.02,1.055);
  const mat=print(380,200,(c,W,H)=>{for(let j=0;j<13;j++){c.fillStyle=j%2?"#ddd6bc":"#a83f41";c.fillRect(0,j*H/13,W,H/13+1);}const a=W*.40,b=H*7/13;c.fillStyle="#384a6b";c.fillRect(0,0,a,b);c.fillStyle="#ded7be";for(let r=0;r<9;r++){const n=r%2?5:6;for(let j=0;j<n;j++){const x=(j+(r%2?1:.5))*a/6,y=(r+.5)*b/9;c.beginPath();for(let k=0;k<10;k++){const t=k*Math.PI/5-Math.PI/2,rr=k%2?1.5:3.3;k?c.lineTo(x+Math.cos(t)*rr,y+Math.sin(t)*rr):c.moveTo(x+Math.cos(t)*rr,y+Math.sin(t)*rr);}c.closePath();c.fill();}}});
- const geo=new T.PlaneGeometry(1.02,.58,6,2),p=geo.attributes.position;for(let i=0;i<p.count;i++){const u=(p.getX(i)+.51)/1.02,v=(p.getY(i)+.29)/.58;p.setXYZ(i,.075*Math.sin(u*8+v*1.1)*u,.56+v*.45-.09*u,.62+u*1.02+v*.45);}geo.computeVertexNormals();mesh(g,geo,mat);return g;
+ // Static hanging cloth: hoist stays on the inclined staff, free edge drops under gravity.
+ const geo=new T.PlaneGeometry(1.02,.58,18,10),p=geo.attributes.position;
+ for(let i=0;i<p.count;i++){
+   const u=(p.getX(i)+.51)/1.02,v=(p.getY(i)+.29)/.58;
+   const droop=u*u,fold=.036*Math.sin(u*11+v*2.7)*Math.sin(Math.PI*u);
+   p.setXYZ(i,.12*u+fold,.39+v*.54-.63*droop-.14*u,.425+v*.54+.24*u+.05*Math.sin(u*7)*u);
+ }
+ geo.computeVertexNormals();mesh(g,geo,mat);return g;
 }
