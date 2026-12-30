@@ -25,9 +25,9 @@ archive.props=JSON.parse(fs.readFileSync(dist+'../hell-approved.json'))
 archive.thumbs=fs.existsSync('arredi-thumbs.json')?JSON.parse(fs.readFileSync('arredi-thumbs.json')):{}
 archive.insegne=[]
 for(const card of archive.stazioni){
- card[2]=card[0]==='04'?'Master 04 · V04':card[0]==='hell'?'Vestizione 54 · V04':'Ambiente V04';
+ card[2]=card[0]==='04'?'Master 04 · V04':card[0]==='hell'?'Vestizione 54B · V04':'Ambiente V04';
  if(card[0]==='04')card[3]='Base comune · proporzioni V03 approvate: autoarticolato 14,99 × 2,33 × 3,65 m; pensilina quota 4,95 m.';
- if(card[0]==='hell'){card[1]="HELL'S";card[3]='Patch 54 · revisione delle 58 schede del censimento: 15 istanze rimosse, 43 rimanenti; targhe riposizionate, pali condivisi, pittogrammi bagno, raccordo asfaltato ovest e stalli, bandiera con caduta naturale, porta magazzino spostata e ventilatore vintage.'}
+ if(card[0]==='hell'){card[1]="HELL'S";card[3]='Patch 54B · segnaletica a terra ricostruita dalla pianta annotata: stalli contrapposti a ovest, frecce e scritte, raccordo libero. Mantiene i 43 cartelli e tutte le correzioni della Vestizione 54.'}
  const updatedThumb=card[0]+'-station-thumbnail.webp';const image=fs.existsSync(updatedThumb)?'data:image/webp;base64,'+fs.readFileSync(updatedThumb).toString('base64'):stationThumbs[card[0]];if(!image?.startsWith('data:image/webp;base64,'))throw Error('Missing current station thumbnail '+card[0]);
  card.push(image.split(',')[1])
 }
