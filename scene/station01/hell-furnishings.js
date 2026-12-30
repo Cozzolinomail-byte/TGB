@@ -1534,28 +1534,36 @@ export function furnish(scene,world){
  document.documentElement.dataset.hellCamerasMounted=String(cameraMounts.length);
  document.documentElement.dataset.hellGuideProfile=templates.get(43).userData.guideProfile;
  document.documentElement.dataset.hellCarWashArtwork="reference-trace";
- put(60,-19.5,4.5,.008,right);
- // Extra passenger stalls along the western desert edge, frontage and rear apron.
- const parkPaint=new T.MeshBasicMaterial({color:0xe9e5d9});
- function paintBar(x,z,w,d,y=.014){
-   // Project paint vertices onto the actual road grade, not the old lower plane.
+ // The old stock marking tile survives only as a reusable DAM asset.
+ templates.set(60,prop(60));
+ const parkPaint=new T.MeshBasicMaterial({color:0xe9e5d9,side:T.DoubleSide});
+ let stripeCount=0;
+ function paintBar(x,z,w,d){
    const g=new T.PlaneGeometry(w,d,Math.max(1,Math.ceil(w/1.5)),Math.max(1,Math.ceil(d/1.5))).rotateX(-Math.PI/2),p=g.attributes.position;
-   for(let j=0;j<p.count;j++)p.setY(j,world.ground(x+p.getX(j),z+p.getZ(j))+.014);
-   g.computeVertexNormals();const m=new T.Mesh(g,parkPaint);m.position.set(x,0,z);m.name="Parcheggio · linea stallo";scene.add(m);
+   for(let j=0;j<p.count;j++)p.setY(j,world.ground(x+p.getX(j),z+p.getZ(j))+.027);
+   g.computeVertexNormals();const m=new T.Mesh(g,parkPaint);m.position.set(x,0,z);m.name="Parcheggio 54B · linea stallo";m.userData.hellPaint54b="stall";scene.add(m);stripeCount++;
  }
- for(let j=0;j<=3;j++)paintBar(-19.5,10.05+j*2.7,5.23,.09);
- paintBar(-22.135,14.1,.10,8.2);
- // Opposed west-side stalls, with a continuous central manoeuvring aisle.
- for(let j=0;j<=4;j++)paintBar(-8.55,-5.5+j*2.7,5.1,.09);
- paintBar(-6.0,-.10,.10,10.8);
- for(const x of [-6.0,-2.8,-1.6,1.1,3.8,6.5])paintBar(x,17.625,.09,4.85);
- paintBar(.25,20.05,12.5,.10);
- for(let j=0;j<7;j++){const m=new T.Mesh(new T.BoxGeometry(.08,.006,1.48),parkPaint);m.rotation.y=-Math.PI/4;m.position.set(-2.2,.015,15.9+j*.60);scene.add(m);}
- for(let j=0;j<=4;j++)paintBar(-20.1+j*2.7,-10.65,.09,4.8,-.736);
- paintBar(-14.7,-8.25,10.8,.10,-.736);
- paintBar(-13.25,-19.05,15.5,.10,-.736);paintBar(-13.25,-15.55,15.5,.10,-.736);
- paintBar(-21,-17.3,.10,3.5,-.736);paintBar(-5.5,-17.3,.10,3.5,-.736);
- document.documentElement.dataset.hellParking="54-author-schema";
+ // Two facing combs on the WEST, as drawn in the author's purple markup.
+ // No stalls at the front median; no crossbars blocking the drive aisles.
+ const west=[-5.3,-2.5,.3,3.1,6.7,9.5,12.3,15.1];
+ for(const z of west)paintBar(-19.525,z,5.25,.10);
+ paintBar(-22.15,(west[0]+west.at(-1))/2,.10,west.at(-1)-west[0]);
+ const inner=[-5.3,-2.5,.3,3.1];
+ for(const z of inner)paintBar(-8.6,z,5.2,.10);
+ paintBar(-6.0,(inner[0]+inner.at(-1))/2,.10,inner.at(-1)-inner[0]);
+ // Reserved accessible bay aligned with its sign at z=4.5. Hatch the access strip
+ // within the wide stall, not in the manoeuvring aisle.
+ for(let j=0;j<7;j++){
+   const x=-21.8+j*.70,z=6.17;
+   const g=new T.PlaneGeometry(.72,.075).rotateX(-Math.PI/2);
+   const m=new T.Mesh(g,parkPaint);m.rotation.y=-Math.PI/4;m.position.set(x,.030,z);m.name="Parcheggio 54B · fascia accesso";m.userData.hellPaint54b="access";scene.add(m);
+ }
+ // Rear lower apron: one perpendicular row at the foot of the west return,
+ // leaving the actual inclined surface and the ramp mouths completely unpainted.
+ for(let j=0;j<=4;j++)paintBar(-21+j*2.7,-17.1,.10,4.8);
+ paintBar(-15.6,-19.5,10.8,.10);
+ document.documentElement.dataset.hellParking="54b-west-facing-rear";
+ document.documentElement.dataset.hellParkingStripes=String(stripeCount);
  const borderMat=new T.MeshStandardMaterial({color:0xd9cbb4,roughness:.95}),soilMat=new T.MeshStandardMaterial({color:0xb79a73,roughness:1});
  const near=size.traffic.roadZ-size.traffic.roadWidth/2,bedZ=(20.1+near)/2,bedD=near-20.1-.44;
  const beds=[[-21,5.4],[-7.1,6.5],[0,6.5],[7.1,6.5],[21,5.4]];
