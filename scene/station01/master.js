@@ -259,7 +259,7 @@ export function master(
   }
   function storage() {
     side("Divisorio", bathEnd, -6, split);
-    const doorL=layout==="hell"?3.35:2.2,doorR=layout==="hell"?4.55:3.6;
+    const doorL=layout==="hell"?3.20:2.2,doorR=layout==="hell"?4.40:3.6;
     span("Magazzino", bathEnd, doorL, split);
     span("Porta magazzino", doorL, doorR, split, "door");
     span("Magazzino", doorR, 7.5, split);
@@ -564,6 +564,10 @@ export function master(
     scene.add(joints);
     parts.push(joints);
   }
+  // Western return grade follows the author's orange outline.
+  const westReturn={left:-22,right:-3.7,top:-6,bottom:-14.5};
+  function returnGrade(z){return -.75*T.MathUtils.clamp((westReturn.top-z)/(westReturn.top-westReturn.bottom),0,1);}
+  function onReturn(x,z){return layout==="hell"&&x>=westReturn.left&&x<westReturn.right&&z<westReturn.top&&z>westReturn.bottom;}
   function terrain() {
     const lot=box("Piazzale", 0, 27, 120, 66, 0.25, pavement - 0.25, "floor");
     const rear=box("Sbancamento", 0, -20, 120, 28, 0.25, -1, "floor");
@@ -595,10 +599,23 @@ export function master(
        rearOutline.closePath();const rg=new T.ShapeGeometry(rearOutline),rp=rg.attributes.position,ru=rg.attributes.uv;
        for(let j=0;j<rp.count;j++)ru.setXY(j,(rp.getX(j)+22)/44,(rp.getY(j)+6.8)/13.6);rg.rotateX(-Math.PI/2);
        const rearAsphalt=new T.Mesh(rg,asphalt.material);rearAsphalt.position.set(0,-.748,-12.8);rearAsphalt.receiveShadow=true;rearAsphalt.name="Piazzale asfaltato di servizio";scene.add(rearAsphalt);
+       // Actual inclined slab meets both upper and lower asphalt datums.
+       const {left:wL,right:wR,top:zTop,bottom:zBottom}=westReturn;
+       const points=[wL,-.003,zTop,wR,-.003,zTop,wL,-.748,zBottom,wR,-.748,zBottom];
+       const rise=new T.BufferGeometry();rise.setAttribute("position",new T.Float32BufferAttribute(points,3));
+       rise.setAttribute("uv",new T.Float32BufferAttribute([0,1,1,1,0,0,1,0],2));rise.setIndex([0,1,2,1,3,2]);rise.computeVertexNormals();
+       const grade=new T.Mesh(rise,asphalt.material);grade.name="Raccordo carrabile ovest · salita asfaltata";grade.receiveShadow=true;grade.userData.kind="floor";scene.add(grade);parts.push(grade);
+       const edges=new T.BufferGeometry(),ps=[];
+       for(const x of [wL,wR])ps.push(x,-.75,zTop,x,-.003,zTop,x,-.75,zBottom);
+       edges.setAttribute("position",new T.Float32BufferAttribute(ps,3));edges.computeVertexNormals();
+       const bank=new T.Mesh(edges,new T.MeshStandardMaterial({color:0xb0a79a,roughness:.98,side:T.DoubleSide}));bank.name="Scarpata laterale raccordo";bank.receiveShadow=true;scene.add(bank);
+       document.documentElement.dataset.hellReturnGrade="west-0.75-to-0";
        document.documentElement.dataset.hellRearAsphalt="44x13.6";
        document.documentElement.dataset.hellAsphalt="worn";
     }
-    box("Dislivello", 0, -5.99, 120, 0.02, 0.74, -0.75, "floor");
+    if(layout==="hell"){
+      for(const [a,b] of [[-60,westReturn.left],[westReturn.right,60]])box("Dislivello",(a+b)/2,-5.99,b-a,.02,.74,-.75,"floor");
+    }else box("Dislivello", 0, -5.99, 120, 0.02, 0.74, -0.75, "floor");
     if (ramp != null) {
       const road = box(
         "Rampa carrabile",
@@ -678,6 +695,7 @@ export function master(
         if (x>=s.l && x<=s.r && z>=s.back && z<=s.end) return s.top;
     }
     if (z >= -6) return 0;
+    if(onReturn(x,z))return returnGrade(z);
     if (ramp != null && Math.abs(x - ramp) < 1.8)
       return Math.max(-0.75, (z + 6) * 0.1);
     x *= mirror;
@@ -939,7 +957,12 @@ export function master(
       }
       if (ground(entry,front+.5)!==ground(entry,front-.5) ||
           ground(ramp,garageFront+.5)!==0) throw Error("Incorrect threshold");
-      document.documentElement.dataset.hellWalk=String(slabs.length);
+      if(layout==="hell"){
+         const samples=[-6,-7.7,-9.4,-11.1,-12.8,-14.5].map(z=>ground(-12,z));
+         if(Math.abs(samples[0])>.001||Math.abs(samples.at(-1)+.75)>.001||samples.some((y,i)=>i&&Math.abs(y-samples[i-1]+.15)>.003))throw Error("Western return elevation mismatch");
+         if(![-6,-8,-10,-12,-14,-15].every(z=>free(-12,z,ground(-12,z))))throw Error("Western return approach obstructed");
+       }
+       document.documentElement.dataset.hellWalk=String(slabs.length);
       document.documentElement.dataset.hellPump="11";
       document.documentElement.dataset.hellPumpCount=String(instances.length);
       document.documentElement.dataset.hellIslandCount=String(parts.filter(m=>m.userData.hellIsland).length);
@@ -1043,7 +1066,17 @@ export function master(
       word("STOP",exitX,20.0,Math.PI,2.6,.79);surface("Linea arresto uscita",exitX,21.30,6.65,.18,whitePaint,.038);
       arrow(exitX,17.7,Math.PI,1.25);word("EXIT",exitX,15.9,Math.PI,2.6,.73);
       // Position before the pump islands, read while travelling toward -X.
-      word("DIESEL ONLY",9.0,lane,Math.PI/2,3.8,.85);word("GAS",9.2,pumpZ,Math.PI/2,2.2,.73);
+      word("DIESEL",7.7,lane-1.0,Math.PI/2,2.55,.88);
+       word("TRUCK",8.0,lane+3.9,Math.PI/2,2.55,.88);
+       word("NO TRUCK",8.5,pumpZ-1.55,Math.PI/2,2.7,.77);
+       word("SLOW",14.5,11.0,0,2.6,.80);
+       word("TRUCK EXIT",-10.0,12.9,Math.PI/2,3.1,.85);
+       word("NO TRUCK",-13.6,2.9,Math.PI,2.7,.75);
+       for(const z of [pumpZ,lane-2.6,lane+2.6]){
+         arrow(-5.4,z,Math.PI/2,.84);
+         arrow(5.5,z,-Math.PI/2,.84);
+       }
+       arrow(15.05,15.2,0,1.10);arrow(14.55,6.65,0,1.1);
       // The car-wash approach is northbound, centered on the tunnel.
       word("CAR WASH",10.75,4.3,0,3.2,.80);arrow(10.75,2.6,0,.90);
       function turn(points,material){
@@ -1056,7 +1089,7 @@ export function master(
       turn([[11.12,21.9],[11.12,19.5],[10.65,17.2],[9.2,15.8],[7.3,15.4]],whitePaint);
       turn([[-7.3,15.4],[-9.2,15.8],[-10.65,17.2],[-11.12,19.5],[-11.12,21.9]],whitePaint);
       turn([[12.95,9.3],[12.95,6.8],[12.55,5.1],[12.45,3.3],[12.45,1.0]],yellow);
-      document.documentElement.dataset.hellRoadPaint="53-flow-edges";
+      document.documentElement.dataset.hellRoadPaint="54-author-schema";
     }
     document.documentElement.dataset.trafficFlow="right-in-left-out";
     document.documentElement.dataset.trafficAccess=[entryX,exitX,roadZ].join(",");
