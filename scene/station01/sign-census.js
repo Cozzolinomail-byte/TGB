@@ -19,7 +19,7 @@ export function mountSignCensus({scene,world,layout,canvas,store,focus,showPlan,
   const target=box.getCenter(new T.Vector3());
   if(road){target.copy(pos);target.y+=id===98?1.66:1.61;target.add(new T.Vector3(0,0,.075).applyQuaternion(m.getWorldQuaternion(new T.Quaternion())));}
   const local=m.worldToLocal(target.clone()),key=layout+"-"+id+"-"+(counts[id]=(counts[id]||0)+1);
-  const zone=pos.z>=20.1?"Spartitraffico / strada":pos.z<-6?"Retro":pos.x>7.5&&pos.z<1?"Lavaggio":pos.x>=world.size.left&&pos.x<=7.5&&pos.z<world.size.front?(pos.z<world.size.split?(pos.x<world.size.bathEnd?"Bagno":"Magazzino"):"Negozio"):"Piazzale";
+  const zone=pos.z>=20.1?"Spartitraffico / strada":pos.z<-6?"Retro":pos.x>7.5&&pos.z<1?"Lavaggio":pos.x>=world.size.left&&pos.x<=7.5&&pos.z<world.size.front?(pos.z<world.size.split?(pos.x<(world.size.bathEnd??world.size.divider)?"Bagno":"Magazzino"):"Negozio"):"Piazzale";
   entries.push({key,id,m,local,zone,name:names[id]||[spec.head,...spec.lines].join(" "),initial:pos.toArray().map(n=>+n.toFixed(3)),road:road||!!m.userData.roadPost});
  });
  entries.sort((a,b)=>a.zone.localeCompare(b.zone,"it")||a.id-b.id||a.initial[0]-b.initial[0]||a.initial[2]-b.initial[2]);
@@ -27,7 +27,8 @@ export function mountSignCensus({scene,world,layout,canvas,store,focus,showPlan,
  if(!entries.length)return null;
  const storageKey="tgb.sign-census."+layout+".53";
  let decisions={};try{decisions=JSON.parse(store.getItem(storageKey)||"{}")||{}}catch{}
- let selected=0,opened=false,overview=false;
+ let selected=0,opened=false,overview=false,auditRun=0;
+ const audits=new Map();
  const el=(tag,txt)=>{const a=document.createElement(tag);if(txt)a.textContent=txt;return a;};
  const button=(txt,fn)=>{const b=el("button",txt);b.type="button";b.onclick=fn;return b;};
  const css=el("style");css.textContent=`
@@ -43,7 +44,7 @@ export function mountSignCensus({scene,world,layout,canvas,store,focus,showPlan,
  #signCensus .cInfo{font-size:12px;color:#625b50;margin:3px 0}
  #censusPins{position:fixed;inset:0;pointer-events:none;z-index:35;overflow:hidden}
  #censusPins button{position:absolute;pointer-events:auto;min-width:28px;height:28px;border-radius:50%;border:2px solid white;background:#353331;color:white;font:700 11px Arial;transform:translate(-50%,-50%);box-shadow:0 1px 5px #0007;padding:0}
- #censusPins button.done{background:#326b53}
+ #censusPins button.done{background:#326b53}\n #censusPins button[hidden]{display:none!important}
  #censusExport{height:100px!important}
  @media(max-width:600px){#signCensus{bottom:8px;left:5px;right:5px;padding:7px 9px}#signCensus button{font-size:11px;padding:6px;min-height:30px}}
  `;document.head.append(css);
@@ -59,7 +60,7 @@ export function mountSignCensus({scene,world,layout,canvas,store,focus,showPlan,
  const actions=row(),statuses=["OK","Spostare","Modificare","Eliminare"],statusButtons=statuses.map(s=>button(s,()=>{const e=entries[selected],d=decisions[e.key]||{};decisions[e.key]={...d,status:d.status===s?"":s};save();refresh();}));actions.append(...statusButtons);
  const note=el("textarea");note.placeholder="Nota: posizione, orientamento, testo…";note.setAttribute("aria-label","Nota sul cartello");panel.append(note);
  note.oninput=()=>{const e=entries[selected];decisions[e.key]={...decisions[e.key],note:note.value};save();};
- const footer=row(),progress=el("span");progress.style.flex="1";footer.append(progress,button("Inquadra",()=>choose(selected)),button("Esporta",exportNotes));
+ const footer=row(),progress=el("span");progress.style.flex="1";const auditButton=button("Controlla tutti",auditAll);footer.append(progress,auditButton,button("Inquadra",()=>choose(selected)),button("Esporta",exportNotes));
  const output=el("textarea");output.id="censusExport";output.readOnly=true;output.hidden=true;panel.append(output);
  document.body.append(panel);
  const pins=el("div");pins.id="censusPins";pins.hidden=true;document.body.append(pins);
@@ -101,12 +102,27 @@ export function mountSignCensus({scene,world,layout,canvas,store,focus,showPlan,
   pins.hidden=!opened||!overview;
  }
  function choose(i){if(i<0)return;selected=i;overview=false;output.hidden=true;scene.updateMatrixWorld(true);
-  const v=viewFor(entries[i]);audit.textContent=v.report+" (stima geometrica, non verifica del testo)";
+  const v=viewFor(entries[i]);audits.set(entries[i].key,{report:v.report,blocked:v.blocked});audit.textContent=v.report+" (stima geometrica, non verifica del testo)";
   focus(v.target,v.point);refresh();
  }
  function open(){opened=true;overview=false;panel.hidden=false;choose(selected);}
- function close(){opened=false;overview=false;panel.hidden=true;pins.hidden=true;leave();}
- function payload(){return {version:"HELL 53 · censimento",layout,units:"m",signs:entries.map(e=>({number:e.number,key:e.key,asset:e.id,name:e.name,zone:e.zone,xyz:e.initial,mount:e.m.userData.mount||null,...(decisions[e.key]||{})}))};}
+ function close(){auditRun++;auditButton.textContent="Controlla tutti";auditButton.onclick=auditAll;opened=false;overview=false;panel.hidden=true;pins.hidden=true;leave();}
+ function auditAll(){
+  const run=++auditRun;let i=0,blocked=0;auditButton.textContent="Interrompi";
+  auditButton.onclick=()=>{auditRun++;auditButton.textContent="Controlla tutti";auditButton.onclick=auditAll;};
+  function next(){
+   if(run!==auditRun||!opened){auditButton.onclick=auditAll;return;}
+   scene.updateMatrixWorld(true);
+   const e=entries[i],v=viewFor(e);audits.set(e.key,{report:v.report,blocked:v.blocked});if(v.blocked)blocked++;
+   markers[i].style.outline=v.blocked?"2px solid #d88a26":"";
+   i++;audit.textContent="Controllo "+i+"/"+entries.length+" · "+blocked+" possibili ostacoli";
+   if(i<entries.length){requestAnimationFrame(next);return;}
+   auditButton.textContent="Controlla tutti";auditButton.onclick=auditAll;
+   audit.textContent="Controllo preliminare: "+blocked+" viste frontali con ostacoli su "+entries.length+". Inquadra per verificare.";
+  }
+  requestAnimationFrame(next);
+ }
+ function payload(){return {version:"HELL 53 · censimento",layout,units:"m",signs:entries.map(e=>({number:e.number,key:e.key,asset:e.id,name:e.name,zone:e.zone,xyz:e.initial,mount:e.m.userData.mount||null,visibility:audits.get(e.key)||null,...(decisions[e.key]||{})}))};}
  async function exportNotes(){const json=JSON.stringify(payload(),null,2);output.value=json;output.hidden=false;output.focus();output.select();try{await navigator.clipboard.writeText(json);progress.textContent="JSON copiato"}catch{progress.textContent="Seleziona e copia il JSON";}}
  function frame(camera,plan){
   if(!opened)return;
