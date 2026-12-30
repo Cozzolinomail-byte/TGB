@@ -1511,7 +1511,7 @@ export function furnish(scene,world){
  tipped.rotation.set(0,.35,Math.PI/2);tipped.updateMatrixWorld(true);
  {const b=new T.Box3().setFromObject(tipped),center=b.getCenter(new T.Vector3()),extent=b.getSize(new T.Vector3());blocks.push({x:center.x,z:center.z,a:extent.x/2,b:extent.z/2,m:tipped});parts.push(tipped);}
  document.documentElement.dataset.hellOilDrums="4";
- put(57,-5.1,-12.40,-.75,Math.PI,true);
+ put(57,-5.1,-12.40,world.ground(-5.1,-12.40),Math.PI,true);
  // Mount every camera to an actual scene member, with the plate flush against its face.
  const cameraMounts=[];
  function mountCamera(host,angle,offset,y){
@@ -1537,9 +1537,17 @@ export function furnish(scene,world){
  put(60,-19.5,4.5,.008,right);
  // Extra passenger stalls along the western desert edge, frontage and rear apron.
  const parkPaint=new T.MeshBasicMaterial({color:0xe9e5d9});
- function paintBar(x,z,w,d,y=.014){const m=new T.Mesh(new T.BoxGeometry(w,.006,d),parkPaint);m.position.set(x,y,z);m.name="Parcheggio · linea stallo";scene.add(m);}
+ function paintBar(x,z,w,d,y=.014){
+   // Project paint vertices onto the actual road grade, not the old lower plane.
+   const g=new T.PlaneGeometry(w,d,Math.max(1,Math.ceil(w/1.5)),Math.max(1,Math.ceil(d/1.5))).rotateX(-Math.PI/2),p=g.attributes.position;
+   for(let j=0;j<p.count;j++)p.setY(j,world.ground(x+p.getX(j),z+p.getZ(j))+.014);
+   g.computeVertexNormals();const m=new T.Mesh(g,parkPaint);m.position.set(x,0,z);m.name="Parcheggio · linea stallo";scene.add(m);
+ }
  for(let j=0;j<=3;j++)paintBar(-19.5,10.05+j*2.7,5.23,.09);
  paintBar(-22.135,14.1,.10,8.2);
+ // Opposed west-side stalls, with a continuous central manoeuvring aisle.
+ for(let j=0;j<=4;j++)paintBar(-8.55,-5.5+j*2.7,5.1,.09);
+ paintBar(-6.0,-.10,.10,10.8);
  for(const x of [-6.0,-2.8,-1.6,1.1,3.8,6.5])paintBar(x,17.625,.09,4.85);
  paintBar(.25,20.05,12.5,.10);
  for(let j=0;j<7;j++){const m=new T.Mesh(new T.BoxGeometry(.08,.006,1.48),parkPaint);m.rotation.y=-Math.PI/4;m.position.set(-2.2,.015,15.9+j*.60);scene.add(m);}
@@ -1547,7 +1555,7 @@ export function furnish(scene,world){
  paintBar(-14.7,-8.25,10.8,.10,-.736);
  paintBar(-13.25,-19.05,15.5,.10,-.736);paintBar(-13.25,-15.55,15.5,.10,-.736);
  paintBar(-21,-17.3,.10,3.5,-.736);paintBar(-5.5,-17.3,.10,3.5,-.736);
- document.documentElement.dataset.hellParking="53-front-west-rear";
+ document.documentElement.dataset.hellParking="54-author-schema";
  const borderMat=new T.MeshStandardMaterial({color:0xd9cbb4,roughness:.95}),soilMat=new T.MeshStandardMaterial({color:0xb79a73,roughness:1});
  const near=size.traffic.roadZ-size.traffic.roadWidth/2,bedZ=(20.1+near)/2,bedD=near-20.1-.44;
  const beds=[[-21,5.4],[-7.1,6.5],[0,6.5],[7.1,6.5],[21,5.4]];
@@ -1556,7 +1564,7 @@ export function furnish(scene,world){
   const fill=new T.Mesh(new T.BoxGeometry(w-.23,.035,bedD-.23),soilMat);fill.position.set(x,.145,bedZ);scene.add(fill);
   const palette=[[102,103,105,107,84],[106,82,102,83,84],[102,107,106,82,84],[103,102,105,106,84],[108,104,102,83,84]][index];
   // Reserve view corridors and physical mast/tyre footprints before planting.
-  const exclusions=[[-18.80,21.65],[-10.02,20.82],[-9.6,21.75],[-7.10,21.5],[-4.60,21.18],[-4.40,20.42],[-.9,21.15],[2.25,21.48],[8.1,bedZ],[10.25,21.48],[18.75,20.92],[19.65,21.82],[-22.3,bedZ+.10],[.72,bedZ+.53]];
+  const exclusions=[[-18.80,21.65],[-10.02,20.82],[-4.60,21.18],[-.9,21.15],[2.25,21.48],[8.1,bedZ],[10.25,21.48],[18.75,20.92],[-22.3,bedZ+.10]];
   const occupied=[];
   function plant(id,preferredX,preferredZ,angle,required=true){
    const radius=id===102?.73:[103,104,108].includes(id)?.42:[83,105,106,82].includes(id)?.31:.21;
@@ -1648,7 +1656,7 @@ export function furnish(scene,world){
  mount(135,14.243,1.91,-2,right);
  mount(135,13.457,.61,-.92,-right);
  // Front face of the actual lintel, not embedded in its thickness.
- mount(127,10.75,3.25,.515,0);
+ mount(127,10.75,3.25,.515,0).scale.setScalar(.78);
  mount(145,13.785,1.90,-2.45,-right);
  // Fire signs sit on the wall above the valve, not on the cylinder.
  mount(137,7.282,floor+2.06,.02,-right);
