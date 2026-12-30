@@ -50,6 +50,28 @@ with sync_playwright() as pw:
     Image.open(BytesIO(png)).convert("RGB").save(root / "hell-station-thumbnail.webp", "WEBP", quality=88)
     assert not errors, errors
     print("HELL Vestizione 53: vintage back office, nine US signs, aligned parking, shared desert flora, tyre planters, rooftop handrails, open neon without mesh backing; ceiling grid and services, fixed Squirt wordmark, packaged ice cabinet, desert planters, wash tiles and drains, steel ramp and rear door; trapezoidal wheel guides, six mounted cameras, reference-traced car wash artwork; vector car-wash neon, mounted extinguishers, ribbed drums, expanded landing and cage ladder; five red PUSH bins, including shop and car wash; red rectangular swing-top bins with raised PUSH lettering; grouped SKU facings, two A-frame signs, ceiling luminaires, six pole spot heads, mirror-tile disco ball, shared bathroom reflector and curved environment reflection; stocked off-white shelves, wall-mounted adult rack, corner latex curtain, animated miniature sign and rotating display, worn asphalt, desert landscape; union notice, original neon woman artwork, tilt window, single threshold and simplified stall supports; one wig beside the basins, matching thick frames and one Hollywood mirror; continuous tile cladding, red doors, red-black floor, closed sink bowls, vanity stool and reflective drapes; wheeled janitorial bucket with wringer, worn mop and cleaning supplies in bathroom; side-by-side suspended stalls, classic toilets, triple vanity, coordinated glossy stagewear; curved counter, expanded bathroom, doorless public WC, occupied dressing cubicle and twin vanity; slim gondolas, circulation loops, wall shelves and uniform retail heights; two empty tapered gondolas, clear centre aisle and relocated storage door; rounded nightclub glazing, 50 props and offset disco ball; clear Parker spawn in entrance aisle; 270 degree booth, bathroom-facing opening, clear geometric approach, three tables and centred raised stage; goalpost v2, bitumen roof tops and rear iron ladder; walkable sidewalk, three Pump 11 instances, three long islands, four columns integrated, six U guards, four extruded fascia logos, entrance-side portal; actual scene rendered.")
+    # Exercise the actual review UI on the existing station, not a separate sign demo.
+    station.locator("#review").click()
+    station.wait_for_function("Number(document.documentElement.dataset.signCensusCount) >= 40")
+    station.locator("#signCensusOpen").click()
+    station.locator("#signCensus").wait_for(state="visible")
+    options=station.locator("#signCensus select option").evaluate_all("(opts)=>opts.map(o=>({key:o.value,label:o.textContent}))")
+    assert len({o["key"] for o in options})==len(options)
+    family=next(o["key"] for o in options if o["key"].startswith("hell-141-"))
+    station.locator("#signCensus select").select_option(family)
+    station.locator("#signCensus").get_by_role("button", name="Spostare", exact=True).click()
+    station.locator("#signCensus textarea[aria-label='Nota sul cartello']").fill("Test censimento")
+    station.locator("#signCensus").get_by_role("button", name="Esporta", exact=True).click()
+    report=__import__("json").loads(station.locator("#censusExport").input_value())
+    assert len(report["signs"])==len(options)
+    assert any(o["key"]==family and o.get("status")=="Spostare" and o.get("note")=="Test censimento" for o in report["signs"])
+    assert any(o["asset"]==133 and o["mount"]=="Porta bagno" for o in report["signs"])
+    station.locator("#signCensus").get_by_role("button", name="Pianta", exact=True).click()
+    station.locator("#censusPins").wait_for(state="visible")
+    assert station.locator("#censusPins button").count()==len(options)
+    station.locator("#signCensus").get_by_role("button", name="Chiudi", exact=True).click()
+    assert not errors, errors
+    print("Censimento HELL: ",len(options),"istanze reali, selezione, decisione, nota, JSON, pianta verificati.",flush=True)
     station.close()
     for identity in ("04","fossil","gasino","exx"):
         station = browser.new_page(viewport={"width":1050,"height":720},device_scale_factor=1)
