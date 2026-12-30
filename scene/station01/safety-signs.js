@@ -10,7 +10,7 @@ export const signSpecs={
  130:{head:"CAUTION",lines:["WET FLOOR"],type:"caution",w:.29,h:.43,stand:true,icon:"slip"},
  131:{head:"DO NOT",lines:["ENTER"],type:"restriction",w:.64,h:.64},
  132:{head:"SLOW",lines:["PEDESTRIANS"],type:"diamond",w:.58,h:.58},
- 133:{head:"RESTROOM",lines:[],type:"room",w:.34,h:.32,icon:"restroom"},
+ 133:{head:"RESTROOM",lines:[],type:"room",w:.39,h:.24,icon:"restroom"},
  134:{head:"STAFF ONLY",lines:["STORAGE"],type:"room",w:.43,h:.24},
  135:{head:"DANGER",lines:["HIGH VOLTAGE","RISK OF DEATH"],type:"danger",w:.40,h:.28,icon:"bolt"},
  136:{head:"ELECTRICAL",lines:["PANEL"],type:"notice",w:.34,h:.20},
@@ -32,8 +32,24 @@ function pictogram(g,kind,x,y,s,ink){
  const dot=(x,y,r)=>{g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();};
  const line=(pts,w)=>{g.beginPath();pts.forEach((p,i)=>g[i?"lineTo":"moveTo"](...p));g.lineWidth=w;g.stroke();};
  const person=(x,y,scale,skirt=false,run=false)=>{g.save();g.translate(x,y);g.scale(scale,scale);dot(0,-.65,.115);if(skirt)polygon(g,[[-.16,-.46],[.16,-.46],[.29,.19],[-.29,.19]]);else{g.fillRect(-.14,-.46,.28,.62);}if(run){line([[-.10,-.39],[-.42,-.13],[-.65,-.18]],.11);line([[.1,-.38],[.38,-.16],[.60,-.33]],.11);line([[0,.10],[.40,.33],[.22,.69]],.15);line([[-.03,.12],[-.31,.43],[-.66,.47]],.15);}else{line([[-.12,-.40],[-.28,.08]],.10);line([[.12,-.40],[.28,.08]],.10);line([[-.09,.11],[-.09,.64]],.13);line([[.09,.11],[.09,.64]],.13);}g.restore();};
- if(kind==="restroom"){person(-.39,0,.83);person(.39,0,.83,true);line([[0,-.62],[0,.62]],.035);}
- if(kind==="family"){person(-.78,.27,.54,true,true);person(-.07,0,.86,true,true);person(.78,-.04,1,false,true);line([[-.52,.16],[-.36,-.09]],.075);line([[.25,-.13],[.36,-.21]],.08);}
+ if(kind==="restroom"){person(-1.04,0,.83);person(0,0,.83,true);line([[-.52,-.65],[-.52,.65]],.027);line([[.52,-.65],[.52,.65]],.027);pictogram(g,"access",1.02,0,.76,ink);}
+ if(kind==="family"){
+  // Linked running silhouettes, child trailing to the left, adult woman centre,
+  // adult man leading right, matching the archived California roadside reference.
+  const runner=(x,y,k,skirt=false,child=false)=>{
+    g.save();g.translate(x,y);g.scale(k,k);dot(.25,-.66,.14);
+    polygon(g,[[-.02,-.48],[.18,-.52],[.34,-.38],[.13,.02],[-.16,-.02],[-.19,-.25]]);
+    if(skirt)polygon(g,[[-.13,-.11],[.14,-.07],[.22,.25],[-.43,.22]]);
+    if(child)polygon(g,[[.09,-.78],[-.12,-.70],[-.12,-.53],[.08,-.58]]);
+    line([[.07,-.38],[-.24,-.20],[-.59,-.34]],.12);
+    line([[.22,-.38],[.44,-.16],[.73,-.28]],.115);
+    line([[.01,.08],[.38,.29],[.18,.69],[.37,.72]],.15);
+    line([[-.12,.08],[-.38,.41],[-.70,.47],[-.79,.58]],.14);
+    g.restore();
+  };
+  runner(-1.02,.33,.52,true,true);runner(-.17,.03,.87,true);runner(.75,-.08,1.04,false);
+  line([[-.65,.18],[-.68,-.08]],.085);line([[.40,-.21],[.14,-.27]],.10);
+}
  if(kind==="bolt")polygon(g,[[.13,-.75],[-.48,.08],[-.07,.08],[-.25,.75],[.50,-.17],[.06,-.17]]);
  if(kind==="flame"){g.beginPath();g.moveTo(-.08,-.78);g.bezierCurveTo(.12,-.28,.63,-.21,.52,.35);g.bezierCurveTo(.43,.88,-.55,.86,-.56,.23);g.bezierCurveTo(-.6,-.19,-.12,-.31,-.08,-.78);g.fill();}
  if(kind==="ext"){g.fillRect(-.28,-.35,.49,1.04);line([[-.05,-.35],[-.05,-.54],[.31,-.54]],.13);line([[.03,-.52],[.42,-.26],[.38,.29]],.09);}
@@ -52,11 +68,19 @@ function graphic(spec){
  else if(spec.type==="shield"){g.fillStyle=white;g.fillRect(0,0,768,512);g.strokeStyle=ink;g.lineWidth=10;g.beginPath();shield.forEach(([x,y],i)=>g[i?"lineTo":"moveTo"](384+x*710,256-y*474));g.closePath();g.stroke();label("ROUTE",106,86);g.fillStyle=ink;g.fillRect(115,170,538,8);label("69",316,234);}
  else if(spec.type==="family"){label("CAUTION",86,108);pictogram(g,"family",384,320,215,ink);}
  else if(spec.type==="room"||spec.type==="parking"||spec.type==="fire"){
-  if(spec.icon){pictogram(g,spec.icon,384,190,115,white);label(spec.head,365,65,white);if(spec.lines.length)label(spec.lines[0],447,55,white);}
+  if(spec.icon==="restroom"){pictogram(g,"restroom",384,256,217,white);}
+  else if(spec.icon){pictogram(g,spec.icon,384,190,115,white);label(spec.head,365,65,white);if(spec.lines.length)label(spec.lines[0],447,55,white);}
   else{label(spec.head,186,95,white);if(spec.lines.length)label(spec.lines[0],355,83,white);}
  }else if(spec.type==="exit"||spec.type==="red"||spec.type==="guide"){
   label(spec.head,spec.lines.length?160:256,spec.lines.length?94:170,white);if(spec.lines.length)label(spec.lines[0],365,124,white);
- }else if(spec.type==="diamond"){g.save();g.translate(384,256);g.rotate(Math.PI/4);g.translate(-384,-256);label("SLOW",204,105);label("PEDESTRIANS",298,52);g.restore();}
+  }else if(spec.type==="diamond"){
+  // Canvas uses a non-uniform 768×512 design grid; rotate in actual square pixel coordinates.
+  g.save();g.setTransform(1,0,0,1,W/2,H/2);g.rotate(Math.PI/4);
+  g.fillStyle=ink;g.textAlign="center";g.textBaseline="middle";
+  g.font="900 "+Math.round(W*.145)+"px Arial";g.fillText("SLOW",0,-W*.065,W*.65);
+  g.font="900 "+Math.round(W*.070)+"px Arial";g.fillText("PEDESTRIANS",0,W*.09,W*.68);
+  g.restore();
+ }
  else{
   const header=spec.type==="danger"?red:spec.type==="notice"?blue:spec.type==="white"?"#f5f2e9":ink;
   g.fillStyle=header;g.fillRect(22,22,724,116);label(spec.head,83,87,spec.type==="white"?red:spec.type==="caution"?yellow:white);
