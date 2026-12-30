@@ -1,3 +1,4 @@
+import {mountSignCensus} from "./sign-census.js";
 import {furnish,unionNotice} from "./hell-furnishings.js";
 import { dressHell } from "./hell-skin.js";
 import { mountSkinConfigurator } from "./configurator-ui.js";
@@ -252,6 +253,20 @@ if (["alto", "orbita"].includes(query.get("modo"))) {
   }
 }
 ui();
+const census=mountSignCensus({scene,world,layout,canvas,store:safeStore,
+  focus(target,point){
+    if(!review)mode(true);
+    plan=false;adding=false;center.copy(target);
+    const v=point.clone().sub(target);
+    distance=Math.max(.35,v.length());yaw=Math.atan2(v.x,v.z);pitch=Math.asin(v.y/distance);
+    ui();
+  },
+  showPlan(){
+    if(!review)mode(true);plan=true;adding=false;
+    center.set(-2,0,7);distance=Math.max(63,57/perspective.aspect);ui();
+  },
+  leave(){},canShow:()=>review
+});
 function zoom(f) {
   if(review) markReviewInteraction();
   distance = T.MathUtils.clamp(
@@ -691,6 +706,7 @@ function draw() {
   }
   if (!pov) camera.lookAt(center);
   camera.updateMatrixWorld();
+  census?.frame(camera,plan);
   if(skin)skin.showRoofs(!review||roofs);
   for (let m of world.roofs) {
     if(!skin)m.visible = !review || roofs;
@@ -762,6 +778,7 @@ if (query.has("test"))
       return fast;
     },
     world,
+    census,
     actor,
     p,
     face: (a) => (yaw = a),
