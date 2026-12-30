@@ -47,7 +47,7 @@ export function dressHell(scene,world,T,initial=DEFAULT_HELL) {
   const brickTex=texture(brick);brickTex.wrapS=brickTex.wrapT=T.RepeatWrapping;
   for(const m of world.parts){
     if(m.userData.preserveFinish)continue;
-    if(m.name==="Magazzino"&&Math.abs(m.position.z-world.size.split)<.03&&m.position.x>4.55&&m.scale.y>2){const map=brickTex.clone();map.repeat.set(m.scale.x/.48,m.scale.y/.48);map.needsUpdate=true;m.material=new T.MeshStandardMaterial({map,roughness:.89});}
+    if(m.name==="Magazzino"&&Math.abs(m.position.z-world.size.split)<.03&&m.scale.y>2){const map=brickTex.clone();map.repeat.set(m.scale.x/.48,m.scale.y/.48);map.needsUpdate=true;m.material=new T.MeshStandardMaterial({map,roughness:.89});}
     else if(["Bancone","Retrobanco","Doghe banco"].includes(m.name)) m.material=lacquer;
     else if(["Piano banco","Zoccolo banco","Ribalta"].includes(m.name)) m.material=black;
     else if(m.name==="Profilo banco") m.material=brass;
