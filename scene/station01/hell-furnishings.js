@@ -288,7 +288,7 @@ export function prop(id){
    }
    const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;
    const face=new T.Mesh(new T.PlaneGeometry(w-.045,h-.045),new T.MeshBasicMaterial({map:tex}));face.position.z=.0185;panel.add(face);
-   if(id===64){const decal=squirtDecal();decal.scale.set(.55,.72,1);decal.position.z=.020;panel.add(decal);}
+   if(id===64){const decal=squirtDecal();decal.updateMatrixWorld(true);const bounds=new T.Box3().setFromObject(decal),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());const fit=Math.min(.435/Math.max(.001,size.x),.53/Math.max(.001,size.y));decal.scale.setScalar(fit);decal.position.set(-center.x*fit,-center.y*fit,.020-center.z*fit);panel.add(decal);}
    for(const x of [-.235,.235]){
     const leg=new T.Mesh(new T.BoxGeometry(.04,.77,.045),frame.material);
     leg.position.set(x,-.045,0);panel.add(leg);
@@ -616,10 +616,40 @@ export function prop(id){
     const a=j*.24;const line=new T.CatmullRomCurve3([[j*.025,.55,-.207],[j*.076,.75,-.238],[j*.103,.90-Math.abs(j)*.043,-.255]].map(v=>new T.Vector3(...v)));
     add(new T.TubeGeometry(line,3,.005,4,false),0,0,0,id===93?0xd2574c:0xeed465);
   }break;}
- case 95:case 96:case 97:case 98:case 99:case 100:case 101:case 109:case 110:{
+ case 100:case 109:{
+  // Bolt-on enamel plate only. #100 wall; #109 shares the ENTER mast.
+  const w=id===100?.70:.39,h=id===100?.30:.53;
+  const metal=new T.MeshStandardMaterial({color:0x778387,metalness:.45,roughness:.65});
+  group.add(new T.Mesh(new T.BoxGeometry(w,h,.026),metal));
+  const cv=document.createElement("canvas");cv.width=512;cv.height=Math.round(512*h/w);const c=cv.getContext("2d"),H=cv.height;
+  c.fillStyle="#ece9de";c.fillRect(0,0,512,H);c.strokeStyle="#444448";c.lineWidth=7;c.strokeRect(10,10,492,H-20);
+  c.textAlign="center";c.textBaseline="middle";c.fillStyle=id===100?"#ab2029":"#242629";
+  if(id===100){c.font="900 82px Arial";c.fillText("NO PARKING",256,H/2,465);}
+  else{c.font="900 56px Arial";c.fillText("SPEED LIMIT",256,H*.18,460);c.font="900 260px Arial";c.fillText("5",256,H*.53);c.font="900 70px Arial";c.fillText("MPH",256,H*.86);}
+  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;
+  const face=new T.Mesh(new T.PlaneGeometry(w-.012,h-.012),new T.MeshStandardMaterial({map:tex,roughness:.7}));face.position.z=.014;group.add(face);break;
+ }
+ case 147:{
+  // Stamped metal floor fan: pedestal, telescoping stem, motor, three blades and wire cage.
+  const ivory=0xb6b8aa,dark=0x5d6668;
+  round(0,.035,0,.225,.07,dark,0,.24);round(0,.12,0,.055,.17,ivory);
+  round(0,.61,0,.023,.99,steel);round(0,.96,0,.036,.105,dark);
+  round(0,1.12,-.04,.032,.24,chrome);
+  add(new T.CylinderGeometry(.098,.086,.16,12).rotateX(Math.PI/2),0,1.31,-.085,ivory);
+  for(let j=0;j<3;j++){const a=j*Math.PI*2/3;const blade=new T.Shape();blade.moveTo(.034,-.025);blade.quadraticCurveTo(.12,-.10,.195,-.04);blade.quadraticCurveTo(.22,.04,.14,.085);blade.lineTo(.046,.025);blade.closePath();
+   add(new T.ExtrudeGeometry(blade,{depth:.014,bevelEnabled:false,curveSegments:5}).rotateZ(a),0,1.31,.016,0x899799);
+  }
+  for(const z of [-.048,.095])for(const r of [.085,.145,.202,.232])add(new T.TorusGeometry(r,.006,5,24),0,1.31,z,steel);
+  for(let j=0;j<16;j++){const a=j*Math.PI/8,x=Math.cos(a),y=Math.sin(a);
+   const v=new T.CatmullRomCurve3([[0,1.31,.116],[x*.16,1.31+y*.16,.11],[x*.234,1.31+y*.234,.072],[x*.234,1.31+y*.234,-.048],[0,1.31,-.06]].map(v=>new T.Vector3(...v)));
+   add(new T.TubeGeometry(v,6,.004,4,false),0,0,0,steel);
+  }
+  add(new T.CylinderGeometry(.039,.039,.045,12).rotateX(Math.PI/2),0,1.31,.108,ivory);break;
+ }
+ case 95:case 96:case 97:case 98:case 99:case 101:case 110:{
   const names={95:"ENTER",96:"EXIT",97:"ONE WAY ←",98:"STOP",99:"DIESEL ONLY",100:"NO PARKING",101:"CAR WASH ←",109:"5 MPH",110:"TRUCK PARKING"};
   const stop=id===98,w=stop?.61:id===97?.66:id===109?.39:.70,h=stop?.61:id===109?.53:.30;
-  box(0,.88,0,.055,1.76,.055,steel);
+  box(0,id===95?1.19:.88,0,.055,id===95?2.38:1.76,.055,steel);
   box(0,.026,0,.15,.052,.15,steel);
   const bg=id===98?0xa7252c:id===97?0x292d30:id===95||id===96||id===101||id===110?0x286443:0xe0ded3;
   const ink=[95,96,97,98,101,110].includes(id)?white:id===100?0xa7252c:0x303439;
@@ -712,10 +742,10 @@ export function prop(id){
   }
   break;}
  case 66:{
-  // Two drapes actually rest on the top edge of the closed red cubicle door.
-  drape(-.19,1.61,-.03,.30,.62,costumeColors.black,true,.1);
-  drape(.15,1.61,-.03,.29,.49,costumeColors.fuchsia,false,1.2);
-  featherBoa(.32,1.61,-.03,costumeColors.rose);
+  // Shorter fabric tails preserve the PRIVATE plaque below the rail.
+  drape(-.19,1.61,-.03,.30,.26,costumeColors.black,true,.1);
+  drape(.15,1.61,-.03,.29,.23,costumeColors.fuchsia,false,1.2);
+  featherBoa(.37,1.66,-.03,costumeColors.rose);
   break;}
  case 67:{
   // Only one wig; the two accessory clusters sit between the three basins.
@@ -1416,8 +1446,10 @@ export function furnish(scene,world){
  document.documentElement.dataset.hellCostumeFinishes="latex-sequins";
  document.documentElement.dataset.hellDressingProps="3";
  stand(36,4.65,-5.51);stand(37,6.18,-5.51);
- put(91,7.16,-4.24,floor,-right);put(92,6.80,-5.06,floor,-right);
- for(let j=0;j<4;j++)put(j%2?94:93,6.98,-5.25+j*.045,floor+j*.11,-right);
+ templates.set(91,prop(91));put(92,6.80,-5.06,floor,-right);
+ for(let j=0;j<4;j++)put(j%2?94:93,2.44,-3.69+j*.045,floor+j*.11,right,j===0);
+ stand(147,5.65,-5.55,.18);
+ document.documentElement.dataset.hellWarehouseFan="147";
  stand(38,2.36,-4.70,right);
  // Front bathroom wall, clear of the doorless WC and the main walking aisle.
  stand(39,1.00,-5.54,0);
@@ -1466,7 +1498,8 @@ export function furnish(scene,world){
    put(53,x,z+.352,1.00,0);
  }
  // The old bracket overlapped the Squirt fridge at x=2.75; use the wall to the right of the storeroom door.
- put(53,4.78,-2.77,floor+.70,0);
+ // Mount on the solid right shop wall above the front end of the service aisle, clear of the counter surfaces.
+ put(53,7.158,.02,floor+1.12,-right);
  put(53,13.63,-1.55,.70,-right);
  put(53,6.95,-3.15,floor+.70,Math.PI);
  document.documentElement.dataset.hellMountedExtinguishers="7";
@@ -1539,7 +1572,7 @@ export function furnish(scene,world){
   for(let j=0;j<5;j++)plant(84,x+(j-2)*w*.16,bedZ+.38*(j%2?-1:1),index*.9+j,false);
   plant(107,x-w*.28,bedZ-.40,index,false);plant(82,x+w*.30,bedZ-.40,index*.7,false);plant(106,x-w*.08,bedZ+.38,index+1.6,false);
  }
- put(81,.72,bedZ+.53,.165,Math.PI);
+ templates.set(81,prop(81));
  document.documentElement.dataset.hellTirePlanters="5";
  document.documentElement.dataset.hellGardenBeds=String(beds.length);
  for(const [id,x,z,a] of [[93,-4.65,-2.12,-1.25],[94,-4.78,-.76,-1.94],[93,-4.85,-3.45,-.7],[94,-5.82,-2.58,2.4],[93,16.3,-1.4,.62]])put(id,x,z,world.ground(x,z),a,true);
@@ -1552,12 +1585,12 @@ export function furnish(scene,world){
    blocks.push({x,z,a:.085,b:.085,m});parts.push(m);posted.push({id,x,z});return m;
  }
  for(const [id,x,z,a,base] of [
-   [95,18.75,20.92,0,.165],[109,19.65,21.82,0,.165],
+   [95,18.75,20.92,0,.165],
    [98,-18.80,21.65,Math.PI,.165],[96,-10.02,20.82,Math.PI,.165],
-   [97,-7.10,21.5,0,.165],[99,2.95,11.0,right,.12],
-   [100,15.65,.85,-right,0],[101,15.20,1.20,0,0],
-   [110,-22.35,-17.25,right,-.75]
+   [99,2.95,11.0,right,.12]
  ])addPost(id,x,z,a,base);
+ // Removed instances are retained as catalogue assets, not as hidden scene duplicates.
+ for(const id of [97,101,110,128,129,130,146])templates.set(id,prop(id));
  document.documentElement.dataset.hellStorageDress='stocked-vintage';
  // Patch 50–51: independent props preserve original approved asset IDs.
  function dress(m,x,y,z,a=0,solid=false,ceiling=false,id){
@@ -1604,25 +1637,28 @@ export function furnish(scene,world){
   mount(id,h.position.x,floor+1.65,h.position.z+side*(h.scale.z/2+.019),side===1?0:Math.PI,h);
  }
  mount(139,-.78+.029,floor+1.38,-5.18,right,parts.find(m=>m.name==="Porta camerino occupato"));
- mount(129,size.entry,floor+3.16,size.front-.093,Math.PI);
  mount(138,3.0,floor+2.66,-5.781,0);
- mount(138,7.285,floor+2.73,-4.25,-right);
  for(const col of parts.filter(m=>m.userData.hellIslandColumn)){
    const x=col.position.x,z=col.position.z,dy=col.scale.z/2+.014;
    mount(125,x,1.94,z+dy,0,col);mount(126,x,1.94,z-dy,Math.PI,col);
-   mount(137,x,1.38,z+dy,0,col);
+   // Four redundant column extinguisher signs removed by the author; extinguishers themselves stay.
  }
  // Actual electrical cabinets: rear cabinet, exterior wash-side cabinet and control console.
  mount(136,-.8,1.91,-6.264,Math.PI);mount(135,-.8,1.50,-6.264,Math.PI);
- mount(136,14.243,1.91,-2,right);mount(135,14.243,1.51,-2,right);
+ mount(135,14.243,1.91,-2,right);
  mount(135,13.457,.61,-.92,-right);
- mount(127,10.75,3.235,.405,0);
+ // Front face of the actual lintel, not embedded in its thickness.
+ mount(127,10.75,3.25,.515,0);
  mount(145,13.785,1.90,-2.45,-right);
- mount(128,7.285,1.75,-3.28,-right);
- mount(128,4.76,floor+1.68,-2.879,0);
- mount(137,4.78,floor+1.46,-2.766,0);mount(137,13.63,1.44,-1.55,-right);mount(137,6.95,floor+1.46,-3.15,Math.PI);
- put(130,1.50,-5.43,floor,0);
- mount(146,-2.517,1.64,-5.5,-right);
+ // Fire signs sit on the wall above the valve, not on the cylinder.
+ mount(137,7.282,floor+2.06,.02,-right);
+ mount(137,13.777,1.62,-1.55,-right);
+ mount(137,6.95,floor+1.68,-3.115,Math.PI);
+ mount(100,14.018,1.78,-.60,right);
+ const speed=mount(109,18.75,.165+2.20,20.92+.045,0);
+ speed.userData.mount="Palo ENTER";
+ const wrong=mount(144,-10.02,.165+1.61,20.82+.045,0);
+ wrong.userData.mount="Palo EXIT";
  function verge(id,x,z,a,base=.165,y=1.65){
   const m=put(id,x+Math.sin(a)*.045,z+Math.cos(a)*.045,base+y,a);m.userData.roadPost=true;
   const metal=new T.MeshStandardMaterial({color:0x858b8a,metalness:.40,roughness:.72});
@@ -1630,21 +1666,20 @@ export function furnish(scene,world){
   blocks.push({x,z,a:.06,b:.06,m:pole});parts.push(pole);posted.push({id,x,z});return m;
  }
  mount(131,-18.80,.165+1.66,21.65+.062,0);
- verge(144,-9.6,21.75,0);
  verge(132,10.25,21.48,0);
  verge(140,-.9,21.15,right);
  verge(141,-4.60,21.18,right,.165,1.94);
- verge(142,2.25,21.48,0,.165,2.15);
- verge(143,-4.40,20.42,Math.PI,.165,1.48);
+ verge(142,2.25,21.48,right,.165,2.15);
+ verge(143,-22.7,4.5,right,world.ground(-22.7,4.5),1.48);
  for(const p of posted){if(p.z>=20.1&&p.z<=22.3&&[size.traffic.entryX,size.traffic.exitX].some(x=>Math.abs(p.x-x)<size.traffic.drivewayWidth/2-.06))throw Error("Road sign in driveway "+p.id);if(p.z>22.3&&p.z<29.7)throw Error("Road sign on carriageway "+p.id);}
  const doorSigns=signPlacements.filter(m=>[133,134,139].includes(m.userData.id));
  if(doorSigns.length!==4||doorSigns.some(m=>m.parent===scene||m.parent.name!==m.userData.mount))throw Error("Door plaque missing its door host");
  const actualTires=scene.children.filter(m=>m.userData.id===102).length;
  if(actualTires!==5)throw Error("Missing truck tyre planter: "+actualTires);
  document.documentElement.dataset.hellDoorPlaques=doorSigns.length+"-mounted";
- document.documentElement.dataset.hellSafetySigns=String(new Set([...signPlacements.map(m=>m.userData.id),130]).size);
- document.documentElement.dataset.hellVerticalSigns=String(posted.length+1);
- document.documentElement.dataset.hellServiceDress="53";
+ document.documentElement.dataset.hellSafetySigns=String(new Set(signPlacements.map(m=>m.userData.id).filter(id=>id>=125&&id<=146)).size);
+ document.documentElement.dataset.hellVerticalSigns=String(posted.length+3);
+ document.documentElement.dataset.hellServiceDress="54";
  // Reuse the same red PUSH bin, facing the customer aisle and the wash approach.
  put(51,1.40,1.60,floor,Math.PI,true);
  put(51,14.55,.45,world.ground(14.55,.45),0,true);
