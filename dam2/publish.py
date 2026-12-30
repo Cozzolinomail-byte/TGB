@@ -1,6 +1,7 @@
 """Publish only the tested release. Old content URLs remain valid."""
 import hashlib,json,os,sys
 from pathlib import Path
+if not __debug__:raise RuntimeError('Enable assertions')
 base=Path('.dam2')
 stage=base/'stage'
 state=json.loads((base/'checked.json').read_text())

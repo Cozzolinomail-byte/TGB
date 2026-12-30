@@ -5,6 +5,8 @@ from functools import partial
 from playwright.sync_api import sync_playwright
 sys.path.insert(0,'studio/dam')
 from check54 import check54
+from interactions import interactions
+if not __debug__:raise RuntimeError("Enable assertions")
 
 base=Path('.dam2')
 stage=base/'stage'
@@ -19,12 +21,12 @@ if not legacy:
         assert digest(stage/name)==name.split('.')[0],name
 class Handler(SimpleHTTPRequestHandler):
     def log_message(self,*args):pass
-server=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(stage)))
+server=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(Path(os.getenv('LEGACY_ROOT','.'))/'scene/station01/dist') if legacy else str(stage)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 url='http://127.0.0.1:%s/'%server.server_port
 params='?test=1&pianta=hell&modo=orbita&tetti=1&vista=esterno&insegna=2'
 station=url+manifest['station']+params
-if legacy:station=(Path(os.getenv("LEGACY_ROOT","."))/'scene/station01/dist/stations/hell.html').resolve().as_uri()+'?test=1'
+if legacy:station=url+'stations/hell.html?test=1'
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader'])
     errors=[]
@@ -35,8 +37,10 @@ with sync_playwright() as pw:
         p.set_default_timeout(90000)
         return p
     p=page(390,360) if level<3 else page()
+    if '--snapshot' in sys.argv and level<3:
+        p.add_init_script('performance.now=()=>1700')
     p.goto(station)
-    p.wait_for_function('window.test?.scene?.isScene && document.documentElement.dataset.signCensusCount==="43"')
+    p.wait_for_function('document.documentElement.dataset.hellPumpCount==="3" && window.test?.scene?.isScene && document.documentElement.dataset.signCensusCount==="43"')
     snap=p.evaluate("""()=>{
       const {scene,world,census,actor}=test, geometry={},materials={},extra=[],boards=[];
       let texture;
@@ -69,6 +73,8 @@ with sync_playwright() as pw:
     assert abs(snap['boards'][0]-2.95-cfg['placements']['board64'])<1e-5
     if '--snapshot' in sys.argv:Path(sys.argv[-1]).write_text(json.dumps(snap,sort_keys=True))
     if level>=2:
+        assert all(w>0 and h>0 for x,z,w,h in snap['extra'])
+        assert len(snap['signs'])==43
         assert p.evaluate('test.world.blocks.every(b=>[b.x,b.z,b.a,b.b].every(Number.isFinite))')
         if level==2:p.evaluate('test.census.open();test.census.close()')
     if level>=3:check54(p,errors)
@@ -76,13 +82,13 @@ with sync_playwright() as pw:
     if level>=4:
         for identity in ['04','fossil','gasino','exx']:
             p=page(520,360)
-            target=Path('scene/station01/dist/stations/'+identity+'.html').resolve().as_uri() if legacy else station.replace('pianta=hell','pianta='+identity)
+            target=url+'stations/'+identity+'.html' if legacy else station.replace('pianta=hell','pianta='+identity)
             p.goto(target)
             p.wait_for_function("document.documentElement.dataset.trafficTruck==='exit' && document.documentElement.dataset.trafficFlow==='right-in-left-out'")
             p.close()
             print(identity,'OK',flush=True)
         p=page(390,844)
-        p.goto((Path('studio/dam/CastDAM.html').resolve().as_uri() if legacy else url)+'#stazioni')
+        p.goto((url+'dam.html' if legacy else url)+'#stazioni')
         p.locator('article').filter(has_text='54B').get_by_text('Vista 3D').tap()
         p.frame_locator('#demo iframe').locator('html[data-sign-census-count="43"]').wait_for()
         p.locator('#leave').tap()
@@ -91,7 +97,8 @@ with sync_playwright() as pw:
         assert p.locator('[id^=arredo-]').count()==132
         p.close()
         print('Touch DAM OK',flush=True)
+        if not legacy:interactions(page,url,station)
     browser.close()
     assert not errors,errors
-if not legacy and not sys.flags.optimize:
+if not legacy:
     (base/'checked.json').write_text(json.dumps(state))

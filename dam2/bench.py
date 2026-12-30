@@ -43,16 +43,21 @@ with tempfile.TemporaryDirectory() as temp:
     for f in [*Path('studio/dam').glob('*-thumbnail.*'),Path('studio/dam/arredi-thumbs.json')]:
         shutil.copyfile(f,legacy/f)
     build()
-    build()
+    if json.loads((base/'state.json').read_text())['level']>1:
+        run('python','dam2/check.py')
+        build()
     run('npm','run','build',cwd=legacy)
     check('new')
     check('old',True)
     publish()
+    original=(base/'checked.json').read_bytes()
     print('baseline equivalent',flush=True)
     for case,file,a,b,c,d in cases:
         with replace(root/'dam2'/(file+'.json'),a,b),replace(legacy/'scene/station01/hell-furnishings.js',c,d):
             measure(case,False)
             # Compare the same two snapshots after running the original pipeline.
             measure(case,True)
+        (base/'checked.json').write_bytes(original)
         build()
+        assert json.loads((base/'state.json').read_text())['release']==json.loads(original)['release']
     print('restored',flush=True)

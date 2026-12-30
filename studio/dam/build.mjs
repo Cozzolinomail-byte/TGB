@@ -21,7 +21,7 @@ const showroom=(await build({entryPoints:[dist+'../hell-showroom.js'],bundle:tru
 const showroomPage='<!doctype html><html lang="it"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;overflow:hidden}</style><body><script>'+showroom.replaceAll('</script','<\\/script')+'</script></body></html>'
 fs.writeFileSync('arredi-render.html',showroomPage)
 archive.showroom=Buffer.from(showroomPage).toString('base64')
-archive.props=JSON.parse(fs.readFileSync(dist+'../hell-approved.json'))
+archive.props=JSON.parse(fs.readFileSync('../../scene/station01/hell-approved.json'))
 archive.thumbs=fs.existsSync('arredi-thumbs.json')?JSON.parse(fs.readFileSync('arredi-thumbs.json')):{}
 archive.insegne=[]
 for(const card of archive.stazioni){

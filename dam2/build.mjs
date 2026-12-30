@@ -29,12 +29,15 @@ function risk(f){
  if(/^scene\/station01\/(hell-|skins\/|layouts|desert-)/.test(f))return 3
  return 4
 }
-const level=Math.max(1,...changed.map(risk))
+// A second build cannot lower the test tier of an unverified change.
+const checked=fs.existsSync(cache+'checked.json')?json(cache+'checked.json').inputs:{}
+const pending=Object.keys({...checked,...inputs}).filter(f=>inputs[f]!==checked[f])
+let level=Math.max(1,...pending.map(risk))
 const placements=json('dam2/placements.json'),ceiling=json('dam2/ceiling.json')
 assert([placements.board64,placements.board74].every(Number.isFinite))
 assert(Array.isArray(placements.objects))
 for(const o of placements.objects)assert(o.id===51&&[o.x,o.z,o.angle].every(Number.isFinite)&&Math.abs(o.x)<34&&o.z>=-24&&o.z<=40)
-assert(ceiling.length&&ceiling.every(([c,...rect])=>/^#[a-f0-9]{6}$/i.test(c)&&rect.length===4&&rect.every(Number.isFinite)))
+assert(ceiling.length===3&&ceiling.every(([c,...rect])=>/^#[a-f0-9]{6}$/i.test(c)&&rect.length===4&&rect.every(Number.isFinite)))
 const config=emit('json',JSON.stringify({placements,ceiling}))
 const full=changed.some(f=>/^package|^dam2\/.*mjs$/.test(f))
 const require=createRequire(import.meta.url)
@@ -74,20 +77,39 @@ await import("tgb/${entry}");
 </script>`
 const station=emit('html',read('scene/station01/page.html').toString().replace('<script src="game.js"></script>',()=>loader))
 const legacy=cache+'catalog.json'
+// Follow imports of reusable models into the legacy showroom adapter.
+function closure(roots,graph){
+ const seen=new Set(roots)
+ for(const name of seen)for(const dep of graph[name]?.deps??[])seen.add(dep)
+ return seen
+}
+const consumers=new Set(pending)
+for(const name of consumers){
+ for(const [parent,m] of Object.entries(modules)){
+  if(m.deps.includes(name))consumers.add(parent)
+ }
+}
+const shared=closure(['scene/station01/hell-furnishings.js','scene/station01/hell-portal-v10.js'],modules)
+// Models used outside the HELL-specific graph require regression coverage.
+for(const f of pending){
+ const parents=Object.keys(modules).filter(name=>modules[name].deps.includes(f))
+ if(parents.some(name=>/\/(master|navigation|camera|identities)\.js$/.test(name)))level=4
+}
 const dirty=changed.filter(f=>!f.startsWith('dam2/')&&!f.startsWith('scene/station01/'))
-if(full||dirty.length||!fs.existsSync(legacy)||changed.some(f=>f.startsWith('scene/station01/')&&/hell-|cash-register|safety-signs|neon/.test(f))){
+const validCatalog=fs.existsSync(legacy)&&hash(read(legacy))===previous.catalogHash
+if(full||dirty.length||!validCatalog||changed.some(f=>shared.has(f)||f.endsWith('/hell-showroom.js'))){
  for(const cwd of ['personaggi/parker','personaggi/consuelo','personaggi/gemelli','personaggi/commessi','prove/parker15b','studio/cast','studio/hell','studio/scout','studio/turno']){
-  if(full||!previous.inputs||dirty.some(f=>f.startsWith(cwd+'/')||f.startsWith('personaggi/')))run(process.execPath,['build.mjs'],{cwd})
+  if(full||!previous.inputs||!validCatalog||dirty.some(f=>f.startsWith(cwd+'/')||f.startsWith('personaggi/')))run(process.execPath,['build.mjs'],{cwd})
  }
  run(process.execPath,['build.mjs'],{cwd:'studio/dam',env:{...process.env,DAM2_CATALOG:path.resolve(legacy)}})
  rebuilt.push('catalog')
 }
 const ui=catalog(json(legacy),emit)
-const manifest={schema:1,station,config,ui,files}
+const manifest={schema:1,station,config,ui,files,template:inputs['studio/dam/page.html']}
 const release=emit('json',JSON.stringify(manifest))
 const html=read('studio/dam/page.html').toString().split('<script>')[0]
  .replace('/*BUILD_VERSION*/','2.0 · '+release.slice(0,8))+
  `<script>const stationPage="${station}"</script><script src="${ui.data}"></script><script src="${ui.view}"></script><script src="${ui.app}"></script><script>if(location.hash==='#scout03f')openCard(6)</script></html>`
 fs.writeFileSync(out+'index.html',html)
-fs.writeFileSync(state,JSON.stringify({inputs,modules,release,level,changed,rebuilt,index:hash(html)}))
+fs.writeFileSync(state,JSON.stringify({inputs,modules,catalogHash:hash(read(legacy)),release,level,changed,pending,affected:[...consumers],rebuilt,index:hash(html)}))
 console.log({release,level,rebuilt:rebuilt.length,files:Object.keys(files).length})
