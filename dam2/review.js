@@ -15,6 +15,10 @@
  </style><select aria-label="Stato di produzione"><option value="">Tutti gli stati</option></select>
  <details><summary>Tempi di produzione</summary><div></div></details><output></output>`
  document.querySelector('#areas').after(bar)
+ const library=document.createElement('a')
+ library.href=modelLibrary;library.download='libreria-HELL.json';library.textContent='Libreria JSON'
+ library.style.cssText='font-size:13px;color:#265354'
+ bar.append(library)
  const filter=bar.querySelector('select'),host=document.querySelector('#refs')
  for(const s of statuses)filter.add(new Option(s,s))
  function update(){
@@ -35,8 +39,33 @@
      history.innerHTML='<summary>Storico · '+log.length+'</summary>'
      for(const r of log){
       const a=document.createElement(r.page?'a':'p')
-      if(r.page){a.href=(r.page)+'?pianta=hell&modo=orbita&tetti=1&vista=esterno&insegna=2';a.target='_blank';a.rel='noopener'}
+      if(r.page){a.href=r.page+'?pianta=hell&modo=orbita&tetti=1&vista=esterno&insegna=2';a.target='_blank';a.rel='noopener'}
       a.textContent=r.version+' · '+r.status+(r.page?' ↗':'');history.append(a)
+     }
+     if(key==='stazioni:hell'){
+      const choose=document.createElement('select')
+      choose.setAttribute('aria-label','Revisione da confrontare')
+      for(const row of log)if(row.page)choose.add(new Option(row.version,row.page))
+      if(choose.options.length>1)choose.selectedIndex=1
+      const compare=document.createElement('button')
+      compare.textContent='Confronta'
+      compare.onclick=()=>{
+       const panel=document.createElement('dialog')
+       panel.style.cssText='width:96vw;height:92dvh;background:#f9f6ec;padding:8px;max-width:none;max-height:none'
+       const viewer=document.createElement('iframe')
+       viewer.style.cssText='width:100%;height:calc(100% - 62px);border:0;display:block;margin-top:8px'
+       const load=url=>viewer.src=url+'?pianta=hell&modo=orbita&tetti=0&vista=esterno&insegna=2&camera=2.48,0.46,22,12,3,-6'
+       for(const [label,url] of [['Attuale',stationPage],[choose.selectedOptions[0].text,choose.value],['Chiudi',null]]){
+        const button=document.createElement('button')
+        button.textContent=label;button.style.cssText='padding:10px;font-size:14px;margin:2px'
+        button.onclick=()=>url?load(url):panel.close()
+        panel.append(button)
+       }
+       viewer.title='Confronto HELL'
+       panel.append(viewer);document.body.append(panel)
+       panel.onclose=()=>panel.remove();panel.showModal();load(stationPage)
+      }
+      history.append(choose,compare)
      }
      node.append(history)
     }

@@ -1,3 +1,4 @@
+import {layoutResolver} from "./hell-layout.js";
 import {safetySign,signSpecs,pictogram} from "./safety-signs.js";
 import {drawHellWordmark,hellCaption} from "./hell-wordmark.js";
 import {squirtDecal,squirtCan,coolerHeader,coolerSides,coolerTop,lettering} from "./squirt.js";
@@ -1292,7 +1293,13 @@ export function prop(id){
 export function furnish(scene,world){
  const {parts,blocks,roofs,size}=world, floor=world.ground(1,0), right=Math.PI/2;
  const templates=new Map(),moving=[],batches=new Map();
+ const place=layoutResolver("furniture"),post=layoutResolver("posts");
  function put(id,x,z,y=floor,angle=0,solid=false,ceiling=false){
+  if(id<131){
+   const oldGround=world.ground(x,z);
+   [x,z,angle]=place(id,x,z,angle);
+   if(solid&&Math.abs(y-oldGround)<.001)y=world.ground(x,z);
+  }
   if(!templates.has(id))templates.set(id,prop(id));
   const m=templates.get(id).clone();
   m.position.set(x,y,z);m.rotation.y=angle;
@@ -1605,7 +1612,12 @@ export function furnish(scene,world){
    points.sort((a,b)=>Math.hypot(a[0]-preferredX,a[1]-preferredZ)-Math.hypot(b[0]-preferredX,b[1]-preferredZ));
    const p=points.find(([px,pz])=>px-radius>x-w/2+.08&&px+radius<x+w/2-.08&&exclusions.every(([sx,sz])=>Math.hypot(px-sx,pz-sz)>radius+.30)&&occupied.every(([ox,oz,rr])=>Math.hypot(px-ox,pz-oz)>radius+rr+.04));
    if(!p){if(!required)return;templates.set(id,templates.get(id)||prop(id));return;}
-   put(id,p[0],p[1],.165,angle);occupied.push([...p,radius]);
+   const plantMesh=put(id,p[0],p[1],.165,angle);
+   const {x:px,z:pz}=plantMesh.position;
+   if(px-radius<=x-w/2+.08||px+radius>=x+w/2-.08||Math.abs(pz-bedZ)>.39||
+      exclusions.some(([sx,sz])=>Math.hypot(px-sx,pz-sz)<=radius+.30)||
+      occupied.some(([ox,oz,rr])=>Math.hypot(px-ox,pz-oz)<=radius+rr+.04))throw Error("Invalid planting position "+id);
+   occupied.push([px,pz,radius]);
   }
   // Tires first so each planter remains visible and the count stays stable.
   const order=[102,...palette.filter(id=>id!==102)];
@@ -1623,6 +1635,7 @@ export function furnish(scene,world){
  const posted=[];
  function addPost(id,x,z,a,base=world.ground(x,z)){
    const m=put(id,x,z,base,a);m.userData.roadPost=true;
+   x=m.position.x;z=m.position.z;
    blocks.push({x,z,a:.085,b:.085,m});parts.push(m);posted.push({id,x,z});return m;
  }
  for(const [id,x,z,a,base] of [
@@ -1635,6 +1648,7 @@ export function furnish(scene,world){
  document.documentElement.dataset.hellStorageDress='stocked-vintage';
  // Patch 50–51: independent props preserve original approved asset IDs.
  function dress(m,x,y,z,a=0,solid=false,ceiling=false,id){
+  if(id)[x,z,a]=place(id,x,z,a);
   if(id){if(!templates.has(id))templates.set(id,m.clone());m.userData.id=id;}
   m.position.set(x,y,z);m.rotation.y=a;m.userData.kind="trim";scene.add(m);
   if(ceiling)roofs.push(m);
@@ -1668,6 +1682,7 @@ export function furnish(scene,world){
  // Door labels follow the actual sliding door leaves.
  const signPlacements=[];
  function mount(id,x,y,z,a,host){
+  [x,z,a]=post("wall"+id,x,z,a);
   const m=put(id,x,z,y,a);m.userData.mount=host?.name||"surface";signPlacements.push(m);
   if(host){host.updateMatrixWorld(true);m.updateMatrixWorld(true);host.attach(m);}
   return m;
@@ -1701,6 +1716,7 @@ export function furnish(scene,world){
  const wrong=mount(144,-10.02,.165+1.61,20.82+.045,0);
  wrong.userData.mount="Palo EXIT";
  function verge(id,x,z,a,base=.165,y=1.65){
+  [x,z,a]=post(id,x,z,a);
   const m=put(id,x+Math.sin(a)*.045,z+Math.cos(a)*.045,base+y,a);m.userData.roadPost=true;
   const metal=new T.MeshStandardMaterial({color:0x858b8a,metalness:.40,roughness:.72});
   const pole=new T.Mesh(new T.BoxGeometry(.058,y,.058),metal);pole.position.set(x,base+y/2,z);pole.name="Palo · "+signSpecs[id].head;scene.add(pole);

@@ -769,7 +769,13 @@ function draw() {
   r.render(scene, camera);
   actor.joints.head.visible = true;
 }
-r.setAnimationLoop(draw);
+if(globalThis.__damStill && new URLSearchParams(location.search).has("test")){
+  world.pumpReady.then(()=>{
+    draw();
+    r.getContext().finish();
+    document.documentElement.dataset.rendered="yes";
+  });
+}else r.setAnimationLoop(draw);
 // The compiled station embeds layout parameters. Read the explicit test flag
 // independently, without replacing the embedded station identity or camera.
 if (query.has("test") || new URLSearchParams(location.search).has("test"))

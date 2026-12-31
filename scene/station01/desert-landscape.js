@@ -1,3 +1,4 @@
+import {layoutResolver} from "./hell-layout.js";
 import * as T from "three";
 import {desertProp} from "./desert-props.js";
 // Shared modular terrain: real nearby sand, distant layered mesas, gradient sky.
@@ -38,9 +39,11 @@ export function desertLandscape(scene,world){
  // Asset library shared with the forecourt. Low density near the playable boundaries.
  const plants=[83,104,106,103,105,107,82,84];
  const sites=[[-26,4],[-28,14],[-27,34],[-17,35],[0,35],[20,35],[35,14],[29,1],[-26,-13],[-11,-22],[25,-18],[28,-11]];
- for(const [j,[x,z]] of sites.entries()){
+ const plant=layoutResolver("plants");
+ for(const [j,site] of sites.entries()){
   const id=plants[j%plants.length],g=desertProp(id),scale=.75+rand()*.65;
-  g.position.set(x,world.ground(x,z),z);g.rotation.y=j*1.7;g.scale.setScalar(scale);scene.add(g);
+  const [x,z,angle]=plant(id,...site,j*1.7);
+  g.position.set(x,world.ground(x,z),z);g.rotation.y=angle;g.scale.setScalar(scale);scene.add(g);
   const box=new T.Box3().setFromObject(g),s=box.getSize(new T.Vector3()),center=box.getCenter(new T.Vector3());
   if(id===83||id===104||id===103)world.blocks.push({x:center.x,z:center.z,a:s.x*.5,b:s.z*.5,m:g});
   for(let k=0;k<4;k++){

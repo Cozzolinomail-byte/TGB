@@ -32,18 +32,19 @@ function mask(count){
 }
 
 export function weatherMarkings(scene){
+  const colors=globalThis.dam54?.layout?.paint;
   const maps=new Map(),materials=new Map();
   scene.children.forEach(m=>{
     const kind=m.userData.hellPaint54b;
     if(!kind)return;
     const amount=kind==="stop"||/ · (ENTER|STOP)$/.test(m.name)?5600:
       kind==="legend"?5000:kind==="arrow"?4500:kind==="hatch"?3700:2500;
-    if(!maps.has(amount))maps.set(amount,mask(amount));
+    if(!maps.has(amount))maps.set(amount,mask(Math.round(amount*(colors?.wear??1))));
     const key=m.material.uuid+"/"+amount;
     if(!materials.has(key)){
       const mat=m.material.clone();
       mat.alphaMap=maps.get(amount);
-      mat.color.set(kind==="legend"||kind==="symbol"?0xfff9ec:0xe6dfcd);
+      mat.color.set(kind==="legend"||kind==="symbol"?(colors?.text??0xfff9ec):(colors?.line??0xe6dfcd));
       mat.transparent=true;mat.depthWrite=false;
       mat.polygonOffset=true;mat.polygonOffsetFactor=-1;mat.polygonOffsetUnits=-1;
       materials.set(key,mat);

@@ -966,11 +966,13 @@ export function master(
       const instances=positions.map(({z,label},i)=>{
         const instance=i===0?root:root.clone(true);
         instance.name="HELL'S Pump 11 · "+label;instance.userData.hellPumpInstance=true;
-        instance.position.set(-center.x,pavement+islandH-bounds.min.y,z-center.z);
+        const shift=globalThis.dam54?.layout?.pumpX[i]??0;
+        if(Math.abs(shift)+extent.x/2>=1.10)throw Error("Pump meets guard");
+        instance.position.set(shift-center.x,pavement+islandH-bounds.min.y,z-center.z);
         instance.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});
         scene.add(instance);
-        const proxy=proxies[i];proxy.scale.copy(extent);proxy.position.y=pavement+islandH+extent.y/2;
-        const block=blocks.find(b=>b.m===proxy);block.a=extent.x/2;block.b=extent.z/2;
+        const proxy=proxies[i];proxy.position.x=shift;proxy.scale.copy(extent);proxy.position.y=pavement+islandH+extent.y/2;
+        const block=blocks.find(b=>b.m===proxy);block.x=shift;block.a=extent.x/2;block.b=extent.z/2;
         return instance;
       });
       parkingSide(instances[0]);

@@ -26,6 +26,7 @@ for(const f of tracked.filter(f=>/^(scene\/station01|studio|personaggi|prove|dam
 const changed=Object.keys({...previous.inputs,...inputs}).filter(f=>inputs[f]!==previous.inputs?.[f])
 function risk(f){
  if(f==='dam2/revisions.json')return 1
+ if(f==='dam2/layout.json')return 3
  if(f==='dam2/instances.json')return 2
  if(f==='dam2/ceiling.json'||/\.(webp|png)$/.test(f))return 1
  if(f==='dam2/placements.json'||/\/(cash-register|hell-equipment|hell-diner-seating|safety-signs).js$/.test(f))return 2
@@ -47,7 +48,24 @@ const palm=instances['HELL-PALMA-001']
 assert(palm.model===108&&library[palm.model].factory==='desertProp')
 assert([palm.x,palm.z,palm.angle,palm.scale].every(Number.isFinite))
 assert(palm.x>=16.25&&palm.x<=19&&palm.z>=-4.96&&palm.z<=-3.5&&palm.scale>0&&palm.scale<=4)
-const config=emit('json',JSON.stringify({placements,ceiling,instances}))
+const layout=json('dam2/layout.json')
+assert.deepEqual(Object.keys(layout).sort(),['furniture','markings','paint','plants','posts','pumpX'])
+for(const group of ['furniture','markings','plants','posts']){
+ for(const [key,override] of Object.entries(layout[group])){
+  assert(/^[a-zA-Z0-9 ]+-[1-9][0-9]*$/.test(key))
+  for(const [field,value] of Object.entries(override)){
+   assert(['x','z','angle'].includes(field)&&Number.isFinite(value)&&Math.abs(value)<=60)
+  }
+ }
+}
+assert(layout.pumpX.length===3&&layout.pumpX.every(x=>Number.isFinite(x)&&Math.abs(x)<=.25))
+assert([layout.paint.line,layout.paint.text].every(c=>/^#[a-f0-9]{6}$/i.test(c)))
+assert(Number.isFinite(layout.paint.wear)&&layout.paint.wear>=0&&layout.paint.wear<=2)
+for(const group of ['furniture','markings','plants','posts']){
+ assert(layout[group]&&typeof layout[group]==='object'&&!Array.isArray(layout[group]))
+ for(const row of Object.values(layout[group]))assert(row&&typeof row==='object'&&!Array.isArray(row)&&Object.keys(row).length)
+}
+const config=emit('json',JSON.stringify({placements,ceiling,instances,layout}))
 const full=changed.some(f=>/^package|^dam2\/.*mjs$/.test(f))
 const require=createRequire(import.meta.url)
 const entry='scene/station01/main.js'
@@ -132,13 +150,26 @@ for(const rows of Object.values(revisions)){
   }
  }
 }
-const ui=catalog(json(legacy),emit)
+const models={}
+for(const [id,[zone,name]] of Object.entries(json('scene/station01/hell-approved.json'))){
+ const source=library[id]?.source??([82,83,84,102,103,104,105,106,107].includes(+id)?'scene/station01/desert-props.js':'scene/station01/hell-furnishings.js')
+ assert(inputs[source])
+ models[id]={name,zone,source,version:inputs[source],module:modules[source].file}
+}
+models['pump-11']={name:'Pump 11',source:'studio/dam/extra/hell-pump-11.glb',version:inputs['studio/dam/extra/hell-pump-11.glb'],file:pump}
+const registry=emit('json',JSON.stringify(models))
+const sourceCatalog=json(legacy)
+const current=revisions['stazioni:hell'][0]
+const hell=sourceCatalog.archive.stazioni.find(row=>row[0]==='hell')
+hell[2]='Vestizione '+current.version+' · V04'
+if(current.version!=='54F')hell[3]=current.description??('Vestizione '+current.version)
+const ui=catalog(sourceCatalog,emit)
 ui.review=emit('js','const revisions='+JSON.stringify(revisions)+',statuses='+JSON.stringify(statuses)+';\n'+read('dam2/review.js'))
-const manifest={schema:1,station,config,ui,files,template:inputs['studio/dam/page.html']}
+const manifest={schema:1,station,config,registry,ui,files,template:inputs['studio/dam/page.html']}
 const release=emit('json',JSON.stringify(manifest))
 const html=read('studio/dam/page.html').toString().split('<script>')[0]
  .replace('/*BUILD_VERSION*/','2.1 · '+release.slice(0,8))+
- `<script>const stationPage="${station}"</script><script src="${ui.data}"></script><script src="${ui.view}"></script><script src="${ui.app}"></script><script src="${ui.review}"></script><script>if(location.hash==='#scout03f')openCard(6)</script></html>`
+ `<script>const stationPage="${station}",modelLibrary="${registry}"</script><script src="${ui.data}"></script><script src="${ui.view}"></script><script src="${ui.app}"></script><script src="${ui.review}"></script><script>if(location.hash==='#scout03f')openCard(6)</script></html>`
 fs.writeFileSync(out+'index.html',html)
 fs.writeFileSync(out+'metrics.json','[]')
 fs.writeFileSync(state,JSON.stringify({inputs,modules,catalogHash:hash(read(legacy)),release,level,changed,pending,affected:[...consumers],rebuilt,index:hash(html)}))

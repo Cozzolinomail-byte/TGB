@@ -1,3 +1,4 @@
+import {layoutResolver} from "./hell-layout.js";
 import * as T from "three";
 
 // Coordinates in metres. Traffic enters from +Z and crosses the apron towards -X.
@@ -21,7 +22,10 @@ export function parkingSide(instance){
   instance.userData.parkingSide=removed;
 }
 
-export function paintApron({scene,size,whitePaint,flow,legend,stroke,marks}){
+export function paintApron({scene,size,whitePaint,flow:drawFlow,legend:drawLegend,stroke,marks}){
+  const at=layoutResolver("markings");
+  const legend=(label,x,z,yaw,...rest)=>drawLegend(label,...at(label,x,z,yaw),...rest);
+  const flow=(x,z,yaw,...rest)=>drawFlow(...at("arrow",x,z,yaw),...rest);
   const {islands,lanes}=routes(size);
   const [parking,auto,diesel,truck]=lanes;
   const {exitX}=size.traffic;
@@ -73,6 +77,7 @@ export function paintApron({scene,size,whitePaint,flow,legend,stroke,marks}){
   // Short pavement arrows. One centreline per branch, with a triangular tip
   // tangent to the last segment. A fork shares a single stem.
   function turn(x,z,yaw,side,split=false){
+    [x,z,yaw]=at("turn",x,z,yaw);
     const points=[];
     const put=(u,v)=>points.push(x+u*Math.cos(yaw)+v*Math.sin(yaw),.035,z-u*Math.sin(yaw)+v*Math.cos(yaw));
     if(!split)for(const p of [[-.105,.98],[.105,.98],[.105,0],[-.105,.98],[.105,0],[-.105,0]])put(...p);
