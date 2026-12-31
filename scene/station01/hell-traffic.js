@@ -27,37 +27,48 @@ export function paintApron({scene,size,whitePaint,flow,legend,stroke,marks}){
   const {exitX}=size.traffic;
   const material=whitePaint.clone();
   material.side=T.DoubleSide;
-  // Clip diagonal bands to a tapered end. Each station end uses one mesh.
-  function hatch(name,map,n=5){
-    const vertices=[];
-    function quad(a,b,c,d){
-      for(const point of [a,b,c,a,c,d])vertices.push(point[0],.033,point[1]);
+  // Dimensions in metres. The two offsets follow the same centreline as the
+  // straight stripes. At the two corners the offsets meet at a mitre.
+  const halfWidth=.68, line=.08, base=3.2;
+  function hatch(z,sign){
+    const vertices=[],segments=32,reach=2.16,tip=.17;
+    const upper=Array.from({length:segments+1},(_,i)=>{
+      const u=i/segments;
+      return new T.Vector2(reach*u,halfWidth-(halfWidth-tip)*u*u);
+    });
+    const path=[...upper,...upper.map(p=>new T.Vector2(p.x,-p.y)).reverse()];
+    const normals=path.slice(1).map((b,i)=>{
+      const d=b.clone().sub(path[i]).normalize();
+      return new T.Vector2(-d.y,d.x);
+    });
+    const pair=path.map((p,i)=>{
+      const a=normals[i-1]??new T.Vector2(0,1);
+      const b=normals[i]??new T.Vector2(0,-1);
+      const offset=a.clone().add(b).multiplyScalar(line/2/(1+a.dot(b)));
+      if(i===0||i===path.length-1)offset.set(0,Math.sign(p.y)*line/2);
+      return [p.clone().add(offset),p.clone().sub(offset)];
+    });
+    function vertex({x,y}){vertices.push(sign*(base+x),.032,z+y)}
+    for(let i=1;i<pair.length;i++){
+      const [a,b]=pair[i-1],[c,d]=pair[i];
+      for(const p of [a,b,c,b,d,c])vertex(p);
     }
-    function strip(lo,hi){
-      const samples=[0,1];
-      for(const t of [lo,hi,lo-.11,hi-.11])if(t>0&&t<1)samples.push(t);
-      samples.sort((a,b)=>a-b);
-      for(let i=1;i<samples.length;i++){
-        const a=samples[i-1],b=samples[i];
-        if(b<=a||a>=hi||b<=lo-.11)continue;
-        const edge=(u,k)=>map(u,T.MathUtils.clamp((k-u)/.11,0,1));
-        quad(edge(a,lo),edge(b,lo),edge(b,hi),edge(a,hi));
-      }
-    }
-    for(let i=0;i<n;i++)strip((i+.12)/n,(i+.62)/n);
-    for(let j=0;j<24;j++){
-      const a=j/24,b=(j+1)/24;
-      for(const [v,w] of [[0,.06],[.94,1]])quad(map(a,v),map(b,v),map(b,w),map(a,w));
+    // Clip parallel paint bands in physical coordinates to the centreline.
+    // They overlap half the border, including along the curved sections.
+    const project=([x,y])=>x+.18*y;
+    const outline=path.map(p=>p.toArray());
+    for(let j=0;j<5;j++){
+      const lo=.14+j*.41;
+      const band=clip(clip(outline,lo,1,project),lo+.21,-1,project);
+      for(let i=2;i<band.length;i++)for(const [x,y] of [band[0],band[i-1],band[i]])vertex({x,y});
     }
     const g=new T.BufferGeometry();
     g.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
-    const m=new T.Mesh(g,material);m.name=name;m.userData.hellPaint54b="hatch";scene.add(m);
+    const m=new T.Mesh(g,material);m.name="Zebratura isola";m.userData.hellPaint54b="hatch";scene.add(m);
   }
   for(const z of islands){
-    for(const s of [-1,1]){
-      hatch("Zebratura isola", (u,v)=>[s*(3.2+2.25*u),(2*v-1)*.68*(1-u*u)+z]);
-    }
-    for(const side of [-1,1])stroke([[-3.2,z+side*.68],[3.2,z+side*.68]],.08);
+    for(const sign of [-1,1])hatch(z,sign);
+    for(const side of [-1,1])stroke([[-base,z+side*halfWidth],[base,z+side*halfWidth]],line);
   }
   // Short pavement arrows. One centreline per branch, with a triangular tip
   // tangent to the last segment. A fork shares a single stem.
@@ -119,8 +130,8 @@ export function paintApron({scene,size,whitePaint,flow,legend,stroke,marks}){
     const u=i/48;
     shoulder.push([17.1-3.1*u*u*(3-2*u),8.35-7.85*u]);
   }
-  function clip(poly,k,sign){
-    const out=[],d=([x,z])=>sign*(z-.55*(x-14)-k);
+  function clip(poly,k,sign,project=([x,z])=>z-.55*(x-14)){
+    const out=[],d=p=>sign*(project(p)-k);
     poly.forEach((a,i)=>{
       const b=poly[(i+1)%poly.length],da=d(a),db=d(b);
       if(da>=0)out.push(a);
