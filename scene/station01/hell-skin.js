@@ -1,3 +1,4 @@
+import {agedExterior} from "./hell-yard.js";
 import {hellGlyphs} from "./hell-wordmark.js";
 import {hellRed} from "./hell-palette.js";
 import preset from "./skins/hell.json";
@@ -86,6 +87,7 @@ export function dressHell(scene,world,T,initial=DEFAULT_HELL) {
     else if(/Stipite ingresso|Architrave ingresso/.test(m.name))m.material=frame;
     else if(m.userData.kind==="solid"&&/Bagno|Magazzino|Divisorio|Negozio|Rimessa|lavaggio|Scarico|Accesso rimessa/.test(m.name)&&m.scale.y>1.2)m.material=wall;
   }
+  agedExterior(world,wall);
   function texture(c){const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
   // Approved v10 outlines, without the neon figure.
   const glyphs=hellGlyphs;

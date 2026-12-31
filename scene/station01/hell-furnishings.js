@@ -1,3 +1,4 @@
+import {serviceYard} from "./hell-yard.js";
 import {layoutResolver} from "./hell-layout.js";
 import {safetySign,signSpecs,pictogram} from "./safety-signs.js";
 import {drawHellWordmark,hellCaption} from "./hell-wordmark.js";
@@ -1673,6 +1674,9 @@ export function furnish(scene,world){
  dress(paperScrap(false,1),-20.1,.17,bedZ-.40,.66,false,false,119);
  dress(crushedSquirt(true),1.22,floor+.009,-5.25,.78,false,false,122);
  dress(paperScrap(false,0),-7.3,.17,bedZ+.35,1.2,false,false,119);
+ serviceYard(scene,world);
+ for(const [i,[x,z]] of [[-2.1,-10.28],[5.23,-10.13],[-4.17,-7.97],[15.46,-3.88],[-20.74,2.7],[.58,-9.14]].entries())dress(paperScrap(false,i),x,world.ground(x,z)+.007,z,i*2.39,false,false,119);
+ dress(crushedSquirt(false),-1.97,-.74,-9.95,.63,false,false,121);
  const shopRoof=parts.find(m=>m.name==="Tetto negozio");
  if(!shopRoof)throw Error("Missing roof for HELL satellite dish");
  const roofY=new T.Box3().setFromObject(shopRoof).max.y;dress(satelliteDish(),5.9,roofY,.35,-.65,false,true,123);

@@ -65,13 +65,15 @@ export function desertProp(id){
   stem([0,0,0],[.075,2.64,0],.13,.086,0x6f6250,8);
   for(let j=0;j<14;j++){const a=j*2.399963;leaf([.075,2.45,0],.32,-.39,a,.072,0x9c8258);}
   for(let j=0;j<12;j++){const a=j*2.399963,r=.78+(j%3)*.10;for(let k=-2;k<=2;k++)leaf([.075,2.62,0],r*(1-.07*Math.abs(k)),.12+.14*(j%3),a+k*.09,.065,[0x658047,0x728952,0x85965b][j%3]);}
- }else if(id===102){
+ }else if(id===102||id==="bare-tyre"){
   // Genuine hollow worn tyre, horizontal as improvised planter.
   const profile=[[.37,.025],[.54,.02],[.65,.065],[.69,.13],[.69,.31],[.65,.38],[.53,.42],[.37,.41],[.36,.35],[.48,.30],[.49,.12],[.36,.08],[.37,.025]].map(([r,y])=>new T.Vector2(r,y));
   add(new T.LatheGeometry(profile,32),0x302f30);
   for(let j=0;j<32;j++){const a=j*Math.PI*2/32;for(const y of [.105,.215,.325]){const angle=a+(y===.215?.085:0);add(new T.BoxGeometry(.086,.082,.043).rotateY(angle),0x464447,[.682*Math.sin(angle),y,.682*Math.cos(angle)]);}}
+  if(id===102){
   add(new T.CylinderGeometry(.365,.365,.13,24),0xab8b65,[0,.27,0]);
   crown([-.12,.335,0],.42,"agave");crown([.19,.335,-.08],.22);rock(.16,.335,.21,.105,.068,0xbba385);rock(-.22,.335,.14,.08,.06,0x92816d);
+  }
  }else if(id===82)crown([0,.04,0],.52);
  else if(id===84){rock(0,0,0,.26,.16,0xa18b70);rock(.24,0,.13,.14,.08,0xb5a089);rock(-.22,0,.10,.10,.07,0x8f7c67);}
  const merged=mergeGeometries(bits);

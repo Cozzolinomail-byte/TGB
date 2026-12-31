@@ -1,3 +1,4 @@
+import {dust} from "./hell-yard.js";
 import {routes,paintApron,parkingSide} from "./hell-traffic.js";
 import {hellRed,pumpGraphics} from "./hell-palette.js";
 import { fitHell } from "./hell-equipment.js";
@@ -601,6 +602,7 @@ export function master(
       for(let i=0;i<6500;i++){const x=rand()*1024,y=rand()*512;c.fillStyle=i%2?"rgba(70,67,61,.045)":"rgba(214,203,182,.055)";c.fillRect(x,y,1+rand()*5,1+rand()*4);}
       for(let i=0;i<22;i++){const x=rand()*1024,y=rand()*512,w=18+rand()*78,d=12+rand()*44;
        c.fillStyle=i%3?"rgba(72,73,71,.16)":"rgba(175,166,148,.15)";c.beginPath();c.moveTo(x,y);c.lineTo(x+w*.82,y-3);c.lineTo(x+w,y+d*.65);c.lineTo(x+w*.69,y+d);c.lineTo(x+3,y+d*.9);c.closePath();c.fill();}
+      dust(c);
       const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
       // Keep driveway frontage and parking geometry fixed; chip the desert-facing sides only.
       const outline=new T.Shape();outline.moveTo(-24,13.05);outline.lineTo(24,13.05);
