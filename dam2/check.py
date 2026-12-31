@@ -41,6 +41,8 @@ with sync_playwright() as pw:
         p.add_init_script('performance.now=()=>1700')
     p.goto(station)
     p.wait_for_function('document.documentElement.dataset.hellPumpCount==="3" && window.test?.scene?.isScene && document.documentElement.dataset.signCensusCount==="44"')
+    ready=p.evaluate("performance.now()/1000")
+    frame_ms=p.evaluate("""async()=>{const t=[];for(let i=0;i<5;i++)t.push(await new Promise(requestAnimationFrame));return Math.round((t[4]-t[0])/4)}""")
     snap=p.evaluate("""()=>{
       const {scene,world,census,actor}=test, geometry={},materials={},extra=[],boards=[];
       let texture;
@@ -72,11 +74,29 @@ with sync_playwright() as pw:
     assert len(snap['extra'])==len(cfg['placements']['objects'])
     assert abs(snap['boards'][0]-2.95-cfg['placements']['board64'])<1e-5
     if '--snapshot' in sys.argv:Path(sys.argv[-1]).write_text(json.dumps(snap,sort_keys=True))
+    if not legacy:
+        expected=cfg['instances']['HELL-PALMA-001']
+        actual=p.evaluate("""()=>{const pot=test.scene.getObjectByName('Vascone palma'),palm=test.scene.getObjectByName('Palma autolavaggio');
+        return [pot.position.x,pot.position.z,palm.position.x,palm.position.z,palm.scale.x,palm.rotation.y,test.world.blocks.some(b=>b.m===pot&&b.x===pot.position.x&&b.z===pot.position.z)]}""")
+        assert actual==[expected[k] for k in ['x','z','x','z','scale','angle']]+[True]
     if level>=2:
         assert all(w>0 and h>0 for x,z,w,h in snap['extra'])
         assert len(snap['signs'])==44
         assert p.evaluate('test.world.blocks.every(b=>[b.x,b.z,b.a,b.b].every(Number.isFinite))')
         if level==2:p.evaluate('test.census.open();test.census.close()')
+    if not legacy:
+        ui=page(390,844)
+        ui.goto(url+'#stazioni')
+        log=json.loads(Path('dam2/revisions.json').read_text())['stazioni:hell']
+        ui.locator('#workflow select').select_option(log[0]['status'])
+        assert ui.locator('[data-asset="stazioni:hell"]:visible').count()==1
+        ui.locator('.versions summary').first.click()
+        assert ui.locator('[data-asset="stazioni:hell"] .versions a').count()>=6
+        ui.locator('#workflow select').select_option('Archiviato')
+        assert ui.locator('.versions a').first.is_visible()
+        ui.locator('#workflow select').select_option('Definitivo')
+        assert ui.locator('[data-asset="stazioni:hell"]').is_visible()==any(r['status']=='Definitivo' for r in log)
+        ui.close()
     if level>=3:check54(p,errors)
     p.close()
     if level>=4:
@@ -101,4 +121,6 @@ with sync_playwright() as pw:
     browser.close()
     assert not errors,errors
 if not legacy:
+    (base/'frame.json').write_text(json.dumps(frame_ms))
+    (base/'ready.json').write_text(json.dumps(round(ready,2)))
     (base/'checked.json').write_text(json.dumps(state))

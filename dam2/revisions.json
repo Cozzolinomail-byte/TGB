@@ -1,0 +1,34 @@
+{
+  "stazioni:hell": [
+    {
+      "version": "54F",
+      "page": "32eae37c3a12c1b78a2811977f081420c8bfafd39dadf9fb2d2049e2d387a43f.html",
+      "status": "In revisione"
+    },
+    {
+      "version": "54E",
+      "page": "dcf9cf74d51261ab3c5a25c523fd0badb062cc29a16d253698f5fa2dc827a40f.html",
+      "status": "Archiviato"
+    },
+    {
+      "version": "54D.2",
+      "page": "74a853ec8dbd81ee7df0ea30837433069135c50190dd96e12e9229fbcf496fa0.html",
+      "status": "Archiviato"
+    },
+    {
+      "version": "54D",
+      "page": "27cc4e7a832733789276013e9833149b97545bfbc96a1ee920e17a06497cf29b.html",
+      "status": "Archiviato"
+    },
+    {
+      "version": "54C",
+      "page": "c7affd5db51f589ad225c6d65d2b9ba063db86e19d457871034e3502ea07afb3.html",
+      "status": "Archiviato"
+    },
+    {
+      "version": "54B",
+      "page": "f269ca7cdea93a045c33b60c726e37af5038f7c42aca2369be8ad2e4e816844c.html",
+      "status": "Archiviato"
+    }
+  ]
+}

@@ -19,6 +19,9 @@ export function catalog({archive,latest,currentLogos,refs,demos,data,js},emit){
   .replaceAll("data:image/webp;base64,","")
   .replace(/new TextDecoder\(\).decode\(Uint8Array.from\(atob\((.*?)\),c=>c.charCodeAt\(0\)\)\)/g,'(await loadPage($1))')
   .replaceAll('onclick=()=>','onclick=async()=>')
+ view=view.replace("for(const label of signs?", "card.dataset.asset='stazioni:'+key;for(const label of signs?")
+  .replace("card.querySelector('img').src=", "card.dataset.asset='oggetti:'+id;card.querySelector('img').src=")
+  .replace("if(archive.thumbs[id])","card.dataset.asset='arredi:'+id;if(archive.thumbs[id])")
  if(view.includes('atob(')||view.includes('/*'))throw Error('DAM template changed')
  view=`async function loadPage(url){const r=await fetch(url);if(!r.ok)throw Error(url);return r.text()}\n`+view
  return {data:emit('js','const {archive,latestAssets,logoAssets,refs,previews,pics}='+JSON.stringify(source)),view:emit('js',view),app:emit('js',js)}

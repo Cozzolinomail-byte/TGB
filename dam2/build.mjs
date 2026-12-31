@@ -1,3 +1,4 @@
+import {gunzipSync} from 'node:zlib'
 import fs from 'node:fs'
 import path from 'node:path'
 import {createHash} from 'node:crypto'
@@ -24,6 +25,8 @@ for(const f of tracked.filter(f=>/^(scene\/station01|studio|personaggi|prove|dam
  inputs[f]=fs.existsSync(f)?hash(read(f)):null
 const changed=Object.keys({...previous.inputs,...inputs}).filter(f=>inputs[f]!==previous.inputs?.[f])
 function risk(f){
+ if(f==='dam2/revisions.json')return 1
+ if(f==='dam2/instances.json')return 2
  if(f==='dam2/ceiling.json'||/\.(webp|png)$/.test(f))return 1
  if(f==='dam2/placements.json'||/\/(cash-register|hell-equipment|hell-diner-seating|safety-signs).js$/.test(f))return 2
  if(/^scene\/station01\/(hell-|skins\/|layouts|desert-)/.test(f))return 3
@@ -38,7 +41,13 @@ assert([placements.board64,placements.board74].every(Number.isFinite))
 assert(Array.isArray(placements.objects))
 for(const o of placements.objects)assert(o.id===51&&[o.x,o.z,o.angle].every(Number.isFinite)&&Math.abs(o.x)<34&&o.z>=-24&&o.z<=40)
 assert(ceiling.length===3&&ceiling.every(([c,...rect])=>/^#[a-f0-9]{6}$/i.test(c)&&rect.length===4&&rect.every(Number.isFinite)))
-const config=emit('json',JSON.stringify({placements,ceiling}))
+const instances=json('dam2/instances.json'),library=json('dam2/library.json')
+assert.deepEqual(Object.keys(instances),['HELL-PALMA-001'])
+const palm=instances['HELL-PALMA-001']
+assert(palm.model===108&&library[palm.model].factory==='desertProp')
+assert([palm.x,palm.z,palm.angle,palm.scale].every(Number.isFinite))
+assert(palm.x>=16.25&&palm.x<=19&&palm.z>=-4.96&&palm.z<=-3.5&&palm.scale>0&&palm.scale<=4)
+const config=emit('json',JSON.stringify({placements,ceiling,instances}))
 const full=changed.some(f=>/^package|^dam2\/.*mjs$/.test(f))
 const require=createRequire(import.meta.url)
 const entry='scene/station01/main.js'
@@ -104,12 +113,33 @@ if(full||dirty.length||!validCatalog||changed.some(f=>shared.has(f)||f.endsWith(
  run(process.execPath,['build.mjs'],{cwd:'studio/dam',env:{...process.env,DAM2_CATALOG:path.resolve(legacy)}})
  rebuilt.push('catalog')
 }
+// One content-addressed copy per historical dependency, shared with live modules.
+const historyFiles=JSON.parse(gunzipSync(read('dam2/history.json.gz')))
+for(const [name,body] of Object.entries(historyFiles)){
+ assert(/^[a-f0-9]{64}\.(html|js|json|txt)$/.test(name))
+ assert.equal(emit(name.split('.')[1],body),name)
+}
+const revisions=json('dam2/revisions.json')
+const statuses=['In lavorazione','In revisione','Approvato','Definitivo','Archiviato']
+for(const rows of Object.values(revisions)){
+ assert(rows.length&&new Set(rows.map(r=>r.version)).size===rows.length)
+ for(const r of rows){
+  assert(statuses.includes(r.status)&&r.version)
+  if(['Approvato','Definitivo'].includes(r.status))assert(r.authorization?.trim())
+  if(r.page){
+   assert(/^[a-f0-9]{64}\.html$/.test(r.page)&&files[r.page])
+   for(const name of read(out+r.page).toString().match(/[0-9a-f]{64}\.(json|js|txt)/g)??[])assert(files[name])
+  }
+ }
+}
 const ui=catalog(json(legacy),emit)
+ui.review=emit('js','const revisions='+JSON.stringify(revisions)+',statuses='+JSON.stringify(statuses)+';\n'+read('dam2/review.js'))
 const manifest={schema:1,station,config,ui,files,template:inputs['studio/dam/page.html']}
 const release=emit('json',JSON.stringify(manifest))
 const html=read('studio/dam/page.html').toString().split('<script>')[0]
- .replace('/*BUILD_VERSION*/','2.0 · '+release.slice(0,8))+
- `<script>const stationPage="${station}"</script><script src="${ui.data}"></script><script src="${ui.view}"></script><script src="${ui.app}"></script><script>if(location.hash==='#scout03f')openCard(6)</script></html>`
+ .replace('/*BUILD_VERSION*/','2.1 · '+release.slice(0,8))+
+ `<script>const stationPage="${station}"</script><script src="${ui.data}"></script><script src="${ui.view}"></script><script src="${ui.app}"></script><script src="${ui.review}"></script><script>if(location.hash==='#scout03f')openCard(6)</script></html>`
 fs.writeFileSync(out+'index.html',html)
+fs.writeFileSync(out+'metrics.json','[]')
 fs.writeFileSync(state,JSON.stringify({inputs,modules,catalogHash:hash(read(legacy)),release,level,changed,pending,affected:[...consumers],rebuilt,index:hash(html)}))
 console.log({release,level,rebuilt:rebuilt.length,files:Object.keys(files).length})

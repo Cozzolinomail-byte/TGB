@@ -1580,13 +1580,14 @@ export function furnish(scene,world){
  const borderMat=new T.MeshStandardMaterial({color:0xd9cbb4,roughness:.95}),soilMat=new T.MeshStandardMaterial({color:0xb79a73,roughness:1});
  // Cast concrete planter just outside the wash sidewalk.
  {
-   const x=16.48,z=-4.85;
+   const key="HELL-PALMA-001";
+   const {x,z,model,scale,angle}=globalThis.dam54?.instances?.[key]??{x:16.48,z:-4.85,model:108,scale:3.2,angle:0};
    const pot=new T.Mesh(new T.CylinderGeometry(1.02,.85,1.08,12),borderMat);
-   pot.position.set(x,.54,z);pot.name="Vascone palma";scene.add(pot);
+   pot.position.set(x,.54,z);pot.name="Vascone palma";pot.userData.instance=key;scene.add(pot);
    blocks.push({x,z,a:1.02,b:1.02,m:pot});
    const soil=new T.Mesh(new T.CylinderGeometry(.91,.91,.04,12),soilMat);
    soil.position.set(x,1.09,z);scene.add(soil);
-   const palm=desertProp(108);palm.scale.setScalar(3.2);palm.position.set(x,1.1,z);
+   const palm=desertProp(model);palm.rotation.y=angle;palm.scale.setScalar(scale);palm.position.set(x,1.1,z);
    palm.name="Palma autolavaggio";scene.add(palm);
  }
  const near=size.traffic.roadZ-size.traffic.roadWidth/2,bedZ=(20.1+near)/2,bedD=near-20.1-.44;

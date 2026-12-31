@@ -16,6 +16,7 @@ def write(path,data):
 release=state['release']
 manifest=json.loads((stage/release).read_text())
 changed=0
+fresh=not (dest/release).exists()
 for name in [release,*manifest['files']]:
     data=(stage/name).read_bytes()
     assert digest(data)==name.split('.')[0]
@@ -23,6 +24,7 @@ for name in [release,*manifest['files']]:
     if not target.exists() or digest(target.read_bytes())!=digest(data):
         write(target,data)
         changed+=1
+if '--bench' not in sys.argv:(base/'published-count.json').write_text(str(changed-int(fresh)))
 index=(stage/'index.html').read_bytes()
 assert digest(index)==state['index']
 write(dest/(release+'.html'),index)
