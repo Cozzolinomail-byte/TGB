@@ -82,7 +82,7 @@ export function dressHell(scene,world,T,initial=DEFAULT_HELL) {
     } else if(m.userData.kind==="roof"){
       m.material=m.userData.hellRoofTrim?trim:m.userData.hellBitumen?[roof,bitumen]:roof;
     }else if(m.name.startsWith("Pilastro")||m.name==="Raccordo pilastro"||m.name==="Capitello")m.material=column;
-    else if(m.name.startsWith("Vetrata")&&m.userData.kind!=="glass")m.material=frame;
+    else if((m.name.startsWith("Vetrata")||m.name==="Ingresso")&&m.userData.kind!=="glass")m.material=frame;
     else if(/Stipite ingresso|Architrave ingresso/.test(m.name))m.material=frame;
     else if(m.userData.kind==="solid"&&/Bagno|Magazzino|Divisorio|Negozio|Rimessa|lavaggio|Scarico|Accesso rimessa/.test(m.name)&&m.scale.y>1.2)m.material=wall;
   }

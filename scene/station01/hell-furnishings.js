@@ -1,5 +1,5 @@
 import {safetySign,signSpecs,pictogram} from "./safety-signs.js";
-import {drawHellWordmark} from "./hell-wordmark.js";
+import {drawHellWordmark,hellCaption} from "./hell-wordmark.js";
 import {squirtDecal,squirtCan,coolerHeader,coolerSides,coolerTop,lettering} from "./squirt.js";
 import {cornerFloor} from "./hell-corner.js";
 import {desertProp} from "./desert-props.js";
@@ -134,7 +134,7 @@ export function prop(id){
   const cv=document.createElement('canvas');cv.width=512;cv.height=128;
   const ctx=cv.getContext('2d');if(bg){ctx.fillStyle=bg;ctx.fillRect(0,0,512,128);}
   ctx.fillStyle='#'+new T.Color(c).getHexString();ctx.font='900 100px Arial';
-  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,69,482);
+  ctx.textAlign='center';ctx.textBaseline='middle';if(/^HELL[’']S$/.test(text))hellCaption(ctx,text,256,69,482);else ctx.fillText(text,256,69,482);
   const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
   const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,alphaTest:bg?0:.45}));
   m.position.set(x,y,z);group.add(m);
@@ -284,7 +284,7 @@ export function prop(id){
     ctx.fillStyle="#fff0d9";ctx.font="900 55px Arial";ctx.fillText("SHOW EVERY",256,222,452);
     ctx.fillStyle="#f5394a";ctx.font="900 210px Arial";ctx.fillText("20",256,433,440);
     ctx.fillStyle="#fff0d9";ctx.font="900 76px Arial";ctx.fillText("MINUTES",256,538,445);
-    ctx.fillStyle="#f5d040";ctx.font="bold 36px Arial";ctx.fillText("HELL'S",256,594);
+    ctx.fillStyle="#f5d040";ctx.font="bold 36px Arial";hellCaption(ctx,"HELL'S",256,594);
    }
    const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;
    const face=new T.Mesh(new T.PlaneGeometry(w-.045,h-.045),new T.MeshBasicMaterial({map:tex}));face.position.z=.0185;panel.add(face);

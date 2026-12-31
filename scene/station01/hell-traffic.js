@@ -102,16 +102,12 @@ export function paintApron({scene,size,whitePaint,flow,legend,stroke,marks}){
   }
   legend("PARKING",8.44,parking,left,2.55,.86);
   for(const z of [auto,diesel]){
-    legend("CARS ONLY",8.55,z,left,2.82,.9);
     turn(-12.45,z,left,1);
     turn(-12.45,z,left,-1,true);
-    legend("PARKING",-13.11,z-2.05,0,2.85,.85);
-    legend("EXIT",-13.11,z+2.01,Math.PI,2.12,.78);
   }
   legend("TRUCK ONLY",9.56,truck,left,2.76,.86);
   turn(-13.32,parking,left,1);
   turn(exitX+.66,truck,left,-1);
-  legend("TRUCK EXIT",-11.43,truck,left,2.96,.89);
   legend("EXIT",exitX,20.36,Math.PI,2.15,.59);
   legend("STOP",exitX,21.06,Math.PI,2.45,.62);
 

@@ -1,3 +1,4 @@
+import {weatherMarkings} from "./hell-road-wear.js";
 import {mountSignCensus} from "./sign-census.js";
 import {furnish,unionNotice} from "./hell-furnishings.js";
 import { dressHell } from "./hell-skin.js";
@@ -62,6 +63,7 @@ const world = master(scene, { layout }),
  const skin=layout==="hell"?dressHell(scene,world,T):null;
 scene.add(actor.root);
 const animateProps=layout==="hell"?furnish(scene,world):null;
+if(layout==="hell")weatherMarkings(scene);
 const reflect = layout === "hell" ? mirrorPanes(scene, world) : null;
 const sign=layout==="hell"?portal10(scene,world,{variant:query.get("insegna")==="10"?"10":"2"}):null;
 const desertReturn=layout==="hell"?desertLandscape(scene,world):null;

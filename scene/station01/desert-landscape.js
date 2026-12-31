@@ -14,7 +14,11 @@ export function desertLandscape(scene,world){
  }));
  sky.name="Cielo · gradiente desertico";sky.frustumCulled=false;sky.renderOrder=-100;scene.add(sky);
  function plane(w,d,x,z,y){const m=new T.Mesh(new T.PlaneGeometry(w,d).rotateX(-Math.PI/2),sand);m.position.set(x,y,z);m.receiveShadow=true;scene.add(m);}
- plane(440,226,0,107,-.004);plane(440,214,0,-113,-.754);
+ // The lot supplies the sand up to the shoulder. Only fill the far side
+ // of the highway and its two lateral continuations here.
+ const {roadZ,roadWidth}=world.size.traffic,far=roadZ+roadWidth/2;
+ plane(440,220-far,0,(220+far)/2,-.004);
+ for(const side of [-1,1])plane(160,far-20.1,side*140,(far+20.1)/2,-.004);
  let state=1733;const rand=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
  for(const [distance,count,height,palette] of [[77,21,6,[0xb29378,0xb89c82,0xa88b76]],[119,19,12,[0xc5ac95,0xbba28f,0xcab4a0]],[172,16,19,[0xd6bda8,0xcbb6a7,0xd7c1b2]]]){
   for(let i=0;i<count;i++){

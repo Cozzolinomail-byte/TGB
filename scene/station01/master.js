@@ -176,9 +176,16 @@ export function master(
         });
       }
     } else piece(length, 0, top - base, base, "glass", 0.045);
+    // The full-height entry posts already extend through the adjoining
+    // window ends. Do not duplicate the top three metres of each post.
     const n = type === "entry" ? 1 : Math.ceil(length / 1.85);
-    for (let i = 0; i <= n; i++)
-      piece(0.075, length * (i / n - 0.5), top - base, base);
+    for (let i = 0; i <= n; i++){
+      const offset=length*(i/n-.5);
+      if(layout==="hell"&&!side&&type==="window"&&Math.abs(z-(front-.1))<.001&&
+         Math.abs(Math.abs(x+offset-entry)-1)<.001)continue;
+      // Project the entry mullions slightly beyond the adjacent window sill.
+      piece(.075,offset,top-base,base,"solid",layout==="hell"&&type==="entry"?t+.014:t);
+    }
   }
   function span(name, start, end, z, type = "wall") {
     wall(name, (start + end) / 2, z, end - start, false, type);
@@ -445,7 +452,7 @@ export function master(
       span("Vetrata frontale",left+.1+hellCornerRadius,entry-1,front-.1,"window");
       roundedHellWindow();
     }else span("Vetrata frontale", left, entry - 1, front - 0.1, "window");
-    span("Ingresso", entry - 1, entry + 1, front - 0.1, "entry");
+    span("Ingresso", entry - 1, entry + 1, front - (layout==="hell" ? .045 : .1), "entry");
     if (layout === "fossil") {
       const x = 6.34,
         z = front - 0.1;
@@ -497,9 +504,9 @@ export function master(
         box(
           "Stipite ingresso",
           entry + sign * 1.1,
-          front - 0.065,
+          front - (layout==="hell" ? .075 : .065),
           0.16,
-          0.27,
+          layout==="hell" ? .29 : .27,
           3.02,
           0,
           "trim",
@@ -584,7 +591,22 @@ export function master(
     const lot=box("Piazzale", 0, 27, 120, 66, 0.25, pavement - 0.25, "floor");
     const rear=box("Sbancamento", 0, -20, 120, 28, 0.25, -1, "floor");
     if(layout==="hell"){
-      lot.material=rear.material=new T.MeshStandardMaterial({color:0xc9a47a,roughness:1});
+      // Keep both pick surfaces for Parker. The visible desert is cut to
+      // the actual asphalt outline, without a second sand layer below it.
+      lot.material=rear.material=new T.MeshBasicMaterial({visible:false});
+      function surround(shape,centerZ,y,far){
+        const contour=shape.getPoints().map(v=>new T.Vector2(v.x,v.y-centerZ));
+        const points=[new T.Vector2(-220,6),new T.Vector2(220,6),
+          new T.Vector2(220,-far),new T.Vector2(-220,-far)];
+        // The front apron shares a straight boundary with the shoulder.
+        // The rear outline has an irregular return on that side instead.
+        if(far>0)points.splice(1,0,...contour.slice(1).reverse());
+        const desert=new T.Shape(points);
+        if(far<0)desert.holes.push(new T.Path(contour));
+        const geo=new T.ShapeGeometry(desert).rotateX(-Math.PI/2);
+        const sand=new T.Mesh(geo,new T.MeshStandardMaterial({color:0xc9a47a,roughness:1}));
+        sand.position.y=y;sand.receiveShadow=true;sand.name="Sabbia · perimetro piazzale";scene.add(sand);
+      }
       const cv=document.createElement("canvas");cv.width=1024;cv.height=512;
       const c=cv.getContext("2d");c.fillStyle="#83817d";c.fillRect(0,0,1024,512);
       let seed=8129;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
@@ -598,6 +620,7 @@ export function master(
       outline.lineTo(-24,-13.05);
       for(let j=1;j<=26;j++){const v=-13.05+j*26.1/26;outline.lineTo(-24+(j===26?0:.05+rand()*.36),v);}
       outline.closePath();
+      surround(outline,7.05,pavement+.002,20.1);
       const surfaceGeo=new T.ShapeGeometry(outline),pos=surfaceGeo.attributes.position,uv=surfaceGeo.attributes.uv;
       for(let j=0;j<pos.count;j++)uv.setXY(j,(pos.getX(j)+24)/48,(pos.getY(j)+13.05)/26.1);
       surfaceGeo.rotateX(-Math.PI/2);
@@ -608,7 +631,7 @@ export function master(
        for(let j=1;j<=18;j++){const v=6.8-j*13.6/18;rearOutline.lineTo(22-(.15+rand()*.36),v);}
        for(let j=1;j<=32;j++)rearOutline.lineTo(22-j*44/32,-6.8+rand()*.28);
        for(let j=1;j<=18;j++)rearOutline.lineTo(-22+rand()*.35,-6.8+j*13.6/18);
-       rearOutline.closePath();const rg=new T.ShapeGeometry(rearOutline),rp=rg.attributes.position,ru=rg.attributes.uv;
+       rearOutline.closePath();surround(rearOutline,-12.8,-.748,-220);const rg=new T.ShapeGeometry(rearOutline),rp=rg.attributes.position,ru=rg.attributes.uv;
        for(let j=0;j<rp.count;j++)ru.setXY(j,(rp.getX(j)+22)/44,(rp.getY(j)+6.8)/13.6);rg.rotateX(-Math.PI/2);
        const rearAsphalt=new T.Mesh(rg,asphalt.material);rearAsphalt.position.set(0,-.748,-12.8);rearAsphalt.receiveShadow=true;rearAsphalt.name="Piazzale asfaltato di servizio";scene.add(rearAsphalt);
        // Actual inclined slab meets both upper and lower asphalt datums.
@@ -1032,7 +1055,9 @@ export function master(
     const yellow=new T.MeshBasicMaterial({color:0xd9b13f});
     const whitePaint=new T.MeshBasicMaterial({color:0xe6e4dc});
     function surface(label,x,z,w,d,mat,y=.003){
-      const m=box(label,x,z,w,d,.012,y-.012,"floor");m.material=mat;return m;
+      // Close the vertical seam where the raised driveways meet the road.
+      const depth=layout==="hell"&&(mat===apron||mat===shoulder)?y-pavement:.012;
+      const m=box(label,x,z,w,d,depth,y-depth,"floor");m.material=mat;return m;
     }
     const roadNear=roadZ-roadWidth/2,roadFar=roadZ+roadWidth/2;
     surface("Strada americana · asfalto",0,roadZ,120,roadWidth,asphalt);
@@ -1062,8 +1087,11 @@ export function master(
     function word(label,x,z,rotation,w=3,h=.75){
       const canvas=document.createElement("canvas");canvas.width=768;canvas.height=256;
       const ctx=canvas.getContext("2d");ctx.fillStyle="#ece8de";ctx.font="900 174px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(label,384,128,720);
-      // A restrained worn paint mask, not a solid rectangle.
-      ctx.globalCompositeOperation="destination-out";for(let i=0;i<100;i++){ctx.globalAlpha=.30;ctx.fillRect((i*73)%768,(i*113)%256,2+i%8,1+i%3);}
+      // HELL uses a shared ground-space mask.
+      if(layout!=="hell"){
+        ctx.globalCompositeOperation="destination-out";
+        for(let i=0;i<100;i++){ctx.globalAlpha=.30;ctx.fillRect((i*73)%768,(i*113)%256,2+i%8,1+i%3);}
+      }
       const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;
       const mesh=new T.Mesh(new T.PlaneGeometry(w,h).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,alphaTest:.1}));
       mesh.position.set(x,.036,z);mesh.rotation.y=rotation;mesh.name="Segnaletica · "+label;scene.add(mesh);
@@ -1094,8 +1122,8 @@ export function master(
       paintApron({scene,size,whitePaint,flow,legend,stroke,marks});
       const stop=surface("Linea arresto uscita",exitX,21.57,6.65,.18,whitePaint,.038);
       stop.userData.hellPaint54b="stop";marks.push(stop);
-      if(marks.filter(m=>m.userData.hellPaint54b==="legend").length!==16)throw Error("Incomplete HELL road legends");
-      document.documentElement.dataset.hellRoadPaint="54d-lanes";
+      if(marks.filter(m=>m.userData.hellPaint54b==="legend").length!==9)throw Error("Incomplete HELL road legends");
+      document.documentElement.dataset.hellRoadPaint="54e-worn";
       document.documentElement.dataset.hellRoadLegends=marks.filter(m=>m.userData.hellPaint54b==="legend").map(m=>m.name.replace("Segnaletica · ","")).join("|");
       document.documentElement.dataset.hellRoadArrows=String(marks.filter(m=>m.userData.hellPaint54b==="arrow").length);
     }

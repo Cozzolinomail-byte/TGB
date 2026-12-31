@@ -89,7 +89,7 @@ with sync_playwright() as pw:
             print(identity,'OK',flush=True)
         p=page(390,844)
         p.goto((url+'dam.html' if legacy else url)+'#stazioni')
-        p.locator('article').filter(has_text='54D').get_by_text('Vista 3D').tap()
+        p.locator('article').filter(has_text='54E').get_by_text('Vista 3D').tap()
         p.frame_locator('#demo iframe').locator('html[data-sign-census-count="44"]').wait_for()
         p.locator('#leave').tap()
         p.evaluate("location.hash='oggetti'")
