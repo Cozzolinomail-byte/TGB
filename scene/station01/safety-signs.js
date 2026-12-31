@@ -27,7 +27,7 @@ export const signSpecs={
 };
 const shield=[[-.5,.36],[-.34,.5],[0,.43],[.34,.5],[.5,.36],[.44,.13],[.44,-.13],[.25,-.36],[0,-.50],[-.25,-.36],[-.44,-.13],[-.44,.13]];
 function polygon(g,pts){g.beginPath();pts.forEach(([x,y],i)=>g[i?"lineTo":"moveTo"](x,y));g.closePath();g.fill();}
-function pictogram(g,kind,x,y,s,ink){
+export function pictogram(g,kind,x,y,s,ink){
  g.save();g.translate(x,y);g.scale(s,s);g.fillStyle=g.strokeStyle=ink;g.lineCap="round";g.lineJoin="round";
  const dot=(x,y,r)=>{g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();};
  const line=(pts,w)=>{g.beginPath();pts.forEach((p,i)=>g[i?"lineTo":"moveTo"](...p));g.lineWidth=w;g.stroke();};

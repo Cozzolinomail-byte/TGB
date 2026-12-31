@@ -8,3 +8,5 @@ node_modules/
 !/studio/dam/viste/*.webp
 !/studio/dam/oggetti/*.webp
 /studio/dam/arredi-thumbs.json
+/.dam2/
+__pycache__/

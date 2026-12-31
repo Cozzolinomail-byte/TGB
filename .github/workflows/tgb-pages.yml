@@ -29,6 +29,18 @@ jobs:
           python studio/dam/render-pump.py
           (cd studio/dam && node build.mjs)
           (cd studio/home && node build.mjs)
+      - name: Verify DAM 2.1 and assemble the Pages release
+        timeout-minutes: 25
+        run: |
+          export CHROMIUM="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
+          node tests/hell-islands.mjs
+          node tests/hell-wordmark.mjs
+          python dam2/run.py --full
+          python tests/dam-revisions.py
+          bundle="$(python dam2/pages.py)"
+          mkdir -p _site
+          cp -a "$bundle/." _site/
+          cp .dam2/public/metrics.json _site/metrics.json
       - name: Prepare only compiled public previews
         run: |
           mkdir -p _site
@@ -36,7 +48,7 @@ jobs:
           import fs from 'node:fs';
           const files = {
             'studio/home/GameStudio.html': '_site/index.html',
-            'studio/dam/CastDAM.html': '_site/dam.html'
+            '_site/dam.html': '_site/dam.html'
           };
           for (const [source, target] of Object.entries(files)) {
             const html = fs.readFileSync(source, 'utf8');

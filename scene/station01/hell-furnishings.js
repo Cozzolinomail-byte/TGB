@@ -1,5 +1,6 @@
-import {safetySign,signSpecs} from "./safety-signs.js";
-import {drawHellWordmark} from "./hell-wordmark.js";
+import {layoutResolver} from "./hell-layout.js";
+import {safetySign,signSpecs,pictogram} from "./safety-signs.js";
+import {drawHellWordmark,hellCaption} from "./hell-wordmark.js";
 import {squirtDecal,squirtCan,coolerHeader,coolerSides,coolerTop,lettering} from "./squirt.js";
 import {cornerFloor} from "./hell-corner.js";
 import {desertProp} from "./desert-props.js";
@@ -134,7 +135,7 @@ export function prop(id){
   const cv=document.createElement('canvas');cv.width=512;cv.height=128;
   const ctx=cv.getContext('2d');if(bg){ctx.fillStyle=bg;ctx.fillRect(0,0,512,128);}
   ctx.fillStyle='#'+new T.Color(c).getHexString();ctx.font='900 100px Arial';
-  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,69,482);
+  ctx.textAlign='center';ctx.textBaseline='middle';if(/^HELL[’']S$/.test(text))hellCaption(ctx,text,256,69,482);else ctx.fillText(text,256,69,482);
   const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
   const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,alphaTest:bg?0:.45}));
   m.position.set(x,y,z);group.add(m);
@@ -284,7 +285,7 @@ export function prop(id){
     ctx.fillStyle="#fff0d9";ctx.font="900 55px Arial";ctx.fillText("SHOW EVERY",256,222,452);
     ctx.fillStyle="#f5394a";ctx.font="900 210px Arial";ctx.fillText("20",256,433,440);
     ctx.fillStyle="#fff0d9";ctx.font="900 76px Arial";ctx.fillText("MINUTES",256,538,445);
-    ctx.fillStyle="#f5d040";ctx.font="bold 36px Arial";ctx.fillText("HELL'S",256,594);
+    ctx.fillStyle="#f5d040";ctx.font="bold 36px Arial";hellCaption(ctx,"HELL'S",256,594);
    }
    const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;
    const face=new T.Mesh(new T.PlaneGeometry(w-.045,h-.045),new T.MeshBasicMaterial({map:tex}));face.position.z=.0185;panel.add(face);
@@ -1292,7 +1293,13 @@ export function prop(id){
 export function furnish(scene,world){
  const {parts,blocks,roofs,size}=world, floor=world.ground(1,0), right=Math.PI/2;
  const templates=new Map(),moving=[],batches=new Map();
+ const place=layoutResolver("furniture"),post=layoutResolver("posts");
  function put(id,x,z,y=floor,angle=0,solid=false,ceiling=false){
+  if(id<131){
+   const oldGround=world.ground(x,z);
+   [x,z,angle]=place(id,x,z,angle);
+   if(solid&&Math.abs(y-oldGround)<.001)y=world.ground(x,z);
+  }
   if(!templates.has(id))templates.set(id,prop(id));
   const m=templates.get(id).clone();
   m.position.set(x,y,z);m.rotation.y=angle;
@@ -1321,11 +1328,14 @@ export function furnish(scene,world){
   return m;
  }
  const stand=(id,x,z,a=0)=>put(id,x,z,floor,a,true);
- put(64,size.entry+1.62,size.front+.53,floor,0,true);
- put(74,size.entry-1.77,size.front+.53,floor,0,true);
+ const layout54=globalThis.dam54?.placements ?? {board64:1.62,board74:-1.77,objects:[]};
+ put(64,size.entry+layout54.board64,size.front+.53,floor,0,true);
+ put(74,size.entry+layout54.board74,size.front+.53,floor,0,true);
  document.documentElement.dataset.hellSandwichBoards="2";
  const panelCanvas=document.createElement("canvas");panelCanvas.width=panelCanvas.height=128;
- const pc=panelCanvas.getContext("2d");pc.fillStyle="#672028";pc.fillRect(0,0,128,128);pc.fillStyle="#ad222e";pc.fillRect(2,2,124,124);pc.fillStyle="#b72934";pc.fillRect(3,3,122,3);
+ const pc=panelCanvas.getContext("2d");
+ const tiles=globalThis.dam54?.ceiling ?? [["#672028",0,0,128,128],["#ad222e",2,2,124,124],["#b72934",3,3,122,3]];
+ for(const [color,x,y,w,h] of tiles){pc.fillStyle=color;pc.fillRect(x,y,w,h);}
  const panelTex=new T.CanvasTexture(panelCanvas);panelTex.colorSpace=T.SRGBColorSpace;panelTex.wrapS=panelTex.wrapT=T.RepeatWrapping;panelTex.repeat.set(size.width/.60,size.depth/.60);
  const ceiling=new T.Mesh(cornerFloor(size.width,size.depth,.022),new T.MeshStandardMaterial({map:panelTex,roughness:.76,side:T.DoubleSide}));
  ceiling.name="Controsoffitto rosso · pannelli 60 cm";ceiling.position.set(size.left+size.width/2,floor+3.378,size.front-size.depth/2);scene.add(ceiling);roofs.push(ceiling);
@@ -1506,12 +1516,12 @@ export function furnish(scene,world){
  // Front ice dispenser, against the facade left of the show board.
  put(56,-.56,2.40,floor,0,true);
  // Yellow oil drums in front of the dumpster, at the lower paved service yard.
- for(const [id,x,z,a] of [[75,-5.92,-13.58,.14],[76,-5.12,-13.55,-.30],[75,-4.32,-13.60,.46]])put(id,x,z,world.ground(x,z),a,true);
- const tipped=put(76,-6.47,-13.62,world.ground(-6.47,-13.62)+.289,0);
+ for(const [id,x,z,a] of [[75,-5.92,-8.52,.14],[76,-5.12,-8.49,-.30],[75,-4.32,-8.54,.46]])put(id,x,z,world.ground(x,z),a,true);
+ const tipped=put(76,-6.95,-8.56,world.ground(-6.95,-8.56)+.289,0);
  tipped.rotation.set(0,.35,Math.PI/2);tipped.updateMatrixWorld(true);
  {const b=new T.Box3().setFromObject(tipped),center=b.getCenter(new T.Vector3()),extent=b.getSize(new T.Vector3());blocks.push({x:center.x,z:center.z,a:extent.x/2,b:extent.z/2,m:tipped});parts.push(tipped);}
  document.documentElement.dataset.hellOilDrums="4";
- put(57,-5.1,-12.40,world.ground(-5.1,-12.40),Math.PI,true);
+ put(57,-5.1,-7.26,world.ground(-5.1,-7.26),Math.PI,true);
  // Mount every camera to an actual scene member, with the plate flush against its face.
  const cameraMounts=[];
  function mountCamera(host,angle,offset,y){
@@ -1548,23 +1558,45 @@ export function furnish(scene,world){
  const west=[-5.3,-2.5,.3,3.1,6.7,9.5,12.3,15.1];
  for(const z of west)paintBar(-19.525,z,5.25,.10);
  paintBar(-22.15,(west[0]+west.at(-1))/2,.10,west.at(-1)-west[0]);
- const inner=[-5.3,-2.5,.3,3.1];
- for(const z of inner)paintBar(-8.6,z,5.2,.10);
- paintBar(-6.0,(inner[0]+inner.at(-1))/2,.10,inner.at(-1)-inner[0]);
- // Reserved accessible bay aligned with its sign at z=4.5. Hatch the access strip
- // within the wide stall, not in the manoeuvring aisle.
- for(let j=0;j<7;j++){
-   const x=-21.8+j*.70,z=6.17;
-   const g=new T.PlaneGeometry(.72,.075).rotateX(-Math.PI/2);
-   const m=new T.Mesh(g,parkPaint);m.rotation.y=-Math.PI/4;m.position.set(x,.030,z);m.name="Parcheggio 54B · fascia accesso";m.userData.hellPaint54b="access";scene.add(m);
+ const inner=[-5.3,-2,-.2,3.1];
+ for(const z of inner)paintBar(-6.35,z,5.2,.10);
+ paintBar(-3.75,-3.65,.10,3.3);
+ paintBar(-3.75,1.45,.10,3.3);
+ // Two accessible stalls share a 1.80 m transfer aisle, open at both ends.
+ for(let j=0;j<8;j++){
+   const x=-8.64+j*.65;
+   const g=new T.PlaneGeometry(1.71,.105).rotateX(-Math.PI/2);
+   const m=new T.Mesh(g,parkPaint);m.rotation.y=Math.atan2(1.64,.48);
+   m.position.set(x,.03,-1.1);m.name="Fascia di trasferimento";m.userData.hellPaint54b="access";scene.add(m);
+ }
+ const symbol=document.createElement("canvas");symbol.width=symbol.height=256;
+ const ctx=symbol.getContext("2d");ctx.fillStyle="#23528b";ctx.fillRect(0,0,256,256);
+ pictogram(ctx,"access",128,128,149,"#fff");
+ const map=new T.CanvasTexture(symbol);map.colorSpace=T.SRGBColorSpace;
+ const marking=new T.MeshBasicMaterial({map});
+ for(const z of [-3.65,1.45]){
+   const m=new T.Mesh(new T.PlaneGeometry(1.45,1.45).rotateX(-Math.PI/2),marking);
+   m.position.set(-6.37,.029,z);m.rotation.y=-right;m.name="Stallo accessibile";m.userData.hellPaint54b="symbol";scene.add(m);
  }
  // Rear lower apron: one perpendicular row at the foot of the west return,
  // leaving the actual inclined surface and the ramp mouths completely unpainted.
  for(let j=0;j<=4;j++)paintBar(-21+j*2.7,-17.1,.10,4.8);
  paintBar(-15.6,-19.5,10.8,.10);
- document.documentElement.dataset.hellParking="54b-west-facing-rear";
+ document.documentElement.dataset.hellParking="54f-access";
  document.documentElement.dataset.hellParkingStripes=String(stripeCount);
  const borderMat=new T.MeshStandardMaterial({color:0xd9cbb4,roughness:.95}),soilMat=new T.MeshStandardMaterial({color:0xb79a73,roughness:1});
+ // Cast concrete planter just outside the wash sidewalk.
+ {
+   const key="HELL-PALMA-001";
+   const {x,z,model,scale,angle}=globalThis.dam54?.instances?.[key]??{x:16.48,z:-4.85,model:108,scale:3.2,angle:0};
+   const pot=new T.Mesh(new T.CylinderGeometry(1.02,.85,1.08,12),borderMat);
+   pot.position.set(x,.54,z);pot.name="Vascone palma";pot.userData.instance=key;scene.add(pot);
+   blocks.push({x,z,a:1.02,b:1.02,m:pot});
+   const soil=new T.Mesh(new T.CylinderGeometry(.91,.91,.04,12),soilMat);
+   soil.position.set(x,1.09,z);scene.add(soil);
+   const palm=desertProp(model);palm.rotation.y=angle;palm.scale.setScalar(scale);palm.position.set(x,1.1,z);
+   palm.name="Palma autolavaggio";scene.add(palm);
+ }
  const near=size.traffic.roadZ-size.traffic.roadWidth/2,bedZ=(20.1+near)/2,bedD=near-20.1-.44;
  const beds=[[-21,5.4],[-7.1,6.5],[0,6.5],[7.1,6.5],[21,5.4]];
  for(const [index,[x,w]] of beds.entries()){
@@ -1580,7 +1612,12 @@ export function furnish(scene,world){
    points.sort((a,b)=>Math.hypot(a[0]-preferredX,a[1]-preferredZ)-Math.hypot(b[0]-preferredX,b[1]-preferredZ));
    const p=points.find(([px,pz])=>px-radius>x-w/2+.08&&px+radius<x+w/2-.08&&exclusions.every(([sx,sz])=>Math.hypot(px-sx,pz-sz)>radius+.30)&&occupied.every(([ox,oz,rr])=>Math.hypot(px-ox,pz-oz)>radius+rr+.04));
    if(!p){if(!required)return;templates.set(id,templates.get(id)||prop(id));return;}
-   put(id,p[0],p[1],.165,angle);occupied.push([...p,radius]);
+   const plantMesh=put(id,p[0],p[1],.165,angle);
+   const {x:px,z:pz}=plantMesh.position;
+   if(px-radius<=x-w/2+.08||px+radius>=x+w/2-.08||Math.abs(pz-bedZ)>.39||
+      exclusions.some(([sx,sz])=>Math.hypot(px-sx,pz-sz)<=radius+.30)||
+      occupied.some(([ox,oz,rr])=>Math.hypot(px-ox,pz-oz)<=radius+rr+.04))throw Error("Invalid planting position "+id);
+   occupied.push([px,pz,radius]);
   }
   // Tires first so each planter remains visible and the count stays stable.
   const order=[102,...palette.filter(id=>id!==102)];
@@ -1591,13 +1628,14 @@ export function furnish(scene,world){
  templates.set(81,prop(81));
  document.documentElement.dataset.hellTirePlanters="5";
  document.documentElement.dataset.hellGardenBeds=String(beds.length);
- for(const [id,x,z,a] of [[93,-4.65,-2.12,-1.25],[94,-4.78,-.76,-1.94],[93,-4.85,-3.45,-.7],[94,-5.82,-2.58,2.4],[93,16.3,-1.4,.62]])put(id,x,z,world.ground(x,z),a,true);
+ for(const [id,x,z,a] of [[93,-4.42,-2.86,-1.25],[94,-4.48,-4.96,-1.94],[93,-4.65,-3.93,-.7],[94,-5.45,-2.65,2.4],[93,16.3,-1.4,.62]])put(id,x,z,world.ground(x,z),a,true);
  const fallen=put(94,-22.3,bedZ+.10,.165,0);fallen.rotation.set(.12,-.40,Math.PI/2);fallen.position.y=.48;
 
  // Roadside posts sit in planting strips, on curbs or outside the paved travel lanes.
  const posted=[];
  function addPost(id,x,z,a,base=world.ground(x,z)){
    const m=put(id,x,z,base,a);m.userData.roadPost=true;
+   x=m.position.x;z=m.position.z;
    blocks.push({x,z,a:.085,b:.085,m});parts.push(m);posted.push({id,x,z});return m;
  }
  for(const [id,x,z,a,base] of [
@@ -1610,6 +1648,7 @@ export function furnish(scene,world){
  document.documentElement.dataset.hellStorageDress='stocked-vintage';
  // Patch 50–51: independent props preserve original approved asset IDs.
  function dress(m,x,y,z,a=0,solid=false,ceiling=false,id){
+  if(id)[x,z,a]=place(id,x,z,a);
   if(id){if(!templates.has(id))templates.set(id,m.clone());m.userData.id=id;}
   m.position.set(x,y,z);m.rotation.y=a;m.userData.kind="trim";scene.add(m);
   if(ceiling)roofs.push(m);
@@ -1628,9 +1667,9 @@ export function furnish(scene,world){
  }
  dress(fuelPriceBoard(),8.1,.165,bedZ,Math.PI/2,true,false,118);
  document.documentElement.dataset.hellPriceBoard="median-road-facing";
- for(const [i,[x,z]] of [[-17.5,7.1],[-21.5,13.2],[15.4,4.7],[-5.3,-1.7],[19.9,17.6],[.35,18.9],[-16.4,6.1],[-12.6,13.7],[12.2,6.3],[6.8,17.5],[1.3,15.2],[-7.6,17.9]].entries())dress(paperScrap(false,i),x,world.ground(x,z)+.006,z,i*1.72,false,false,119);
+ for(const [i,[x,z]] of [[-17.5,7.1],[-21.5,13.2],[15.4,4.7],[-5.3,-4.8],[20.6,15.2],[.35,18.9],[-16.4,6.1],[-12.6,13.7],[12.2,6.3],[6.8,17.5],[1.3,15.2],[-7.6,17.9]].entries())dress(paperScrap(false,i),x,world.ground(x,z)+.006,z,i*1.72,false,false,119);
  for(const [i,[x,z]] of [[-1.35,-4.36],[.35,-5.11],[.90,-4.28],[-.55,-4.95],[1.35,-5.2],[1.18,-3.96]].entries())dress(paperScrap(true,i),x,floor+.009,z,i*1.36,false,false,120);
- for(const [i,[x,z]] of [[-18.2,6.8],[14.9,4.9],[-6.2,-1.5],[21.5,bedZ+.43],[-17.2,8.2],[12.4,5.4],[6.6,18.1]].entries())dress(crushedSquirt(i%2===1),x,i===3?.17:world.ground(x,z)+.009,z,i*1.21,false,false,i%2===1?122:121);
+ for(const [i,[x,z]] of [[-18.2,6.8],[14.9,4.9],[-6.2,-5.7],[21.5,bedZ+.43],[-17.2,8.2],[12.4,5.4],[6.6,18.1]].entries())dress(crushedSquirt(i%2===1),x,i===3?.17:world.ground(x,z)+.009,z,i*1.21,false,false,i%2===1?122:121);
  dress(paperScrap(false,1),-20.1,.17,bedZ-.40,.66,false,false,119);
  dress(crushedSquirt(true),1.22,floor+.009,-5.25,.78,false,false,122);
  dress(paperScrap(false,0),-7.3,.17,bedZ+.35,1.2,false,false,119);
@@ -1643,6 +1682,7 @@ export function furnish(scene,world){
  // Door labels follow the actual sliding door leaves.
  const signPlacements=[];
  function mount(id,x,y,z,a,host){
+  [x,z,a]=post("wall"+id,x,z,a);
   const m=put(id,x,z,y,a);m.userData.mount=host?.name||"surface";signPlacements.push(m);
   if(host){host.updateMatrixWorld(true);m.updateMatrixWorld(true);host.attach(m);}
   return m;
@@ -1676,6 +1716,7 @@ export function furnish(scene,world){
  const wrong=mount(144,-10.02,.165+1.61,20.82+.045,0);
  wrong.userData.mount="Palo EXIT";
  function verge(id,x,z,a,base=.165,y=1.65){
+  [x,z,a]=post(id,x,z,a);
   const m=put(id,x+Math.sin(a)*.045,z+Math.cos(a)*.045,base+y,a);m.userData.roadPost=true;
   const metal=new T.MeshStandardMaterial({color:0x858b8a,metalness:.40,roughness:.72});
   const pole=new T.Mesh(new T.BoxGeometry(.058,y,.058),metal);pole.position.set(x,base+y/2,z);pole.name="Palo · "+signSpecs[id].head;scene.add(pole);
@@ -1686,7 +1727,7 @@ export function furnish(scene,world){
  verge(140,-.9,21.15,right);
  verge(141,-4.60,21.18,right,.165,1.94);
  verge(142,2.25,21.48,right,.165,2.15);
- verge(143,-22.7,4.5,right,world.ground(-22.7,4.5),1.48);
+ for(const z of [-3.65,1.45])verge(143,-3.84,z,-right,0,1.48);
  for(const p of posted){if(p.z>=20.1&&p.z<=22.3&&[size.traffic.entryX,size.traffic.exitX].some(x=>Math.abs(p.x-x)<size.traffic.drivewayWidth/2-.06))throw Error("Road sign in driveway "+p.id);if(p.z>22.3&&p.z<29.7)throw Error("Road sign on carriageway "+p.id);}
  const doorSigns=signPlacements.filter(m=>[133,134,139].includes(m.userData.id));
  if(doorSigns.length!==4||doorSigns.some(m=>m.parent===scene||m.parent.name!==m.userData.mount))throw Error("Door plaque missing its door host");
@@ -1702,6 +1743,10 @@ export function furnish(scene,world){
  const bins=blocks.filter(b=>b.m.userData.id===51);
  if(bins.length!==5)throw Error("HELL bin placement incomplete");
  document.documentElement.dataset.hellBins=String(bins.length);
+ for(const {id,x,z,angle} of layout54.objects){
+  const m=put(id,x,z,world.ground(x,z),angle,true);
+  m.userData.pilotInstance=true;
+ }
  for(const [name,geometries] of batches){
   if(!geometries.length)continue;
   const mesh=new T.Mesh(mergeGeometries(geometries),paint);

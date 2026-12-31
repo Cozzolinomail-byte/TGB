@@ -99,13 +99,13 @@ export function fitHell(scene,size,roofs,blocks,parts){
     obstacles.push([x,-8.53-extra,.045,1.22]);
   }
   // Protect the full platform edge, with the original 2.4 m stair opening.
-  const railL=size.left-1.2,railR=ramp-1.8,railFar=size.left+size.width+size.gw+1.2,railZ=-8.55;
-  for(const [a,b] of [[railL,stairX-1.2],[stairX+1.2,railR],[ramp+1.8,railFar]]){
+  const railL=size.left-1.2,railR=ramp-1.8,railZ=-8.55;
+  for(const [a,b] of [[railL,stairX-1.2],[stairX+1.2,railR]]){
    tube([a,.94,railZ],[b,.94,railZ],.043,steel);
    const n=Math.ceil((b-a)/1.35);for(let i=0;i<=n;i++){const x=a+(b-a)*i/n;tube([x,0,railZ],[x,.94,railZ],.034,steel);box(x,.016,railZ,.13,.032,.13,steel);}
    obstacles.push([(a+b)/2,railZ,(b-a)/2,.045]);
   }
-  for(const x of [railL,railFar]){tube([x,.94,railZ],[x,.94,-6.02],.043,steel);for(const z of [railZ,-7.27,-6.02]){tube([x,0,z],[x,.94,z],.034,steel);box(x,.016,z,.13,.032,.13,steel);}obstacles.push([x,-7.285,.045,1.265]);}
+  for(const x of [railL]){tube([x,.94,railZ],[x,.94,-6.02],.043,steel);for(const z of [railZ,-7.27,-6.02]){tube([x,0,z],[x,.94,z],.034,steel);box(x,.016,z,.13,.032,.13,steel);}obstacles.push([x,-7.285,.045,1.265]);}
   document.documentElement.dataset.hellRailFlanges="true";
   // Fixed iron service ladder on the rear wall, between the stairs and tank pipe.
   // Lower ground -0.75 m; rails rise 0.95 m beyond the existing roof.
