@@ -25,9 +25,9 @@ archive.props=JSON.parse(fs.readFileSync('../../scene/station01/hell-approved.js
 archive.thumbs=fs.existsSync('arredi-thumbs.json')?JSON.parse(fs.readFileSync('arredi-thumbs.json')):{}
 archive.insegne=[]
 for(const card of archive.stazioni){
- card[2]=card[0]==='04'?'Master 04 · V04':card[0]==='hell'?'Vestizione 54E · V04':'Ambiente V04';
+ card[2]=card[0]==='04'?'Master 04 · V04':card[0]==='hell'?'Vestizione 54F · V04':'Ambiente V04';
  if(card[0]==='04')card[3]='Base comune · proporzioni V03 approvate: autoarticolato 14,99 × 2,33 × 3,65 m; pensilina quota 4,95 m.';
- if(card[0]==='hell'){card[1]="HELL'S";card[3]='Vestizione 54E · Segnaletica consumata, nove scritte, nuovo kerning e correzioni delle superfici. 44 cartelli.'}
+ if(card[0]==='hell'){card[1]="HELL'S";card[3]='Vestizione 54F · Raccordi laterali, palma e parcheggi. 44 cartelli.'}
  const updatedThumb=card[0]+'-station-thumbnail.webp';const image=fs.existsSync(updatedThumb)?'data:image/webp;base64,'+fs.readFileSync(updatedThumb).toString('base64'):stationThumbs[card[0]];if(!image?.startsWith('data:image/webp;base64,'))throw Error('Missing current station thumbnail '+card[0]);
  card.push(image.split(',')[1])
 }

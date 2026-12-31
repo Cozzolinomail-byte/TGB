@@ -539,24 +539,12 @@ export function master(
     }
     slab(left-walk, right+walk, front, front+walk);
     slab(left-walk, left, -6, front);
-    // Flush approach from the shared transfer aisle to the west sidewalk.
-    const slope=box("Scivolo parcheggio",-4.85,-1.1,2.3,1.8,shopLevel,0,"floor");
-    slope.geometry=slope.geometry.clone();
-    const pos=slope.geometry.attributes.position;
-    for(let i=0;i<pos.count;i++)if(pos.getY(i)>0)pos.setY(i,pos.getX(i));
-    slope.geometry.computeVertexNormals();
-    slope.material=concrete;
-    for(const z of [-1.96,-.24]){
-      const rim=box("Bordo scivolo",-4.85,z,Math.hypot(2.3,shopLevel),.08,.007,shopLevel/2,"floor");
-      rim.rotation.z=Math.atan2(shopLevel,2.3);rim.material=edge;
-    }
     slab(right, right+walk, garageFront, front);
     slab(outer, outer+walk, -6, garageFront);
     // Retaining base matches the existing rear landing, leaving the ramp clear.
     slab(left-walk, 1.3, layout==="hell"?-8.55:-6-walk, -6, 0);
     // Leave enough depth for a pedestrian to clear the existing tank pipe.
     slab(layout==="hell"?5.4:3.7, right, layout==="hell"?-8.55:-6-walk, -6, 0);
-    slab(outer, outer+walk, layout==="hell"?-8.55:-6-walk, -6, 0);
     // Flush border and expansion joints share a single mesh.
     const lines = [];
     function strip(x,z,w,d) {
@@ -586,7 +574,7 @@ export function master(
   // Western return grade follows the author's orange outline.
   const westReturn={left:-22,right:-3.7,top:-6,bottom:-14.5};
   function returnGrade(z){return -.75*T.MathUtils.clamp((westReturn.top-z)/(westReturn.top-westReturn.bottom),0,1);}
-  function onReturn(x,z){return layout==="hell"&&x>=westReturn.left&&x<westReturn.right&&z<westReturn.top&&z>westReturn.bottom;}
+  function onReturn(x,z){return layout==="hell"&&(x<westReturn.right||x>=ramp+1.8)&&z<westReturn.top&&z>westReturn.bottom;}
   function terrain() {
     const lot=box("Piazzale", 0, 27, 120, 66, 0.25, pavement - 0.25, "floor");
     const rear=box("Sbancamento", 0, -20, 120, 28, 0.25, -1, "floor");
@@ -616,13 +604,13 @@ export function master(
       const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
       // Keep driveway frontage and parking geometry fixed; chip the desert-facing sides only.
       const outline=new T.Shape();outline.moveTo(-24,13.05);outline.lineTo(24,13.05);
-      for(let j=1;j<=26;j++){const v=13.05-j*26.1/26;outline.lineTo(24-(j===26?0:.05+rand()*.36),v);}
+      for(let j=1;j<=26;j++){const v=13.05-j*26.1/26;outline.lineTo(24+7*T.MathUtils.smoothstep(8-v,0,10)-(j===26?0:.05+rand()*.36),v);}
       outline.lineTo(-24,-13.05);
       for(let j=1;j<=26;j++){const v=-13.05+j*26.1/26;outline.lineTo(-24+(j===26?0:.05+rand()*.36),v);}
       outline.closePath();
       surround(outline,7.05,pavement+.002,20.1);
       const surfaceGeo=new T.ShapeGeometry(outline),pos=surfaceGeo.attributes.position,uv=surfaceGeo.attributes.uv;
-      for(let j=0;j<pos.count;j++)uv.setXY(j,(pos.getX(j)+24)/48,(pos.getY(j)+13.05)/26.1);
+      for(let j=0;j<pos.count;j++)uv.setXY(j,(pos.getX(j)+24)/55,(pos.getY(j)+13.05)/26.1);
       surfaceGeo.rotateX(-Math.PI/2);
       const asphalt=new T.Mesh(surfaceGeo,new T.MeshStandardMaterial({map:tex,roughness:.99}));
       asphalt.position.set(0,pavement+.002,7.05);asphalt.receiveShadow=true;asphalt.name="Piazzale · asfalto vissuto";scene.add(asphalt);
@@ -635,21 +623,21 @@ export function master(
        for(let j=0;j<rp.count;j++)ru.setXY(j,(rp.getX(j)+22)/44,(rp.getY(j)+6.8)/13.6);rg.rotateX(-Math.PI/2);
        const rearAsphalt=new T.Mesh(rg,asphalt.material);rearAsphalt.position.set(0,-.748,-12.8);rearAsphalt.receiveShadow=true;rearAsphalt.name="Piazzale asfaltato di servizio";scene.add(rearAsphalt);
        // Actual inclined slab meets both upper and lower asphalt datums.
-       const {left:wL,right:wR,top:zTop,bottom:zBottom}=westReturn;
-       const points=[wL,-.003,zTop,wR,-.003,zTop,wL,-.748,zBottom,wR,-.748,zBottom];
+       const {left,right,top:zTop,bottom:zBottom}=westReturn;
+       // Continue the slope in sand beyond the paved returns.
+       for(const [wL,wR,side] of [[left,right,"ovest"],[ramp+1.8,24,"est"],[-220,left,null],[24,220,null]]){
+       const end=-.748;
+       const points=[wL,-.003,zTop,wR,-.003,zTop,wL,end,zBottom,wR,end,zBottom];
        const rise=new T.BufferGeometry();rise.setAttribute("position",new T.Float32BufferAttribute(points,3));
        rise.setAttribute("uv",new T.Float32BufferAttribute([0,1,1,1,0,0,1,0],2));rise.setIndex([0,1,2,1,3,2]);rise.computeVertexNormals();
-       const grade=new T.Mesh(rise,asphalt.material);grade.name="Raccordo carrabile ovest · salita asfaltata";grade.receiveShadow=true;grade.userData.kind="floor";scene.add(grade);parts.push(grade);
-       const edges=new T.BufferGeometry(),ps=[];
-       for(const x of [wL,wR])ps.push(x,-.75,zTop,x,-.003,zTop,x,-.75,zBottom);
-       edges.setAttribute("position",new T.Float32BufferAttribute(ps,3));edges.computeVertexNormals();
-       const bank=new T.Mesh(edges,new T.MeshStandardMaterial({color:0xb0a79a,roughness:.98,side:T.DoubleSide}));bank.name="Scarpata laterale raccordo";bank.receiveShadow=true;scene.add(bank);
-       document.documentElement.dataset.hellReturnGrade="west-0.75-to-0";
+       const grade=new T.Mesh(rise,side?asphalt.material:new T.MeshStandardMaterial({color:0xc9a47a,roughness:1}));grade.name=side?"Raccordo carrabile "+side+" · salita asfaltata":"Raccordo sabbioso";grade.receiveShadow=true;grade.userData.kind="floor";scene.add(grade);parts.push(grade);
+       }
+       document.documentElement.dataset.hellReturnGrade="both-0.75-to-0";
        document.documentElement.dataset.hellRearAsphalt="44x13.6";
        document.documentElement.dataset.hellAsphalt="worn";
     }
     if(layout==="hell"){
-      for(const [a,b] of [[-60,westReturn.left],[westReturn.right,60]])box("Dislivello",(a+b)/2,-5.99,b-a,.02,.74,-.75,"floor");
+      for(const [a,b] of [[westReturn.right,ramp-1.8]])box("Dislivello",(a+b)/2,-5.99,b-a,.02,.74,-.75,"floor");
     }else box("Dislivello", 0, -5.99, 120, 0.02, 0.74, -0.75, "floor");
     if (ramp != null) {
       const road = box(
@@ -706,10 +694,9 @@ export function master(
     if(layout==="hell"){
       box("Pianerottolo continuo",3.35,-6-landing/2,4.1,landing,.75,-.75,"floor");
       document.documentElement.dataset.hellLanding="2.55";
-      // Complete both wash-side wings, preserving the 3.60 m ramp opening.
+      // Complete the stair-side wing, preserving the 3.60 m ramp opening.
        box("Pianerottolo ala lavaggio sinistra",(7.5+ramp-1.8)/2,-6-landing/2,ramp-1.8-7.5,landing,.75,-.75,"floor");
-       box("Pianerottolo ala lavaggio destra",(ramp+1.8+14)/2,-6-landing/2,14-ramp-1.8,landing,.75,-.75,"floor");
-       document.documentElement.dataset.hellLandingContinuous="full-width-ramp-clear";
+       document.documentElement.dataset.hellLandingContinuous="stairs-only";
     }else box("Pianerottolo",2.5,-6-landing/2,2.4,landing,.75,-.75,"floor");
     for (let i = 0; i < 4; i++)
       box(
@@ -725,7 +712,6 @@ export function master(
   }
   function ground(x, z) {
     if (walk) {
-      if(x>=-6&&x<left-walk&&z>=-2&&z<=-.2)return shopLevel*(x+6)/2.3;
       if (x >= left && x <= left+width && z >= -6 && z <= front) return shopLevel;
       for (const s of slabs)
         if (x>=s.l && x<=s.r && z>=s.back && z<=s.end) return s.top;
@@ -735,7 +721,7 @@ export function master(
     if (ramp != null && Math.abs(x - ramp) < 1.8)
       return Math.max(-0.75, (z + 6) * 0.1);
     x *= mirror;
-    if(layout==="hell"&&x>=left-walk&&x<=left+width+gw+walk&&z>=-8.55&&z<=-6)return 0;
+    if(layout==="hell"&&x>=left-walk&&x<=ramp-1.8&&z>=-8.55&&z<=-6)return 0;
     if (Math.abs(x - (size.stairsX??2.5)) > 1.2) return -0.75;
     return -0.15 * Math.min(5, Math.max(0, 1 + Math.floor((-z - 6 - (size.landingDepth??1.7)) / 0.4)));
   }

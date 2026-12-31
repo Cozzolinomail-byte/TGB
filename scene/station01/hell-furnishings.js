@@ -1509,12 +1509,12 @@ export function furnish(scene,world){
  // Front ice dispenser, against the facade left of the show board.
  put(56,-.56,2.40,floor,0,true);
  // Yellow oil drums in front of the dumpster, at the lower paved service yard.
- for(const [id,x,z,a] of [[75,-5.92,-13.58,.14],[76,-5.12,-13.55,-.30],[75,-4.32,-13.60,.46]])put(id,x,z,world.ground(x,z),a,true);
- const tipped=put(76,-6.47,-13.62,world.ground(-6.47,-13.62)+.289,0);
+ for(const [id,x,z,a] of [[75,-5.92,-8.52,.14],[76,-5.12,-8.49,-.30],[75,-4.32,-8.54,.46]])put(id,x,z,world.ground(x,z),a,true);
+ const tipped=put(76,-6.95,-8.56,world.ground(-6.95,-8.56)+.289,0);
  tipped.rotation.set(0,.35,Math.PI/2);tipped.updateMatrixWorld(true);
  {const b=new T.Box3().setFromObject(tipped),center=b.getCenter(new T.Vector3()),extent=b.getSize(new T.Vector3());blocks.push({x:center.x,z:center.z,a:extent.x/2,b:extent.z/2,m:tipped});parts.push(tipped);}
  document.documentElement.dataset.hellOilDrums="4";
- put(57,-5.1,-12.40,world.ground(-5.1,-12.40),Math.PI,true);
+ put(57,-5.1,-7.26,world.ground(-5.1,-7.26),Math.PI,true);
  // Mount every camera to an actual scene member, with the plate flush against its face.
  const cameraMounts=[];
  function mountCamera(host,angle,offset,y){
@@ -1552,12 +1552,12 @@ export function furnish(scene,world){
  for(const z of west)paintBar(-19.525,z,5.25,.10);
  paintBar(-22.15,(west[0]+west.at(-1))/2,.10,west.at(-1)-west[0]);
  const inner=[-5.3,-2,-.2,3.1];
- for(const z of inner)paintBar(-8.6,z,5.2,.10);
- paintBar(-6,-3.65,.10,3.3);
- paintBar(-6,1.45,.10,3.3);
+ for(const z of inner)paintBar(-6.35,z,5.2,.10);
+ paintBar(-3.75,-3.65,.10,3.3);
+ paintBar(-3.75,1.45,.10,3.3);
  // Two accessible stalls share a 1.80 m transfer aisle, open at both ends.
  for(let j=0;j<8;j++){
-   const x=-10.89+j*.65;
+   const x=-8.64+j*.65;
    const g=new T.PlaneGeometry(1.71,.105).rotateX(-Math.PI/2);
    const m=new T.Mesh(g,parkPaint);m.rotation.y=Math.atan2(1.64,.48);
    m.position.set(x,.03,-1.1);m.name="Fascia di trasferimento";m.userData.hellPaint54b="access";scene.add(m);
@@ -1569,15 +1569,26 @@ export function furnish(scene,world){
  const marking=new T.MeshBasicMaterial({map});
  for(const z of [-3.65,1.45]){
    const m=new T.Mesh(new T.PlaneGeometry(1.45,1.45).rotateX(-Math.PI/2),marking);
-   m.position.set(-8.62,.029,z);m.rotation.y=-right;m.name="Stallo accessibile";m.userData.hellPaint54b="symbol";scene.add(m);
+   m.position.set(-6.37,.029,z);m.rotation.y=-right;m.name="Stallo accessibile";m.userData.hellPaint54b="symbol";scene.add(m);
  }
  // Rear lower apron: one perpendicular row at the foot of the west return,
  // leaving the actual inclined surface and the ramp mouths completely unpainted.
  for(let j=0;j<=4;j++)paintBar(-21+j*2.7,-17.1,.10,4.8);
  paintBar(-15.6,-19.5,10.8,.10);
- document.documentElement.dataset.hellParking="54d-access";
+ document.documentElement.dataset.hellParking="54f-access";
  document.documentElement.dataset.hellParkingStripes=String(stripeCount);
  const borderMat=new T.MeshStandardMaterial({color:0xd9cbb4,roughness:.95}),soilMat=new T.MeshStandardMaterial({color:0xb79a73,roughness:1});
+ // Cast concrete planter just outside the wash sidewalk.
+ {
+   const x=16.48,z=-4.85;
+   const pot=new T.Mesh(new T.CylinderGeometry(1.02,.85,1.08,12),borderMat);
+   pot.position.set(x,.54,z);pot.name="Vascone palma";scene.add(pot);
+   blocks.push({x,z,a:1.02,b:1.02,m:pot});
+   const soil=new T.Mesh(new T.CylinderGeometry(.91,.91,.04,12),soilMat);
+   soil.position.set(x,1.09,z);scene.add(soil);
+   const palm=desertProp(108);palm.scale.setScalar(3.2);palm.position.set(x,1.1,z);
+   palm.name="Palma autolavaggio";scene.add(palm);
+ }
  const near=size.traffic.roadZ-size.traffic.roadWidth/2,bedZ=(20.1+near)/2,bedD=near-20.1-.44;
  const beds=[[-21,5.4],[-7.1,6.5],[0,6.5],[7.1,6.5],[21,5.4]];
  for(const [index,[x,w]] of beds.entries()){
@@ -1699,7 +1710,7 @@ export function furnish(scene,world){
  verge(140,-.9,21.15,right);
  verge(141,-4.60,21.18,right,.165,1.94);
  verge(142,2.25,21.48,right,.165,2.15);
- for(const z of [-3.65,1.45])verge(143,-5.75,z,-right,0,1.48);
+ for(const z of [-3.65,1.45])verge(143,-3.84,z,-right,0,1.48);
  for(const p of posted){if(p.z>=20.1&&p.z<=22.3&&[size.traffic.entryX,size.traffic.exitX].some(x=>Math.abs(p.x-x)<size.traffic.drivewayWidth/2-.06))throw Error("Road sign in driveway "+p.id);if(p.z>22.3&&p.z<29.7)throw Error("Road sign on carriageway "+p.id);}
  const doorSigns=signPlacements.filter(m=>[133,134,139].includes(m.userData.id));
  if(doorSigns.length!==4||doorSigns.some(m=>m.parent===scene||m.parent.name!==m.userData.mount))throw Error("Door plaque missing its door host");

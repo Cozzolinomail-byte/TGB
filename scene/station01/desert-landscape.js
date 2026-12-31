@@ -37,7 +37,7 @@ export function desertLandscape(scene,world){
   for(let j=0;j<5;j++){const m=new T.Mesh(cloudGeo,cloudMat);m.position.set((j-2)*3.2,Math.sin(j*1.1)*.8,Math.cos(j)*.8);m.scale.set(4+rand()*2,1.1+rand()*1.5,2.1+rand());g.add(m);}g.rotation.y=a+Math.PI/2;scene.add(g);}
  // Asset library shared with the forecourt. Low density near the playable boundaries.
  const plants=[83,104,106,103,105,107,82,84];
- const sites=[[-26,4],[-28,14],[-27,34],[-17,35],[0,35],[20,35],[28,14],[26,1],[-26,-13],[-11,-22],[25,-18],[28,-11]];
+ const sites=[[-26,4],[-28,14],[-27,34],[-17,35],[0,35],[20,35],[35,14],[29,1],[-26,-13],[-11,-22],[25,-18],[28,-11]];
  for(const [j,[x,z]] of sites.entries()){
   const id=plants[j%plants.length],g=desertProp(id),scale=.75+rand()*.65;
   g.position.set(x,world.ground(x,z),z);g.rotation.y=j*1.7;g.scale.setScalar(scale);scene.add(g);
