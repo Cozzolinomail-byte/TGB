@@ -532,6 +532,17 @@ export function master(
     }
     slab(left-walk, right+walk, front, front+walk);
     slab(left-walk, left, -6, front);
+    // Flush approach from the shared transfer aisle to the west sidewalk.
+    const slope=box("Scivolo parcheggio",-4.85,-1.1,2.3,1.8,shopLevel,0,"floor");
+    slope.geometry=slope.geometry.clone();
+    const pos=slope.geometry.attributes.position;
+    for(let i=0;i<pos.count;i++)if(pos.getY(i)>0)pos.setY(i,pos.getX(i));
+    slope.geometry.computeVertexNormals();
+    slope.material=concrete;
+    for(const z of [-1.96,-.24]){
+      const rim=box("Bordo scivolo",-4.85,z,Math.hypot(2.3,shopLevel),.08,.007,shopLevel/2,"floor");
+      rim.rotation.z=Math.atan2(shopLevel,2.3);rim.material=edge;
+    }
     slab(right, right+walk, garageFront, front);
     slab(outer, outer+walk, -6, garageFront);
     // Retaining base matches the existing rear landing, leaving the ramp clear.
@@ -691,6 +702,7 @@ export function master(
   }
   function ground(x, z) {
     if (walk) {
+      if(x>=-6&&x<left-walk&&z>=-2&&z<=-.2)return shopLevel*(x+6)/2.3;
       if (x >= left && x <= left+width && z >= -6 && z <= front) return shopLevel;
       for (const s of slabs)
         if (x>=s.l && x<=s.r && z>=s.back && z<=s.end) return s.top;
@@ -1079,16 +1091,11 @@ export function master(
         const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(ps,3));g.computeVertexNormals();
         const m=new T.Mesh(g,whitePaint.clone());m.material.side=T.DoubleSide;m.name="Segnaletica 54B · bordo corsia";m.userData.hellPaint54b="edge";scene.add(m);marks.push(m);
       }
-      function bentArrow(points,scale=1){
-        stroke(points,.18*scale);
-        const end=points.at(-1),prev=points.at(-2),yaw=Math.atan2(prev[0]-end[0],prev[1]-end[1]);
-        flow(end[0],end[1],yaw,.68*scale);
-      }
-      paintApron({scene,size,whitePaint,flow,legend,stroke,bentArrow});
+      paintApron({scene,size,whitePaint,flow,legend,stroke,marks});
       const stop=surface("Linea arresto uscita",exitX,21.57,6.65,.18,whitePaint,.038);
       stop.userData.hellPaint54b="stop";marks.push(stop);
-      if(marks.filter(m=>m.userData.hellPaint54b==="legend").length!==10)throw Error("Incomplete HELL road legends");
-      document.documentElement.dataset.hellRoadPaint="54c-lanes";
+      if(marks.filter(m=>m.userData.hellPaint54b==="legend").length!==16)throw Error("Incomplete HELL road legends");
+      document.documentElement.dataset.hellRoadPaint="54d-lanes";
       document.documentElement.dataset.hellRoadLegends=marks.filter(m=>m.userData.hellPaint54b==="legend").map(m=>m.name.replace("Segnaletica · ","")).join("|");
       document.documentElement.dataset.hellRoadArrows=String(marks.filter(m=>m.userData.hellPaint54b==="arrow").length);
     }

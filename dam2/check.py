@@ -40,7 +40,7 @@ with sync_playwright() as pw:
     if '--snapshot' in sys.argv and level<3:
         p.add_init_script('performance.now=()=>1700')
     p.goto(station)
-    p.wait_for_function('document.documentElement.dataset.hellPumpCount==="3" && window.test?.scene?.isScene && document.documentElement.dataset.signCensusCount==="43"')
+    p.wait_for_function('document.documentElement.dataset.hellPumpCount==="3" && window.test?.scene?.isScene && document.documentElement.dataset.signCensusCount==="44"')
     snap=p.evaluate("""()=>{
       const {scene,world,census,actor}=test, geometry={},materials={},extra=[],boards=[];
       let texture;
@@ -74,7 +74,7 @@ with sync_playwright() as pw:
     if '--snapshot' in sys.argv:Path(sys.argv[-1]).write_text(json.dumps(snap,sort_keys=True))
     if level>=2:
         assert all(w>0 and h>0 for x,z,w,h in snap['extra'])
-        assert len(snap['signs'])==43
+        assert len(snap['signs'])==44
         assert p.evaluate('test.world.blocks.every(b=>[b.x,b.z,b.a,b.b].every(Number.isFinite))')
         if level==2:p.evaluate('test.census.open();test.census.close()')
     if level>=3:check54(p,errors)
@@ -89,8 +89,8 @@ with sync_playwright() as pw:
             print(identity,'OK',flush=True)
         p=page(390,844)
         p.goto((url+'dam.html' if legacy else url)+'#stazioni')
-        p.locator('article').filter(has_text='54C').get_by_text('Vista 3D').tap()
-        p.frame_locator('#demo iframe').locator('html[data-sign-census-count="43"]').wait_for()
+        p.locator('article').filter(has_text='54D').get_by_text('Vista 3D').tap()
+        p.frame_locator('#demo iframe').locator('html[data-sign-census-count="44"]').wait_for()
         p.locator('#leave').tap()
         p.evaluate("location.hash='oggetti'")
         p.locator('[id^=arredo-]').first.wait_for(state='attached')

@@ -21,7 +21,7 @@ export function parkingSide(instance){
   instance.userData.parkingSide=removed;
 }
 
-export function paintApron({scene,size,whitePaint,flow,legend,stroke,bentArrow}){
+export function paintApron({scene,size,whitePaint,flow,legend,stroke,marks}){
   const {islands,lanes}=routes(size);
   const [parking,auto,diesel,truck]=lanes;
   const {exitX}=size.traffic;
@@ -59,43 +59,88 @@ export function paintApron({scene,size,whitePaint,flow,legend,stroke,bentArrow})
     }
     for(const side of [-1,1])stroke([[-3.2,z+side*.68],[3.2,z+side*.68]],.08);
   }
-  legend("ENTER",14.5,21.28,0,2.4,.74);
-  flow(14.5,19.93,0,.93);
-  bentArrow([[16.35,19.78],[16.35,17.65],[17.2,15.38],[18.85,14.58],[19.5,14.58]],.88);
-  legend("TRUCK PARKING",20.1,13.16,0,4.9,.87);
-  flow(21.95,14.58,-Math.PI/2,.95);
-  // Four separate left turns. The truck leaves via the outermost corridor.
-  for(const [i,z] of lanes.entries()){
-    const x=i===3?12.42:13.12;
-    const r=i===3?1.18:1.55;
-    bentArrow([[x,z+r+.35],[x,z+r],[x-.293*r,z+.293*r],[x-r,z],[x-r-.5,z]],.92);
-    if(i!==3)flow(6.6,z,Math.PI/2,1.02);
-    flow(i===3?-9.12:-6.55,z,Math.PI/2,1.04);
+  // Short pavement arrows. One centreline per branch, with a triangular tip
+  // tangent to the last segment. A fork shares a single stem.
+  function turn(x,z,yaw,side,split=false){
+    const points=[];
+    const put=(u,v)=>points.push(x+u*Math.cos(yaw)+v*Math.sin(yaw),.035,z-u*Math.sin(yaw)+v*Math.cos(yaw));
+    if(!split)for(const p of [[-.105,.98],[.105,.98],[.105,0],[-.105,.98],[.105,0],[-.105,0]])put(...p);
+    for(let i=0;i<12;i++){
+      const point=(j,r)=>[side*(.66-r*Math.cos(j*Math.PI/24)),-r*Math.sin(j*Math.PI/24)];
+      for(const [j,r] of [[i,.555],[i,.765],[i+1,.765],[i,.555],[i+1,.765],[i+1,.555]])put(...point(j,r));
+    }
+    put(side*.65,-1.03);put(side*1.36,-.66);put(side*.65,-.29);
+    const g=new T.BufferGeometry();
+    g.setAttribute("position",new T.Float32BufferAttribute(points,3));
+    const m=new T.Mesh(g,material);m.name="Freccia di svolta";
+    m.userData.hellPaint54b="arrow";m.userData.turn=[x,z,yaw,side,split];
+    scene.add(m);marks.push(m);
   }
-  legend("PARKING",8.6,parking,Math.PI/2,2.65,.85);
-  legend("GAS",8.6,auto,Math.PI/2,2.15,.85);
-  legend("DIESEL",8.6,diesel,Math.PI/2,2.55,.85);
-  legend("TRUCK",9.1,truck,Math.PI/2,2.35,.85);
-  bentArrow([[-10.5,parking],[-12.25,parking],[-13.53,parking-.44],[-14.05,parking-1.6],[-14.05,parking-2.25]],1);
-  bentArrow([[-8.3,auto],[-10.6,auto],[-12.6,auto+.65],[-14,auto+2.35]],.98);
-  bentArrow([[-8.3,diesel],[-10.6,diesel],[-12.6,diesel+.55],[-14,diesel+2.18]],.98);
-  bentArrow([[-10.1,truck],[-11.7,truck],[-13.55,truck+.4],[exitX,19.46]],.85);
-  legend("EXIT",exitX,20.18,Math.PI,2.45,.62);
-  legend("STOP",exitX,21.02,Math.PI,2.45,.62);
+  const left=Math.PI/2;
+  legend("ENTER",14.5,21.32,0,4.75,1.22);
+  turn(12.52,truck+.66,0,-1);
+  flow(14.5,truck+.66,0,1.27);
+  turn(16.48,truck+.66,0,1);
+  legend("FUEL",11.33,17.13,0,2.25,.84);
+  legend("CAR WASH",14.5,17.13,0,3.28,.84);
+  legend("TRUCK PARKING",18.54,17.13,0,4.24,.84);
+  for(const [i,z] of lanes.entries()){
+    if(i<3)turn(i===0?11.33:12.15,z+.66,0,-1);
+    flow(i===3?7.53:6.42,z,left,.97);
+    flow(i===3?-9.2:-6.55,z,left,.97);
+  }
+  legend("PARKING",8.44,parking,left,2.55,.86);
+  for(const z of [auto,diesel]){
+    legend("CARS ONLY",8.55,z,left,2.82,.9);
+    turn(-12.45,z,left,1);
+    turn(-12.45,z,left,-1,true);
+    legend("PARKING",-13.11,z-2.05,0,2.85,.85);
+    legend("EXIT",-13.11,z+2.01,Math.PI,2.12,.78);
+  }
+  legend("TRUCK ONLY",9.56,truck,left,2.76,.86);
+  turn(-13.32,parking,left,1);
+  turn(exitX+.66,truck,left,-1);
+  legend("TRUCK EXIT",-11.43,truck,left,2.96,.89);
+  legend("EXIT",exitX,20.36,Math.PI,2.15,.59);
+  legend("STOP",exitX,21.06,Math.PI,2.45,.62);
 
-  // The straight approach shifts to the wash axis and finishes perpendicular to the door.
-  flow(15.42,14.4,0,1.12);
-  legend("SLOW",15.42,12.58,0,2.45,.8);
-  flow(15.42,9.3,0,1.12);
+  flow(14.5,14.57,0,1.15);
+  legend("SLOW",14.5,12.4,0,2.46,.82);
+  flow(14.5,9.52,0,1.15);
+  // A single shallow bend settles on the actual centre of the wash door.
   const wash=size.ramp;
-  stroke([[15.42,7.36],[15.05,6.16],[13.88,5.12],[11.57,3.85],[wash+.15,2.82],[wash,2.34]],.17);
-  flow(wash,2.29,0,.78);
-  legend("CAR WASH",wash,1.24,0,3.02,.68);
-  hatch("Raccordo autolavaggio",(u,v)=>{
-    const z=7.65-5.66*u;
-    const inner=17.08-3.78*u*u*(3-2*u);
-    return [inner+v*(17.18-inner),z];
-  },12);
-  stroke([[17.18,14.5],[17.18,7.65]],.11);
+  stroke([[wash+1.45,3.96],[wash+.52,3.25],[wash+.08,2.66],[wash,2.16]],.20);
+  flow(wash,1.93,0,.96);
+
+  // Clip equally spaced parallel bands against the curved verge. Carry the
+  // inside line all the way to the outer edge of the wash opening.
+  const shoulder=[],verts=[];
+  for(let i=0;i<=48;i++){
+    const u=i/48;
+    shoulder.push([17.1-3.1*u*u*(3-2*u),8.35-7.85*u]);
+  }
+  function clip(poly,k,sign){
+    const out=[],d=([x,z])=>sign*(z-.55*(x-14)-k);
+    poly.forEach((a,i)=>{
+      const b=poly[(i+1)%poly.length],da=d(a),db=d(b);
+      if(da>=0)out.push(a);
+      if((da<0)!==(db<0))out.push(a.map((v,j)=>v+(b[j]-v)*da/(da-db)));
+    });
+    return out;
+  }
+  for(let i=1;i<shoulder.length;i++){
+    const a=shoulder[i-1],b=shoulder[i];
+    for(let k=-1;k<7;k+=.57){
+      const polygon=clip(clip([a,b,[17.1,b[1]],[17.1,a[1]]],k,1),k+.24,-1);
+      for(let j=2;j<polygon.length;j++)for(const p of [polygon[0],polygon[j-1],polygon[j]])verts.push(p[0],.033,p[1]);
+    }
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute("position",new T.Float32BufferAttribute(verts,3));
+  const wedge=new T.Mesh(g,material);
+  wedge.name="Raccordo autolavaggio";wedge.userData.hellPaint54b="hatch";scene.add(wedge);
+  stroke(shoulder,.12);
+  stroke([[17.1,14.9],[17.1,.5]],.12);
+  stroke([[17.1,.5],[15.2,.5]],.12);
   document.documentElement.dataset.hellLanes=lanes.join(",");
 }
