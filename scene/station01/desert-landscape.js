@@ -6,9 +6,18 @@ export function desertLandscape(scene,world){
  const sand=new T.MeshStandardMaterial({color:0xc9a47a,roughness:1}),haze=0xe6c6a2;
  scene.background=new T.Color(haze);scene.fog=new T.Fog(haze,64,205);
  const sky=new T.Mesh(new T.SphereGeometry(244,36,18),new T.ShaderMaterial({
-  side:T.BackSide,depthWrite:false,uniforms:{top:{value:new T.Color(0x5d9dcb)},horizon:{value:new T.Color(0xf4d8b8)}},
+  side:T.BackSide,depthWrite:false,uniforms:{dusk:{value:0},top:{value:new T.Color(0x5d9dcb)},horizon:{value:new T.Color(0xf4d8b8)}},
   vertexShader:"varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-  fragmentShader:`varying vec3 v;uniform vec3 top;uniform vec3 horizon;void main(){float t=smoothstep(-.04,.72,normalize(v).y);gl_FragColor=vec4(mix(horizon,top,t),1.);
+  fragmentShader:`varying vec3 v;uniform vec3 top;uniform vec3 horizon;uniform float dusk;
+void main(){
+ vec3 ray=normalize(v);
+ float h=ray.y;
+ vec3 day=mix(horizon,top,smoothstep(-.04,.72,h));
+ float west=max(0.,dot(ray,normalize(vec3(-25.,2.,-19.))));
+ vec3 afterglow=mix(vec3(.71,.32,.26),vec3(.255,.18,.32),smoothstep(.015,.23,h));
+ afterglow=mix(afterglow,vec3(.047,.105,.25),smoothstep(.16,.56,h));
+ afterglow+=vec3(.46,.19,.035)*pow(west,7.)*(1.-smoothstep(.04,.31,h));
+ gl_FragColor=vec4(mix(day,afterglow,dusk),1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`

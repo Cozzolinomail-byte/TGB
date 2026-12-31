@@ -49,6 +49,7 @@ function tube(path,kind,r=.024){let pts=sample(path).map(([x,y])=>[(500-x)*.0034
    if(!batch.points.length)continue;
    const geo=new T.BufferGeometry();geo.setAttribute("position",new T.Float32BufferAttribute(batch.points,3));geo.computeVertexNormals();
    const mat=new T.MeshBasicMaterial({color:batch.col,side:T.DoubleSide,toneMapped:false});
+   mat.userData.lightFace=batch.shade===.85;
    if(batch.kind==="red") Object.assign(mat,{polygonOffset:true,polygonOffsetUnits:-3});
    const obj=new T.Mesh(geo,mat);obj.name=(goalpost?"Goalpost v2 · ":"Portale v10 · ")+(batch.kind||"struttura");group.add(obj);
    if(batch.kind) animated.push({mat,...batch});
@@ -70,6 +71,7 @@ function tube(path,kind,r=.024){let pts=sample(path).map(([x,y])=>[(500-x)*.0034
   for(const {mat,kind,shade} of animated){
    let c=kind==="red"?hellRed:kind==="hair"?(shade===1?"#ffb299":"#ff4935"):kind==="body"?(shade===1?"#fffbd7":"#ffe449"):((kind==="leg0"&&phase===1)||(kind==="leg1"&&phase===2))?(shade===1?"#fff3ac":"#ffdb3c"):"#655b46";
    mat.color.set(c);
+   if(mat.userData.off)mat.color.multiplyScalar(kind==="red"?.28:.12);
   }
  };
 }

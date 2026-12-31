@@ -1,3 +1,4 @@
+import {twilight} from "./hell-twilight.js";
 import {weatherMarkings} from "./hell-road-wear.js";
 import {mountSignCensus} from "./sign-census.js";
 import {furnish,unionNotice} from "./hell-furnishings.js";
@@ -67,6 +68,7 @@ if(layout==="hell")weatherMarkings(scene);
 const reflect = layout === "hell" ? mirrorPanes(scene, world) : null;
 const sign=layout==="hell"?portal10(scene,world,{variant:query.get("insegna")==="10"?"10":"2"}):null;
 const desertReturn=layout==="hell"?desertLandscape(scene,world):null;
+const twilightFrame=layout==="hell"?twilight(scene,sun,fill,query,world):null;
 let desertRetreat=false;
 world.pumpReady.catch(e=>{document.documentElement.dataset.hellPump="error";console.error(e);});
 p.set(size.sign, 0, layout === "01" ? 2.4 : size.front - 1.6);
@@ -763,7 +765,8 @@ function draw() {
   disc.position.y += 0.009;
   if (pov) actor.joints.head.visible = false;
   fill.visible = review && roofs;
-  sign?.(true, performance.now() / 1000);
+  const seconds=performance.now()/1000;
+  sign?.(true,seconds);twilightFrame?.(seconds);
   reflect?.(camera,cameraInteracting||mobile,r);
   r.shadowMap.autoUpdate=!cameraInteracting;
   r.render(scene, camera);
