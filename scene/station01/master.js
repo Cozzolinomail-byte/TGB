@@ -1,3 +1,4 @@
+import {routes,paintApron,parkingSide} from "./hell-traffic.js";
 import {hellRed,pumpGraphics} from "./hell-palette.js";
 import { fitHell } from "./hell-equipment.js";
 import {hellCornerRadius,hellFloorCornerRadius,cornerFloor,cornerPavement,cornerPlinth} from "./hell-corner.js";
@@ -951,6 +952,7 @@ export function master(
         const block=blocks.find(b=>b.m===proxy);block.a=extent.x/2;block.b=extent.z/2;
         return instance;
       });
+      parkingSide(instances[0]);
       for (const s of slabs) {
         const x=(s.l+s.r)/2, z=(s.back+s.end)/2;
         if (ground(x,z)!==s.top || !free(x,z,0)) throw Error("Sidewalk blocked at "+x.toFixed(2)+","+z.toFixed(2));
@@ -973,13 +975,13 @@ export function master(
       resolve(instances);
     },reject));
   }else pump("Bifacciale auto", pumpZ);
-  // Preserve the approved truck position and original diesel lane.
+  const truckLane=layout==="hell"?routes(size).lanes[3]:lane;
   let start=parts.length;
-  truck(lane);
+  truck(truckLane);
   const truckParts=parts.slice(start);
   for(const m of truckParts){
     m.position.x-=2.95;
-    if(size.traffic){m.position.x*=-mirror;m.position.z=2*lane-m.position.z;}
+    if(size.traffic){m.position.x*=-mirror;m.position.z=2*truckLane-m.position.z;if(layout==="hell")m.position.x-=4.1;}
   }
   for(const b of blocks)if(parts.indexOf(b.m)>=start){
     b.x=b.m.position.x;b.z=b.m.position.z;
@@ -1082,37 +1084,11 @@ export function master(
         const end=points.at(-1),prev=points.at(-2),yaw=Math.atan2(prev[0]-end[0],prev[1]-end[1]);
         flow(end[0],end[1],yaw,.68*scale);
       }
-      // Right entrance: one continuous outer approach and a left turn into the forecourt.
-      // The former semicircle around front parking and the yellow wash stripe are gone.
-      stroke([[17.85,21.95],[17.85,17.4],[17.85,10.5],[17.25,5.4],[15.9,3.8]]);
-      flow(15.05,19.1,0,1.30);
-      legend("ENTER",15.05,21.0,0,2.4,.74);
-      bentArrow([[13.15,18.75],[13.15,17.2],[11.95,16.0],[10.45,16.0]],1.0);
-      flow(15.05,10.7,0,1.1);legend("SLOW",15.05,12.4,0,2.5,.80);
-      bentArrow([[14.8,7.1],[14.5,5.4],[12.9,4.0]],.95);
-      legend("CAR WASH",10.75,3.6,0,3.05,.78);
-      // Three paired arrows outside the pump island ends, as drawn in purple.
-      // The right side leaves the island toward the outer aisle (truck nose is east);
-      // left side returns toward the exit. Never paint over the concrete island.
-      const rows=[pumpZ,lane-2.6,lane+2.6];
-      for(const z of rows){
-        flow(-5.65,z,Math.PI/2,1.12);
-        flow(5.65,z,-Math.PI/2,1.12);
-      }
-      legend("NO TRUCK",8.65,pumpZ, -Math.PI/2,3.0,.90);
-      legend("DIESEL",9.15,lane-2.6,-Math.PI/2,2.7,.90);
-      legend("TRUCK",9.15,lane+2.6,-Math.PI/2,2.6,.90);
-      // Western departure turns into the left driveway; kept clear of stall ends.
-      bentArrow([[-8.0,10.0],[-10.25,10.0],[-12.6,11.0],[-13.65,12.4]],1);
-      bentArrow([[-8.0,15.1],[-10.4,15.1],[-12.4,16.0],[-13.7,17.15]],1);
-      legend("TRUCK EXIT",-11.3,13.3,Math.PI/2,3.2,.92);
-      legend("EXIT",exitX,18.5,Math.PI,2.6,.82);
-      flow(exitX,19.65,Math.PI,.90);
-      legend("STOP",exitX,20.55,Math.PI,2.5,.70);
+      paintApron({scene,size,whitePaint,flow,legend,stroke,bentArrow});
       const stop=surface("Linea arresto uscita",exitX,21.57,6.65,.18,whitePaint,.038);
       stop.userData.hellPaint54b="stop";marks.push(stop);
-      if(marks.filter(m=>m.userData.hellPaint54b==="legend").length!==9)throw Error("Incomplete HELL road legends");
-      document.documentElement.dataset.hellRoadPaint="54b-rebuilt";
+      if(marks.filter(m=>m.userData.hellPaint54b==="legend").length!==10)throw Error("Incomplete HELL road legends");
+      document.documentElement.dataset.hellRoadPaint="54c-lanes";
       document.documentElement.dataset.hellRoadLegends=marks.filter(m=>m.userData.hellPaint54b==="legend").map(m=>m.name.replace("Segnaletica · ","")).join("|");
       document.documentElement.dataset.hellRoadArrows=String(marks.filter(m=>m.userData.hellPaint54b==="arrow").length);
     }
