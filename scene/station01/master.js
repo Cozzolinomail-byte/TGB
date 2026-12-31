@@ -1,4 +1,4 @@
-import {bedOutline} from "./hell-palm-bed.js";
+import {cutApron,cutGrade} from "./hell-palm-bed.js";
 import {dust} from "./hell-yard.js";
 import {routes,paintApron,parkingSide} from "./hell-traffic.js";
 import {hellRed,pumpGraphics} from "./hell-palette.js";
@@ -612,8 +612,7 @@ export function master(
       for(let j=1;j<=26;j++){const v=-13.05+j*26.1/26;outline.lineTo(-24+(j===26?0:.05+rand()*.36),v);}
       outline.closePath();
       surround(outline,7.05,pavement+.002,20.1);
-      outline.holes.push(new T.Path(bedOutline(0,7.05)));
-      const surfaceGeo=new T.ShapeGeometry(outline),pos=surfaceGeo.attributes.position,uv=surfaceGeo.attributes.uv;
+      const surfaceGeo=new T.ShapeGeometry(cutApron(outline)),pos=surfaceGeo.attributes.position,uv=surfaceGeo.attributes.uv;
       for(let j=0;j<pos.count;j++)uv.setXY(j,(pos.getX(j)+24)/55,(pos.getY(j)+13.05)/26.1);
       surfaceGeo.rotateX(-Math.PI/2);
       const asphalt=new T.Mesh(surfaceGeo,new T.MeshStandardMaterial({map:tex,roughness:.99}));
@@ -634,7 +633,7 @@ export function master(
        const points=[wL,-.003,zTop,wR,-.003,zTop,wL,end,zBottom,wR,end,zBottom];
        const rise=new T.BufferGeometry();rise.setAttribute("position",new T.Float32BufferAttribute(points,3));
        rise.setAttribute("uv",new T.Float32BufferAttribute([0,1,1,1,0,0,1,0],2));rise.setIndex([0,1,2,1,3,2]);rise.computeVertexNormals();
-       const grade=new T.Mesh(rise,side?asphalt.material:new T.MeshStandardMaterial({color:0xc9a47a,roughness:1}));grade.name=side?"Raccordo carrabile "+side+" · salita asfaltata":"Raccordo sabbioso";grade.receiveShadow=true;grade.userData.kind="floor";scene.add(grade);parts.push(grade);
+       const grade=new T.Mesh(side==="est"?cutGrade(wL,wR,zTop,zBottom,end):rise,side?asphalt.material:new T.MeshStandardMaterial({color:0xc9a47a,roughness:1}));grade.name=side?"Raccordo carrabile "+side+" · salita asfaltata":"Raccordo sabbioso";grade.receiveShadow=true;grade.userData.kind="floor";scene.add(grade);parts.push(grade);
        }
        document.documentElement.dataset.hellReturnGrade="both-0.75-to-0";
        document.documentElement.dataset.hellRearAsphalt="44x13.6";

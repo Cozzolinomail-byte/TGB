@@ -47,7 +47,7 @@ assert.deepEqual(Object.keys(instances),['HELL-PALMA-001'])
 const palm=instances['HELL-PALMA-001']
 assert(palm.model===108&&library[palm.model].factory==='desertProp')
 assert([palm.x,palm.z,palm.angle,palm.scale].every(Number.isFinite))
-assert(palm.x>=16.25&&palm.x<=17&&palm.z>=-4.96&&palm.z<=-4.6&&palm.scale>0&&palm.scale<=4)
+assert(palm.x>=15.8&&palm.x<=16.15&&palm.z>=-6.44&&palm.z<=-6.1&&palm.scale>0&&palm.scale<=4)
 const layout=json('dam2/layout.json')
 assert.deepEqual(Object.keys(layout).sort(),['furniture','markings','paint','plants','posts','pumpX'])
 for(const group of ['furniture','markings','plants','posts']){
