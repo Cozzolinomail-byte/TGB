@@ -1,3 +1,4 @@
+import {palmBed} from "./hell-palm-bed.js";
 import {serviceYard} from "./hell-yard.js";
 import {layoutResolver} from "./hell-layout.js";
 import {safetySign,signSpecs,pictogram} from "./safety-signs.js";
@@ -1586,18 +1587,7 @@ export function furnish(scene,world){
  document.documentElement.dataset.hellParking="54f-access";
  document.documentElement.dataset.hellParkingStripes=String(stripeCount);
  const borderMat=new T.MeshStandardMaterial({color:0xd9cbb4,roughness:.95}),soilMat=new T.MeshStandardMaterial({color:0xb79a73,roughness:1});
- // Cast concrete planter just outside the wash sidewalk.
- {
-   const key="HELL-PALMA-001";
-   const {x,z,model,scale,angle}=globalThis.dam54?.instances?.[key]??{x:16.48,z:-4.85,model:108,scale:3.2,angle:0};
-   const pot=new T.Mesh(new T.CylinderGeometry(1.02,.85,1.08,12),borderMat);
-   pot.position.set(x,.54,z);pot.name="Vascone palma";pot.userData.instance=key;scene.add(pot);
-   blocks.push({x,z,a:1.02,b:1.02,m:pot});
-   const soil=new T.Mesh(new T.CylinderGeometry(.91,.91,.04,12),soilMat);
-   soil.position.set(x,1.09,z);scene.add(soil);
-   const palm=desertProp(model);palm.rotation.y=angle;palm.scale.setScalar(scale);palm.position.set(x,1.1,z);
-   palm.name="Palma autolavaggio";scene.add(palm);
- }
+ palmBed(scene,world,borderMat);
  const near=size.traffic.roadZ-size.traffic.roadWidth/2,bedZ=(20.1+near)/2,bedD=near-20.1-.44;
  const beds=[[-21,5.4],[-7.1,6.5],[0,6.5],[7.1,6.5],[21,5.4]];
  for(const [index,[x,w]] of beds.entries()){
@@ -1675,7 +1665,7 @@ export function furnish(scene,world){
  dress(crushedSquirt(true),1.22,floor+.009,-5.25,.78,false,false,122);
  dress(paperScrap(false,0),-7.3,.17,bedZ+.35,1.2,false,false,119);
  serviceYard(scene,world);
- for(const [i,[x,z]] of [[-2.1,-10.28],[5.23,-10.13],[-4.17,-7.97],[15.46,-3.88],[-20.74,2.7],[.58,-9.14]].entries())dress(paperScrap(false,i),x,world.ground(x,z)+.007,z,i*2.39,false,false,119);
+ for(const [i,[x,z]] of [[-2.1,-10.28],[5.23,-10.13],[-4.17,-7.97],[18.60,-3.62],[-20.74,2.7],[.58,-9.14]].entries())dress(paperScrap(false,i),x,world.ground(x,z)+.007,z,i*2.39,false,false,119);
  dress(crushedSquirt(false),-1.97,-.74,-9.95,.63,false,false,121);
  const shopRoof=parts.find(m=>m.name==="Tetto negozio");
  if(!shopRoof)throw Error("Missing roof for HELL satellite dish");

@@ -116,9 +116,13 @@ with sync_playwright() as pw:
         assert len(registry)==133 and all(m['version'] for m in registry.values())
         assert p.evaluate('test.scene.children.filter(m=>m.userData.hellPumpInstance).length')==3
         expected=cfg['instances']['HELL-PALMA-001']
-        actual=p.evaluate("""()=>{const pot=test.scene.getObjectByName('Vascone palma'),palm=test.scene.getObjectByName('Palma autolavaggio');
-        return [pot.position.x,pot.position.z,palm.position.x,palm.position.z,palm.scale.x,palm.rotation.y,test.world.blocks.some(b=>b.m===pot&&b.x===pot.position.x&&b.z===pot.position.z)]}""")
-        assert actual==[expected[k] for k in ['x','z','x','z','scale','angle']]+[True]
+        actual=p.evaluate("""()=>{
+          const get=n=>test.scene.getObjectByName(n),palm=get("Palma autolavaggio"),curb=get("Cordolo aiuola lavaggio");
+          const {x,y,z}=palm.position;
+          if(get("Vascone palma")||!curb||y!==get("Terra aiuola lavaggio").position.y)throw Error("Palm planting");
+          if(test.world.free(x,z,0)||!test.world.free(14.55,-4.75,.115))throw Error("Bed collision or sidewalk");
+          return [x,z,palm.scale.x,palm.rotation.y,test.world.blocks.some(b=>b.m===curb&&Math.abs(b.x-x)<b.a&&Math.abs(b.z-z)<=b.b)]}""")
+        assert actual==[expected[k] for k in ['x','z','scale','angle']]+[True]
     if level>=2:
         assert all(w>0 and h>0 for x,z,w,h in snap['extra'])
         assert len(snap['signs'])==44

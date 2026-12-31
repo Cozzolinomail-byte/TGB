@@ -1,3 +1,4 @@
+import {bedOutline} from "./hell-palm-bed.js";
 import {dust} from "./hell-yard.js";
 import {routes,paintApron,parkingSide} from "./hell-traffic.js";
 import {hellRed,pumpGraphics} from "./hell-palette.js";
@@ -611,6 +612,7 @@ export function master(
       for(let j=1;j<=26;j++){const v=-13.05+j*26.1/26;outline.lineTo(-24+(j===26?0:.05+rand()*.36),v);}
       outline.closePath();
       surround(outline,7.05,pavement+.002,20.1);
+      outline.holes.push(new T.Path(bedOutline(0,7.05)));
       const surfaceGeo=new T.ShapeGeometry(outline),pos=surfaceGeo.attributes.position,uv=surfaceGeo.attributes.uv;
       for(let j=0;j<pos.count;j++)uv.setXY(j,(pos.getX(j)+24)/55,(pos.getY(j)+13.05)/26.1);
       surfaceGeo.rotateX(-Math.PI/2);

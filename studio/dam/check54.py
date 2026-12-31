@@ -40,8 +40,10 @@ def check54(station,errors,root=None):
       for(const [i,name] of ["Piazzale · asfalto vissuto","Piazzale asfaltato di servizio"].entries()){
         const surface=faces(scene.getObjectByName(name)),outside=faces(sand[i]);
         const area=triangles=>triangles.reduce((sum,t)=>sum+Math.abs(cross(...t))/2,0);
-        if(Math.abs(area(surface)+area(outside)-440*(i?214:26.1))>.01)throw Error("Ground coverage mismatch");
-        for(const t of outside){
+        const bed=i?[]:faces(scene.getObjectByName("Terra aiuola lavaggio"));
+        if(!i&&(area(bed)<10||area(bed)>13))throw Error("Wash garden area");
+        if(Math.abs(area(surface)+area(outside)+area(bed)-440*(i?214:26.1))>.01)throw Error("Ground coverage mismatch");
+        for(const t of [...outside,...bed]){
           const p=[0,1].map(j=>t.reduce((s,v)=>s+v[j],0)/3);
           if(surface.some(([a,b,c])=>{
             const d=[cross(a,b,p),cross(b,c,p),cross(c,a,p)];
