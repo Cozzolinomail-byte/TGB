@@ -15,7 +15,8 @@
 - [ ] **1.2 Modellazione e materiali.** Documentare scala, smussi, palette, polvere e usura. Verificare un oggetto da vicino e alla distanza di gioco su telefono.
 - [ ] **1.3 Rendering.** Confrontare ombre di contatto, occlusione, aloni selettivi, colore e anti-aliasing a camera fissa. Controllare profondità e costo per fotogramma.
 - [ ] **1.4 Movimento e regia.** Provare accelerazione, frenata, anticipazione, assestamento, movimenti secondari e pause comiche sulla stessa azione di Parker.
-- [ ] **1.5 Skill e agenti.** Inventariare le istruzioni esistenti. Creare e provare prima la skill di direzione artistica, poi coprire modellazione, materiali, luce, animazione, personaggi, regia, gameplay, UI, architettura, collaudo, prestazioni e DAM. Valutare attività indipendenti per agenti con responsabilità separate.
+- [x] **1.5 Skill iniziali.** [Quattro procedure locali](.agents/skills) collegate ad AGENTS.md. Verificati metadati, riferimenti e applicazione manuale al caso 54K.
+- [ ] **1.5b** Verificare il richiamo automatico in una nuova sessione compatibile e misurare il beneficio sulla 54L. Valutare agenti solo per lavori indipendenti.
 - [ ] **1.6 Misure.** Registrare tempi di build, test e pubblicazione, riuso, caricamento e fluidità su dispositivo dichiarato. Confrontare una modifica locale e una condivisa a parità di condizioni.
 
 ## 2 · Game Core
@@ -56,3 +57,10 @@
 
 - [ ] 1.2 e 1.3 · Usare il palo a T per la prima prova 54L. Conservare la sagoma, confrontare lettere accese e spente dalla strada, verificare leggibilità e costo. Contorni in una prova separata.
 - [ ] 2.4 · Provare una sessione interrotta e ripresa, poi il caricamento di un salvataggio precedente dopo un aggiornamento.
+
+## Prima prova delle procedure · preparazione 54L
+
+- **Direzione artistica.** Dalla strada le lettere rosse devono sembrare accese e conservare la sagoma. Confrontare acceso e spento alla stessa camera della 54K, camera=1.12,.13,31,9,3.8,14.
+- **Architettura.** In scene/station01/hell-portal-v10.js il canale red cambia colore a ogni aggiornamento. In hell-twilight.js gli aloni del portale selezionano body, hair e leg. Provare un alone locale sul testo del palo, verificando che la miniatura interna resti invariata.
+- **Controllo qualità.** Superati node tests/hell-wordmark.mjs e node tests/hell-light-cycle.mjs sulla base 54K. Coprono glifi e intermittenza della pompa. Restano da verificare la resa delle lettere, i comandi giorno e neon, il costo e la leggibilità su telefono.
+- **Produzione.** 54K invariata. Riprendere dal confronto visivo 54L. Rinviare la correzione dei bordi a una prova separata.

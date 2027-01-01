@@ -68,3 +68,14 @@ Concludere la revisione HELL'S e verificare le manovre. Consolidare il Master, d
 
 ## DAM unico ufficiale · decisione dell’autore, 29 dicembre 2026
 Usare esclusivamente https://cozzolinomail-byte.github.io/TGB/dam.html (pulsante Aggiorna ↻) e https://cozzolinomail-byte.github.io/TGB/ come interfacce operative. Floot, DAM sperimentali, copie Space e vecchi viewer sono archivi storici: non usarli né aggiornarli come destinazione alternativa. Non cancellare gli archivi. Prima di dichiarare una patch consegnata, verificare build, collaudo e deployment GitHub Pages del commit pertinente; indicare esplicitamente eventuali controlli ancora mancanti.
+
+## Procedure TGB
+
+Per le attività pertinenti leggi il file SKILL.md corrispondente in .agents/skills/ dalla radice del repository, anche quando il client non elenca le skill locali. Usa solo le procedure utili al compito.
+
+- tgb-art-director per stile, luce, animazioni e regia.
+- tgb-software-architect per moduli, riuso, UI e dipendenze.
+- tgb-quality-control per difetti, prestazioni e regressioni.
+- tgb-production-manager per ripresa, decisioni, checklist e consegne.
+
+Riferimenti comuni in BIBBIA-TGB.md e CHECKLIST-PRODUZIONE.md.
