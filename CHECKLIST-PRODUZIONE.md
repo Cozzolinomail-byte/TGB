@@ -68,9 +68,13 @@
 ## 54L · confronto 2
 
 - [x] Alone del palo a T approvato nella prova visiva. Resta la misura su telefono.
-- [ ] Occlusione locale sulle isole in valutazione. Camera 2.68,.37,4.65,0,.81,11 a 880×510, tempo 2,4 s. Render Chromium prima e dopo verificati. Rimangono la decisione artistica e la regressione completa prima di pubblicare.
+- [x] Occlusione locale sulle isole approvata. Camera 2.68,.37,4.65,0,.81,11 a 880×510, tempo 2,4 s. Render Chromium prima e dopo verificati. Rimane la regressione completa prima di pubblicare.
 
 ## 54L · confronto 3
 
 - [x] Occlusione approvata sulle isole. Misurare il costo su telefono prima di estenderla.
-- [x] Fiamme Pump 11 con vernice PBR e bordo verticale bloccato. Render Chromium dalla camera del confronto 2, linea superiore assente. Test in tests/hell-flame-paint.mjs. Restano aperti il collaudo generale e la verifica nel visualizzatore isolato.
+- [x] Fiamme Pump 11 approvate con vernice PBR e bordo verticale bloccato. Render Chromium dalla camera del confronto 2, linea superiore assente. Test in tests/hell-flame-paint.mjs. Restano aperti il collaudo generale e la verifica nel visualizzatore isolato.
+
+## 54L · confronto 4
+
+- [ ] Tone mapping in prova temporanea su Chromium, camera 1.12,.13,31,9,3.8,14 a 840×490 e 2,4 s, esposizione 1. Confrontati attuale, ACES, AgX e Neutral. Nessuna modifica al renderer di produzione.
