@@ -1,9 +1,27 @@
+import {ClampToEdgeWrapping,MeshStandardMaterial} from "three";
 import {drawHellWordmark} from "./hell-wordmark.js";
 // Pump 11 painted red, shared by the standalone viewer and the station.
 export const hellRed = "#d71920";
 export function pumpGraphics(root) {
   const seen = new Set();
-  root.traverse(({material:m}) => {
+  const paints = new Map();
+  root.traverse(mesh => {
+    let m=mesh.material;
+    if(m?.name==="HELLS_flames_graphic" && m.isMeshBasicMaterial){
+      // The GLB uses unlit quads without normals. Share the paint across all sides.
+      if(!mesh.geometry.attributes.normal)mesh.geometry.computeVertexNormals();
+      if(!paints.has(m)){
+        const map=m.map;
+        // Prevent the opaque bottom row from filtering into the transparent top.
+        map.wrapT=ClampToEdgeWrapping;
+        map.needsUpdate=true;
+        paints.set(m,new MeshStandardMaterial({
+          name:m.name,map,alphaTest:m.alphaTest,side:m.side,roughness:.78,metalness:0
+        }));
+      }
+      mesh.material=m=paints.get(m);
+      mesh.receiveShadow=true;
+    }
     if (!m?.map || seen.has(m)) return;
     const flames=m.name==="HELLS_flames_graphic";
     if (!flames && m.name!=="HELLS_horizontal_wordmark") return;
