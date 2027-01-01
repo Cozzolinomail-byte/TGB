@@ -1,6 +1,6 @@
 # The Great Bluff · Checklist di produzione
 
-**Punto attuale — 1.1, direzione artistica.** Procedere una voce alla volta. Prima di chiedere, consultare le decisioni in [AGENTS.md](AGENTS.md), il DAM e i sorgenti. Chiedere all’autore la scelta creativa ancora aperta. Registrare risposta, riferimento e ambito. Spuntare un lavoro dopo la verifica e allegare la prova. Una voce approvata può essere riaperta.
+**Punto attuale — 1.2, modellazione e materiali.** Procedere una voce alla volta. Prima di chiedere, consultare le decisioni in [AGENTS.md](AGENTS.md), il DAM e i sorgenti. Chiedere all’autore la scelta creativa ancora aperta. Registrare risposta, riferimento e ambito. Spuntare un lavoro dopo la verifica e allegare la prova. Una voce approvata può essere riaperta.
 
 ## Decisioni confermate
 
@@ -11,7 +11,7 @@
 
 ## 1 · Production Kit
 
-- [ ] **1.1 Bibbia artistica e tecnica.** Distinguere le regole del gioco dalle scelte specifiche di HELL’S. Raccogliere esempi approvati e limiti di applicazione.
+- [x] **1.1** [Bibbia artistica e tecnica 1.0](BIBBIA-TGB.md). Direzione e criteri approvati. Le prove tecniche restano nelle voci successive.
 - [ ] **1.2 Modellazione e materiali.** Documentare scala, smussi, palette, polvere e usura. Verificare un oggetto da vicino e alla distanza di gioco su telefono.
 - [ ] **1.3 Rendering.** Confrontare ombre di contatto, occlusione, aloni selettivi, colore e anti-aliasing a camera fissa. Controllare profondità e costo per fotogramma.
 - [ ] **1.4 Movimento e regia.** Provare accelerazione, frenata, anticipazione, assestamento, movimenti secondari e pause comiche sulla stessa azione di Parker.
@@ -49,3 +49,10 @@
 |---|---|---|---|
 | 1.1 | Confermato il crepuscolo per valorizzare i neon mantenendo leggibile il piazzale. | Solo HELL’S | HELL’S 54K |
 | 1.1 | Da valutare una progressione verso sera lungo il viaggio, fino a una possibile scena notturna al casinò. | Altre stazioni | Decidere per singola tappa |
+| 1.1 | Low poly rétro d’autore, leggibilità su telefono e benefici visibili rispetto al costo. | Gioco | [Bibbia 1.0](BIBBIA-TGB.md) |
+| 3.1 | Gioco gratuito a episodi, fruibile in sessioni brevi. Confini della prima puntata da concordare. | Serie | [Gioco a episodi](BIBBIA-TGB.md#gioco-gratuito-a-episodi) |
+
+## Ripartenza breve
+
+- [ ] 1.2 e 1.3 · Usare il palo a T per la prima prova 54L. Conservare la sagoma, confrontare lettere accese e spente dalla strada, verificare leggibilità e costo. Contorni in una prova separata.
+- [ ] 2.4 · Provare una sessione interrotta e ripresa, poi il caricamento di un salvataggio precedente dopo un aggiornamento.
