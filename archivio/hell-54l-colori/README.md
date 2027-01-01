@@ -49,3 +49,9 @@ Gli script sono estratti di laboratorio legati al bundle di prova. grades.js con
 - [hell-frontale](hell-frontale.png)
 - [hell-neutral](hell-neutral.png)
 - [hell-pastello](hell-pastello.png)
+
+## Insegna corretta · confronto a camera fissa
+
+[12 con rosso HELL’S](rosso-12.png) · [13 Deserto × Anderson](rosso-13.png)
+
+La 13 è uno studio di colore solo per questa inquadratura. La maschera del cielo dipende dalla posizione sullo schermo. Per una camera libera va sostituita con una selezione per materiale.

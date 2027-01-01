@@ -60,7 +60,11 @@ function tube(path,kind,r=.024){let pts=sample(path).map(([x,y])=>[(500-x)*.0034
      blur.filter="blur("+radius+"px)";
      blur.drawImage(mask,0,0);
    }
-   const mat=new T.MeshBasicMaterial({map:new T.CanvasTexture(canvas),color:0xff230b,
+   // Keep the additive halo outside the lettering so it cannot wash out the ink.
+   blur.filter="none";
+   blur.globalCompositeOperation="destination-out";
+   blur.drawImage(mask,0,0);
+   const mat=new T.MeshBasicMaterial({map:new T.CanvasTexture(canvas),color:hellRed,
      transparent:true,blending:T.AdditiveBlending,opacity:.76,depthWrite:false,toneMapped:false});
    const plane=new T.PlaneGeometry(6.4,3.2);
    for(const side of [-1,1]){
@@ -100,9 +104,10 @@ function tube(path,kind,r=.024){let pts=sample(path).map(([x,y])=>[(500-x)*.0034
    let c=kind==="red"?(mat.userData.lit?"#ff4132":hellRed):kind==="hair"?(shade===1?"#ffb299":"#ff4935"):kind==="body"?(shade===1?"#fffbd7":"#ffe449"):((kind==="leg0"&&phase===1)||(kind==="leg1"&&phase===2))?(shade===1?"#fff3ac":"#ffdb3c"):"#655b46";
    if(kind==="red"&&letterLights.length){
      for(const light of letterLights)light.visible=!!mat.userData.lit&&!mat.userData.off;
-     if(mat.userData.lit)c="#ff513a";
+     c=hellRed;
    }
    mat.color.set(c);
+   if(kind==="red"&&letterLights.length&&mat.userData.lit)mat.color.multiplyScalar(1.65);
    if(mat.userData.off)mat.color.multiplyScalar(kind==="red"?.28:.12);
   }
  };

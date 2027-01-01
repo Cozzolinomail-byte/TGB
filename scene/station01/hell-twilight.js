@@ -66,8 +66,8 @@ export function twilight(scene,sun,fill,query,world){
   const dusk=time.value==="dusk",on=neon.checked;
   sun.color.set(dusk?0xffad74:0xffffff);sun.intensity=dusk?.58:1.52;
   if(dusk)sun.position.set(-25,8,-11);else sun.position.set(-14,28,21);
-  ambient.color.set(dusk?0xb7c9ff:0xffffff);ambient.groundColor.set(dusk?0xc19791:0xdddddd);
-  ambient.intensity=dusk?1.12:1.64;fill.color.set(dusk?0xffcfb2:0xffffff);fill.intensity=dusk?.25:.93;
+  ambient.color.set(dusk?0x93bdff:0xffffff);ambient.groundColor.set(dusk?0x8895c1:0xdddddd);
+  ambient.intensity=dusk?1.39:1.64;fill.color.set(dusk?0xffcfb2:0xffffff);fill.intensity=dusk?.25:.93;
   scene.fog.color.set(dusk?0xc18a86:0xe6c6a2);scene.background.copy(scene.fog.color);
   sky.material.uniforms.dusk.value=Number(dusk);
   for(const mat of clouds)mat.color.set(dusk?0xcf9390:0xfff1de);

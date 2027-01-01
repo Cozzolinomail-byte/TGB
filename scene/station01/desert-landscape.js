@@ -14,9 +14,9 @@ void main(){
  float h=ray.y;
  vec3 day=mix(horizon,top,smoothstep(-.04,.72,h));
  float west=max(0.,dot(ray,normalize(vec3(-25.,2.,-19.))));
- vec3 afterglow=mix(vec3(.71,.32,.26),vec3(.255,.18,.32),smoothstep(.015,.23,h));
- afterglow=mix(afterglow,vec3(.047,.105,.25),smoothstep(.16,.56,h));
- afterglow+=vec3(.46,.19,.035)*pow(west,7.)*(1.-smoothstep(.04,.31,h));
+ vec3 afterglow=mix(vec3(.94,.24,.185),vec3(.49,.13,.345),smoothstep(.0,.15,h));
+ afterglow=mix(afterglow,vec3(.045,.109,.33),smoothstep(.095,.305,h));
+ afterglow+=vec3(.25,.087,.033)*pow(west,7.)*(1.-smoothstep(.04,.31,h));
  gl_FragColor=vec4(mix(day,afterglow,dusk),1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
