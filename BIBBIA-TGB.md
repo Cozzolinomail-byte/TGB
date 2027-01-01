@@ -59,3 +59,7 @@ Un solo [DAM ufficiale](https://cozzolinomail-byte.github.io/TGB/dam.html). Cons
 5. Presentare all’autore una raccomandazione e, quando serve, una sola scelta creativa con confronto breve. Annotare cosa è cambiato, cosa resta aperto e da dove ripartire.
 
 Trasformare in skill le procedure che si ripetono e che hanno superato una prova. Prima candidata la revisione visiva di HELL’S. Valutare agenti per lavori indipendenti quando il tempo risparmiato giustifica il coordinamento.
+
+## Riferimento colore HELL’S
+
+Approvata la [12 · Deserto con ombre blu](archivio/hell-54l-colori/tgb-12.png) per HELL’S. Cielo rosa e blu, ombre azzurrate e muri leggibili. Riservare i riflessi saturi alle sorgenti plausibili. Le altre stazioni restano aperte.

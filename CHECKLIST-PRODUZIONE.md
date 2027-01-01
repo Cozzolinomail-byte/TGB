@@ -83,4 +83,4 @@
 
 - HELL’S può avere un cielo rosa e blu intenso. Sui muri cercare il riflesso tenue del cielo. Riservare il colore saturo locale alle sorgenti visibili o plausibili. La 03 è troppo synthwave.
 - Verde e arancio evocano un horror anni Ottanta. Valutarli solo se coerenti con la scena. La 07 è troppo desaturata, la 08 interessante ma troppo buia. Restano aperte 06, 09 e 10.
-- [ ] Confrontare 11 e 12 sulla stessa vista dalla strada. Nessuna palette definitiva approvata.
+- [x] Scelta 12 per HELL’S. [Prove 00–12 e impostazioni](archivio/hell-54l-colori/README.md). Applicazione al gioco e verifica restano da fare.
