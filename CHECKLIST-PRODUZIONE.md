@@ -11,7 +11,7 @@
 
 ## 1 · Production Kit
 
-- [ ] **1.1 Bibbia artistica e tecnica.** Distinguere le regole del gioco dalle scelte specifiche di HELL’S. Prima decisione sulla luce crepuscolare. Raccogliere esempi approvati e limiti di applicazione.
+- [ ] **1.1 Bibbia artistica e tecnica.** Distinguere le regole del gioco dalle scelte specifiche di HELL’S. Raccogliere esempi approvati e limiti di applicazione.
 - [ ] **1.2 Modellazione e materiali.** Documentare scala, smussi, palette, polvere e usura. Verificare un oggetto da vicino e alla distanza di gioco su telefono.
 - [ ] **1.3 Rendering.** Confrontare ombre di contatto, occlusione, aloni selettivi, colore e anti-aliasing a camera fissa. Controllare profondità e costo per fotogramma.
 - [ ] **1.4 Movimento e regia.** Provare accelerazione, frenata, anticipazione, assestamento, movimenti secondari e pause comiche sulla stessa azione di Parker.
@@ -47,4 +47,5 @@
 
 | Voce | Decisione dell’autore | Ambito | Prova o riferimento |
 |---|---|---|---|
-| 1.1 | Da decidere | Luce delle stazioni | HELL’S 54K |
+| 1.1 | Confermato il crepuscolo per valorizzare i neon mantenendo leggibile il piazzale. | Solo HELL’S | HELL’S 54K |
+| 1.1 | Da valutare una progressione verso sera lungo il viaggio, fino a una possibile scena notturna al casinò. | Altre stazioni | Decidere per singola tappa |
