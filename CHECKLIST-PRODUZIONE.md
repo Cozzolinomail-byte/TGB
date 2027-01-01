@@ -1,0 +1,50 @@
+# The Great Bluff · Checklist di produzione
+
+**Punto attuale — 1.1, direzione artistica.** Procedere una voce alla volta. Prima di chiedere, consultare le decisioni in [AGENTS.md](AGENTS.md), il DAM e i sorgenti. Chiedere all’autore la scelta creativa ancora aperta. Registrare risposta, riferimento e ambito. Spuntare un lavoro dopo la verifica e allegare la prova. Una voce approvata può essere riaperta.
+
+## Decisioni confermate
+
+- [x] Un solo [DAM ufficiale](https://cozzolinomail-byte.github.io/TGB/dam.html), con stati e storico.
+- [x] Stile low poly con silhouette leggibili. Registratore 01 v03 come riferimento per il dettaglio degli arredi.
+- [x] Motore e interfaccia condivisi, varianti locali configurabili.
+- [x] Primo segmento giocabile completo a HELL’S prima di estendere la produzione.
+
+## 1 · Production Kit
+
+- [ ] **1.1 Bibbia artistica e tecnica.** Distinguere le regole del gioco dalle scelte specifiche di HELL’S. Prima decisione sulla luce crepuscolare. Raccogliere esempi approvati e limiti di applicazione.
+- [ ] **1.2 Modellazione e materiali.** Documentare scala, smussi, palette, polvere e usura. Verificare un oggetto da vicino e alla distanza di gioco su telefono.
+- [ ] **1.3 Rendering.** Confrontare ombre di contatto, occlusione, aloni selettivi, colore e anti-aliasing a camera fissa. Controllare profondità e costo per fotogramma.
+- [ ] **1.4 Movimento e regia.** Provare accelerazione, frenata, anticipazione, assestamento, movimenti secondari e pause comiche sulla stessa azione di Parker.
+- [ ] **1.5 Skill e agenti.** Inventariare le istruzioni esistenti. Creare e provare prima la skill di direzione artistica, poi coprire modellazione, materiali, luce, animazione, personaggi, regia, gameplay, UI, architettura, collaudo, prestazioni e DAM. Valutare attività indipendenti per agenti con responsabilità separate.
+- [ ] **1.6 Misure.** Registrare tempi di build, test e pubblicazione, riuso, caricamento e fluidità su dispositivo dichiarato. Confrontare una modifica locale e una condivisa a parità di condizioni.
+
+## 2 · Game Core
+
+- [ ] **2.1 Riuso.** Mappare moduli esistenti, dipendenze e varianti. Definire cosa appartiene a motore, personaggio, oggetto e scena.
+- [ ] **2.2 Parker.** Prima delle modifiche raccogliere le domande dell’autore. Partire da Prove 03 in personaggi/parker. Confrontare laboratorio e HELL’S per cammino, corsa, transizioni, piedi, mani, sguardo, gesti spontanei e interazioni.
+- [ ] **2.3 Navigazione e regia.** Provare mouse e touch, collisioni, ostacoli visivi, inseguimento, dialoghi e ritorno al controllo.
+- [ ] **2.4 Sistemi.** Collegare inventario, dialoghi, obiettivi, eventi, audio e salvataggi. Verificare che un’interazione ripresa dopo il caricamento conservi lo stato.
+- [ ] **2.5 UI unica.** Menu, HUD, inventario, dialoghi, pausa, impostazioni e salvataggi. Cambiare un componente una volta e verificare due ambienti e una variante locale.
+
+## 3 · HELL’S giocabile
+
+- [ ] **3.1 Perimetro narrativo.** Concordare inizio, obiettivo, gag, puzzle, esito e punto finale. Elencare solo personaggi, modelli, battute e oggetti necessari.
+- [ ] **3.2 Produzione.** Completare gli elementi mancanti, animazioni, regia, effetti sonori e musica. Collegare le azioni alle conseguenze.
+- [ ] **3.3 Partita completa.** Dall’avvio alla conclusione senza strumenti DAM. Provare errore, recupero, pausa, salvataggio e ripresa su telefono e desktop.
+- [ ] **3.4 Revisione creativa.** Valutare chiarezza, ritmo, comicità e fluidità. Registrare correzioni e approvazione.
+
+## 4 · Altre stazioni
+
+- [ ] Trasferire il sistema a una seconda stazione. Misurare tempi e riuso. Verificare che una modifica globale si propaghi e una locale resti isolata.
+- [ ] Pianificare le altre stazioni in base ai risultati.
+
+## Promemoria HELL’S · 54K in revisione
+
+- [ ] **Priorità 54L.** Rendere chiaramente accese le lettere rosse sul palo a T. Confrontare acceso e spento dalla strada al crepuscolo.
+- [ ] **Successivamente.** Correggere i contorni pixelati delle scritte e confrontarli su telefono.
+
+## Registro delle prossime decisioni
+
+| Voce | Decisione dell’autore | Ambito | Prova o riferimento |
+|---|---|---|---|
+| 1.1 | Da decidere | Luce delle stazioni | HELL’S 54K |
