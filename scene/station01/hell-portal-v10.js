@@ -44,6 +44,34 @@ function tube(path,kind,r=.024){let pts=sample(path).map(([x,y])=>[(500-x)*.0034
    const flat=pts.map(p=>axis===0?new T.Vector2(p.y,p.z):axis===1?new T.Vector2(p.x,p.z):new T.Vector2(p.x,p.y));
    for(const tri of T.ShapeUtils.triangulateShape(flat,[]))for(const i of tri)out.push(...pts[i].toArray());
  }
+ // Bake the halo once in sign space, sharing it between both faces.
+ const letterLights=[];
+ if(goalpost&&!indoor){
+   const mask=document.createElement("canvas");
+   mask.width=640;mask.height=320;
+   const ctx=mask.getContext("2d");
+   ctx.fillStyle="white";
+   for(const [path,offset,origin] of hellGlyphs){
+     ctx.setTransform(1.05,0,0,1,320+(offset-origin)*1.05,44);
+     ctx.fill(new Path2D(path));
+   }
+   const canvas=mask.cloneNode(),blur=canvas.getContext("2d");
+   for(const radius of [18,6]){
+     blur.filter="blur("+radius+"px)";
+     blur.drawImage(mask,0,0);
+   }
+   const mat=new T.MeshBasicMaterial({map:new T.CanvasTexture(canvas),color:0xff230b,
+     transparent:true,blending:T.AdditiveBlending,opacity:.76,depthWrite:false,toneMapped:false});
+   const plane=new T.PlaneGeometry(6.4,3.2);
+   for(const side of [-1,1]){
+     const glow=new T.Mesh(plane,mat);
+     glow.name="Alone lettere HELL’S";
+     glow.position.set(0,5.14,side*.318);
+     glow.rotation.y=side===1?0:Math.PI;
+     glow.visible=false;
+     group.add(glow);letterLights.push(glow);
+   }
+ }
  const animated=[];
  for(const batch of batches.values()){
    if(!batch.points.length)continue;
@@ -70,6 +98,10 @@ function tube(path,kind,r=.024){let pts=sample(path).map(([x,y])=>[(500-x)*.0034
   const phase=Math.floor(seconds/.85)%4;
   for(const {mat,kind,shade} of animated){
    let c=kind==="red"?(mat.userData.lit?"#ff4132":hellRed):kind==="hair"?(shade===1?"#ffb299":"#ff4935"):kind==="body"?(shade===1?"#fffbd7":"#ffe449"):((kind==="leg0"&&phase===1)||(kind==="leg1"&&phase===2))?(shade===1?"#fff3ac":"#ffdb3c"):"#655b46";
+   if(kind==="red"&&letterLights.length){
+     for(const light of letterLights)light.visible=!!mat.userData.lit&&!mat.userData.off;
+     if(mat.userData.lit)c="#ff513a";
+   }
    mat.color.set(c);
    if(mat.userData.off)mat.color.multiplyScalar(kind==="red"?.28:.12);
   }
