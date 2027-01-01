@@ -945,11 +945,41 @@ export function master(
       scene.add(m);parts.push(m);
       for(const d of [-half,half]){const foot=box("Piastra protezione U",x,z+d,.15,.15,.032,top,"trim");foot.material=baseMat;}
     }
-    const proxies=positions.map(({z,label})=>{
+    // Static contact occlusion baked once per distinct set of footprints.
+    const contacts=new Map();
+    function islandAO(z,index){
+      const shift=globalThis.dam54?.layout?.pumpX[index]??0;
+      const feet=[[shift,0,.59,.29,.21,.92]];
+      for(const side of [-1,1])for(const d of [-.34,.34])
+        feet.push([side*1.17,d,.075,.075,.085,.79]);
+      for(const m of parts)if(m.userData.hellIslandColumn&&Math.abs(m.position.z-z)<islandD/2)
+        feet.push([m.position.x,m.position.z-z,.23,.23,.19,.91]);
+      const key=JSON.stringify(feet);
+      if(contacts.has(key))return contacts.get(key);
+      const w=512,h=96,data=new Uint8Array(w*h);
+      for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+        const px=((i+.5)/w-.5)*islandW,pz=(.5-(j+.5)/h)*islandD;
+        let light=1;
+        for(const [cx,cz,a,b,r,strength] of feet){
+          const dx=Math.max(0,Math.abs(px-cx)-a),dz=Math.max(0,Math.abs(pz-cz)-b);
+          if(dx<4*r&&dz<4*r)light*=1-strength*Math.exp(-Math.sqrt(dx*dx+dz*dz)/r);
+        }
+        data[j*w+i]=Math.round(255*light);
+      }
+      const map=new T.DataTexture(data,w,h,T.RedFormat);
+      map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipmapLinearFilter;
+      map.generateMipmaps=true;
+      // ExtrudeGeometry cap UVs are the original shape coordinates.
+      map.repeat.set((islandW-.24)/islandW/islandW,(islandD-.24)/islandD/islandD);
+      map.offset.set(.5,.5);map.needsUpdate=true;
+      contacts.set(key,map);
+      return map;
+    }
+    const proxies=positions.map(({z,label},index)=>{
       const island=box("Isola rifornimento · "+label,0,z,islandW,islandD,islandH,pavement);
       island.geometry=islandGeo;island.scale.set(1,1,1);island.position.y=pavement;island.material=curbMaterial;
       island.userData.hellIsland=true;
-      const top=new T.Mesh(islandGeo,new T.MeshStandardMaterial({color:0xaaa8a0,roughness:.94}));
+      const top=new T.Mesh(islandGeo,new T.MeshStandardMaterial({color:0xaaa8a0,roughness:.94,aoMap:islandAO(z,index)}));
       top.scale.set((islandW-.24)/islandW,.012,(islandD-.24)/islandD);top.position.set(0,pavement+islandH+.001,z);top.receiveShadow=true;scene.add(top);
       for(const side of [-1,1])guard(side*1.17,z,label);
       const proxy=box("HELL'S Pump 11 · "+label,0,z,1.412,.755,2.205,pavement+islandH);

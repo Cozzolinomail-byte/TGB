@@ -64,3 +64,8 @@
 - **Architettura.** In scene/station01/hell-portal-v10.js il canale red cambia colore a ogni aggiornamento. In hell-twilight.js gli aloni del portale selezionano body, hair e leg. Provare un alone locale sul testo del palo, verificando che la miniatura interna resti invariata.
 - **Controllo qualità.** Superati node tests/hell-wordmark.mjs e node tests/hell-light-cycle.mjs sulla base 54K. Coprono glifi e intermittenza della pompa. Restano da verificare la resa delle lettere, i comandi giorno e neon, il costo e la leggibilità su telefono.
 - **Produzione.** 54K invariata. Riprendere dal confronto visivo 54L. Rinviare la correzione dei bordi a una prova separata.
+
+## 54L · confronto 2
+
+- [x] Alone del palo a T approvato nella prova visiva. Resta la misura su telefono.
+- [ ] Occlusione locale sulle isole in valutazione. Camera 2.68,.37,4.65,0,.81,11 a 880×510, tempo 2,4 s. Render Chromium prima e dopo verificati. Rimangono la decisione artistica e la regressione completa prima di pubblicare.
