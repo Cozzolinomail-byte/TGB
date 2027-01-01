@@ -17,6 +17,8 @@ export function dressHell(scene,world,T,initial=DEFAULT_HELL) {
   const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.82});
   const wall=mat(state.walls),roof=mat(state.canopy),frame=mat(state.frames),column=mat(state.columns),trim=mat(hellRed);
   roof.roughness=.85;
+  const fascia=roof.clone();
+  fascia.color=roof.color;
   const metal=new T.MeshStandardMaterial({color:0x444e54,metalness:.28,roughness:.65});
   const bitumen=new T.MeshStandardMaterial({color:0x414345,roughness:1,metalness:0});
   const lacquer=new T.MeshStandardMaterial({color:hellRed,roughness:.34});
@@ -81,7 +83,7 @@ export function dressHell(scene,world,T,initial=DEFAULT_HELL) {
       m.geometry=shaft;
       m.material=[trim,roof,column];
     } else if(m.userData.kind==="roof"){
-      m.material=m.userData.hellRoofTrim?trim:m.userData.hellBitumen?[roof,bitumen]:roof;
+      m.material=m.userData.hellRoofTrim?trim:m.userData.hellBitumen?[m===canopy?fascia:roof,bitumen]:roof;
     }else if(m.name.startsWith("Pilastro")||m.name==="Raccordo pilastro"||m.name==="Capitello")m.material=column;
     else if((m.name.startsWith("Vetrata")||m.name==="Ingresso")&&m.userData.kind!=="glass")m.material=frame;
     else if(/Stipite ingresso|Architrave ingresso/.test(m.name))m.material=frame;
@@ -115,6 +117,7 @@ export function dressHell(scene,world,T,initial=DEFAULT_HELL) {
     let ink;
     root.traverse(m=>{if(m.material?.name==="HELLS_horizontal_wordmark") ink=m.material;});
     if(!ink) throw Error("Pump 11 wordmark missing");
+    ink=ink.clone();
     const panel=new T.PlaneGeometry(3.0,3*239/1024);
     const uv=panel.attributes.uv;
     for(let i=0;i<uv.count;i++) uv.setY(i,1-uv.getY(i));
@@ -162,7 +165,6 @@ export function dressHell(scene,world,T,initial=DEFAULT_HELL) {
   function apply(next){
     const previous=state;state=normalizeHell(next);
     wall.color.set(state.walls);roof.color.set(state.canopy);frame.color.set(state.frames);column.color.set(state.columns);
-    roof.emissive.setRGB(.18,.13,0).multiplyScalar(state.canopy.toLowerCase()==="#ffe000"?1:0);
     if(!initialized||previous.logo!==state.logo)paintLogo();
     if(!initialized||previous.flames.outer!==state.flames.outer||previous.flames.inner!==state.flames.inner)for(const f of flames)f.paint();
     for(const m of logos){m.scale.setScalar(state.logoScale);m.visible=roofsVisible&&state.logosVisible}

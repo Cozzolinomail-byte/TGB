@@ -69,7 +69,7 @@ function tube(path,kind,r=.024){let pts=sample(path).map(([x,y])=>[(500-x)*.0034
   group.visible=on;
   const phase=Math.floor(seconds/.85)%4;
   for(const {mat,kind,shade} of animated){
-   let c=kind==="red"?hellRed:kind==="hair"?(shade===1?"#ffb299":"#ff4935"):kind==="body"?(shade===1?"#fffbd7":"#ffe449"):((kind==="leg0"&&phase===1)||(kind==="leg1"&&phase===2))?(shade===1?"#fff3ac":"#ffdb3c"):"#655b46";
+   let c=kind==="red"?(mat.userData.lit?"#ff4132":hellRed):kind==="hair"?(shade===1?"#ffb299":"#ff4935"):kind==="body"?(shade===1?"#fffbd7":"#ffe449"):((kind==="leg0"&&phase===1)||(kind==="leg1"&&phase===2))?(shade===1?"#fff3ac":"#ffdb3c"):"#655b46";
    mat.color.set(c);
    if(mat.userData.off)mat.color.multiplyScalar(kind==="red"?.28:.12);
   }

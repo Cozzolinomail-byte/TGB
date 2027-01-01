@@ -57,6 +57,7 @@ export function fuelPriceBoard(){
  for(const x of [-.58,.58]){box(g,.11,2.38,.11,x,1.19,0);box(g,.28,.10,.26,x,.05,0,dark);}
  box(g,1.50,1.60,.14,0,2.32,0,dark);
  const mat=print(384,416,(c,W,H)=>{c.fillStyle="#221d22";c.fillRect(0,0,W,H);c.fillStyle="#d71920";c.fillRect(0,0,W,90);c.fillStyle="#ffe000";c.textAlign="center";c.font="900 59px Arial";hellCaption(c,"HELL’S",W/2,65);for(const [i,name,value] of [[0,"REGULAR","3.49"],[1,"ALFA MAIL","3.89"],[2,"DIESEL","3.79"]]){const y=111+i*99;c.fillStyle="#d9cdb5";c.font="bold 24px Arial";c.fillText(name,W/2,y+22);c.fillStyle="#ffe000";c.font="bold 50px monospace";c.fillText(value,W/2,y+69);}});
+ mat.userData.priceLight=true;mat.emissiveMap=mat.map;
  for(const side of [-1,1]){const m=mesh(g,new T.PlaneGeometry(1.43,1.53),mat,0,2.32,side*.073);if(side<0)m.rotation.y=Math.PI;}
  return compact(g);
 }

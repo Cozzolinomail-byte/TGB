@@ -18,14 +18,24 @@ export function twilight(scene,sun,fill,query,world){
   const m=new T.PointLight(color,0,reach,2);m.position.set(x,y,z);
   scene.add(m);lamps.push({m,intensity,neon});
  }
- for(const z of [world.size.pumpZ,world.size.lane-2.6,world.size.lane+2.6])
-  light(0,world.size.canopyHeight-.37,z,0xffe6ba,20,6.6);
- light(world.size.entry,2.7,world.size.front+.9,0xffdb9c,7,4.6);
+ const lenses=world.roofs.find(m=>m.userData.emitters);
+ function down(x,y,z,power,reach){
+  const beam=new T.SpotLight(0xffedcd,power,reach,.89,.73,2);
+  beam.position.set(x,y,z);beam.target.position.set(x,y-1,z);
+  scene.add(beam,beam.target);
+  return {beam,power};
+ }
+ const beams=lenses.userData.emitters.map(pos=>down(...pos,32,8));
+ const entrance=down(world.size.entry,2.7,world.size.front+.9,7,4.6);
+ const prices=new Set(),headers=[],shop=new Set();
+ const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const fascia=world.parts.find(m=>m.name==="Pensilina").material[0];
  light(10.75,4.2,1.1,0xff6945,5,4.3,true);
  light(5.94,2.58,-2.36,0xff5634,1.5,2.1,true);
  scene.traverse(m=>{
   if(!m.isMesh)return;
   const mat=m.material;
+  if(mat?.userData?.priceLight)prices.add(mat);
   if(mat?.isMeshBasicMaterial&&mat.fog===false&&m.geometry.type==="IcosahedronGeometry")clouds.add(mat);
   if(m.userData.hellRaisedLogo)logos.push(mat);
   const portal=/^(Goalpost v2|Portale v10) · /.test(m.name);
@@ -62,19 +72,52 @@ export function twilight(scene,sun,fill,query,world){
   sky.material.uniforms.dusk.value=Number(dusk);
   for(const mat of clouds)mat.color.set(dusk?0xcf9390:0xfff1de);
   for(const {m,intensity,neon:linked} of lamps)m.intensity=dusk&&(!linked||on)?intensity:0;
-  for(const mat of logos){mat.emissive=mat.color;mat.emissiveIntensity=dusk&&on?.76:0}
+  entrance.beam.intensity=dusk?entrance.power:0;
+  lenses.material.emissive.set(dusk?0xffedcd:0);
+  fascia.emissive=fascia.color;fascia.emissiveIntensity=dusk&&on?.81:0;
+  for(const mat of prices)mat.emissive.set(dusk&&on?0xffffff:0);
+  for(const mat of shop)mat.color.setScalar(dusk?(on?1.95:.33):1);
+  for(const mat of logos){mat.emissive=mat.color;mat.emissiveIntensity=dusk&&on?1.45:0}
   for(const [mat,color] of frame)mat.color.copy(color).multiplyScalar(dusk?.45:1);
   for(const [mat,color] of tubes){
    mat.emissiveIntensity=on?(dusk?1.55:3.6):0;
    mat.color.copy(color).multiplyScalar(on?1:.24);
   }
-  for(const mat of channels)mat.userData.off=!on;
+  for(const mat of channels){mat.userData.off=!on;mat.userData.lit=dusk&&on;}
   document.documentElement.dataset.hellTime=time.value;
   document.documentElement.dataset.hellNeon=on?"on":"off";
  }
  time.onchange=neon.onchange=apply;apply();
+ world.pumpReady.then(instances=>{
+  instances.forEach((root,index)=>root.traverse(m=>{
+   if(m.material?.name!=="Vivid yellow painted housing")return;
+   const mat=m.material=m.material.clone();
+   mat.emissive.copy(mat.color);headers[index]=mat;
+  }));
+  for(const m of world.roofs)if(m.name==="HELL'S · marchio Pump 11")shop.add(m.material);
+  apply();
+ });
  return seconds=>{
+  const dusk=time.value==="dusk";
+  for(const {beam,power} of beams)beam.intensity=dusk&&lenses.visible?power:0;
+  headers.forEach((mat,i)=>{
+   const power=i===1&&!still?pumpPower(seconds):1;
+   mat.emissiveIntensity=neon.checked?(dusk?.91*power:.18):0;
+  });
+
   const phase=Math.floor(seconds/.85)%4;
   for(const {glow,phase:active} of halos)glow.visible=neon.checked&&time.value==="dusk"&&(!active||active===phase);
  };
+}
+
+// Two uneven starts separated by long blackouts. Time in seconds.
+export function pumpPower(seconds){
+ const t=seconds%31;
+ if(t<5.4)return 1;
+ if(t<13.8)return 0;
+ if(t<14.2)return .42;
+ if(t<14.9)return .08;
+ if(t<20.1)return .94;
+ if(t<30.1)return 0;
+ return t<30.6?.57:.19;
 }

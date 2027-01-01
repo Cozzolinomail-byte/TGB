@@ -43,11 +43,17 @@ export function fitHell(scene,size,roofs,blocks,parts){
   const pitch=(w-.56)/24;
   for(let i=0;i<24;i++)
     box((i-11.5)*pitch,h-.032,start+length/2,pitch-.016,.02,length-.56,0xc4c8c6);
+  const fixtures=[];
   for(const x of [-2.3,2.3]) for(const z of [pumpZ,lane,lane+3.45]){
     box(x,h-.065,z,.73,.05,.73,dark);
-    box(x,h-.103,z,.64,.035,.64,0xfffef3);
+    fixtures.push([x,h-.103,z]);
   }
   finish("Intradosso dogato e sei plafoni",true);
+  const thickness=.035;
+  for(const [x,y,z] of fixtures)box(x,y,z,.64,thickness,.64,0xfffef3);
+  const lenses=finish("Diffusori delle sei plafoniere",true);
+  lenses.material=material.clone();
+  lenses.userData.emitters=fixtures.map(([x,y,z])=>[x,y-thickness/2,z]);
 
   const top=new T.Box3().setFromObject(parts.find(m=>m.name==="Tetto negozio")).max.y;
   for(const x of [-.7,1.35]){
