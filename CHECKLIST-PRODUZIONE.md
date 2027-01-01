@@ -78,3 +78,9 @@
 ## 54L · confronto 4
 
 - [ ] Tone mapping in prova temporanea su Chromium, camera 1.12,.13,31,9,3.8,14 a 840×490 e 2,4 s, esposizione 1. Confrontati attuale, ACES, AgX e Neutral. Nessuna modifica al renderer di produzione.
+
+## 54L · indicazioni sul colore
+
+- HELL’S può avere un cielo rosa e blu intenso. Sui muri cercare il riflesso tenue del cielo. Riservare il colore saturo locale alle sorgenti visibili o plausibili. La 03 è troppo synthwave.
+- Verde e arancio evocano un horror anni Ottanta. Valutarli solo se coerenti con la scena. La 07 è troppo desaturata, la 08 interessante ma troppo buia. Restano aperte 06, 09 e 10.
+- [ ] Confrontare 11 e 12 sulla stessa vista dalla strada. Nessuna palette definitiva approvata.
